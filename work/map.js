@@ -1,0 +1,289 @@
+// Local campus plan, rotated back to true north for both map views.
+const N = Math.atan2(.191, .982), C = Math.cos(N), S = Math.sin(N);
+const toNorth = (x, z) => [C*x + S*z, -S*x + C*z];
+const toWorld = (x, z) => [C*x - S*z, S*x + C*z];
+const tau = 2*Math.PI;
+const cache = new WeakMap();
+const font = '"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif';
+const ink = '#18362f';
+
+function disk(g,x,y,r,fill,edge,w=1) {
+  g.beginPath(); g.arc(x,y,r,0,tau); g.fillStyle=fill; g.fill();
+  if (edge) { g.lineWidth=w; g.strokeStyle=edge; g.stroke(); }
+}
+
+function path(g,p,closed=true) {
+  if (!p?.length) return;
+  g.moveTo(p[0][0],p[0][1]);
+  for (let i=1; i<p.length; i++) g.lineTo(p[i][0],p[i][1]);
+  if (closed) g.closePath();
+}
+
+function polygon(g,f,fill,stroke,width=1) {
+  g.beginPath(); path(g,f.p);
+  if (f.holes) for (const p of f.holes) path(g,p);
+  if (fill) { g.fillStyle=fill; g.fill('evenodd'); }
+  if (stroke) { g.lineWidth=width; g.strokeStyle=stroke; g.stroke(); }
+}
+
+function bounds(p) {
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  for (const [x,y] of p) { l=Math.min(l,x); r=Math.max(r,x); t=Math.min(t,y); b=Math.max(b,y); }
+  return [l,t,r,b];
+}
+
+function stadium(g,track,px) {
+  // The three track ovals are oriented along the campus axis.
+  let p=track.p;
+  if (p.length<8) return;
+  if (track.id===510567589) p=p.slice(0,10);
+  const [l,t,r,b]=bounds(p), w=r-l,h=b-t;
+  if (w<=0||h<=0) return;
+  const x=(r+l)/2,y=(t+b)/2;
+  g.save(); g.translate(x,y);
+  function ring(d,fill,line,lw) {
+    const a=w/2-d,c=h/2-d;
+    g.beginPath(); g.moveTo(-a,-c+a);
+    g.arc(0,-c+a,a,Math.PI,tau);
+    g.arc(0,c-a,a,0,Math.PI);
+    g.closePath();
+    if(fill){g.fillStyle=fill;g.fill();}
+    if(line){g.strokeStyle=line;g.lineWidth=lw;g.stroke();}
+  }
+  ring(0,'#cd8772','#f9eee1',1.35*px);
+  for(const d of [3.5,7]) ring(d,null,'#edd2ba',.45*px);
+  ring(10,'#88b98c','#fff6db',.65*px);
+  const ew=w*.32,eh=h*.31;
+  g.strokeStyle='#f8f7de';g.lineWidth=.8*px;
+  g.strokeRect(-ew,-eh,2*ew,2*eh);
+  g.beginPath();g.moveTo(-ew,0);g.lineTo(ew,0);
+  g.moveTo(8,0);g.arc(0,0,8,0,tau);g.stroke();
+  for (const s of [-1,1]) g.strokeRect(-ew*.53,s*eh,ew*1.06,-s*12);
+  g.restore();
+}
+
+function drawBase(g,data,x,z,k,w,h,ratio,large) {
+  const px=1/k;
+  g.setTransform(ratio,0,0,ratio,0,0);
+  g.fillStyle='#e6eadf';g.fillRect(0,0,w,h);
+  g.translate(w/2,h/2);g.scale(k,k);g.rotate(-N);g.translate(-x,-z);
+  g.lineJoin='round'; g.lineCap='round';
+  const context=data.context||[];
+  const roads=data.roads||[], greens=data.greens||[];
+  const campus={p:data.boundary};
+  const line=(f,col,lw)=>{
+    g.beginPath();path(g,f.p,false);g.strokeStyle=col;g.lineWidth=lw;g.stroke();
+  };
+  for(const f of context) {
+    if(f.group==='buildings') polygon(g,f,'#d9dcd2');
+    if(f.group==='greens') polygon(g,f,'#d6e2cd');
+    if(f.group==='waters') polygon(g,f,'#b8d9da');
+  }
+  for(const f of context) if(f.group==='roads') line(f,'#f8f8f0',Math.max(1.8*px,
+    /trunk|primary|secondary/.test(f.tags?.highway)?13:6));
+  polygon(g,campus,'#dcead1','#f5f5e9',4*px);
+  for(const f of greens) polygon(g,f,f.tags?.natural==='wood'?'#a6c8a5':f.tags?.landuse==='grass'?'#b3d2a9':'#c4dfb9');
+  for(const f of data.plazas||[]) polygon(g,f,'#f3e5c7','#e8dabe',.7*px);
+  for(const f of greens) if(f.tags?.natural==='wood'||f.id===1457983398) {
+    const [l,t,r,b]=bounds(f.p);
+    g.save();g.beginPath();path(g,f.p);g.clip();
+    // Sparse woodland marks, deterministic across minimap cache refreshes.
+    let seed=8279;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for(let i=0;i<(r-l)*(b-t)/530;i++) {
+      const u=l+random()*(r-l),v=t+random()*(b-t),a=4+random()*6;
+      disk(g,u,v,a,random()>.5?'#85b49170':'#d3e6b477');
+    }
+    if(f.tags?.natural==='wood') {
+      const center=data.pois?.find(p=>p.tags?.natural==='peak')?.p||[(l+r)/2,(t+b)/2];
+      for(let j=1;j<=9;j++) {
+        const p=[];
+        for(let i=0;i<64;i++){
+          const a=tau*i/64, q=1+.065*Math.cos(4*a+j*.21)+.1*Math.sin(3*a);
+          p.push([center[0]+q*Math.cos(a)*j*23,center[1]+q*Math.sin(a)*j*32]);
+        }
+        polygon(g,{p},null,'#578c705a',.78*px);
+      }
+    }
+    g.restore();
+  }
+  for(const f of data.waterways||[]) if(f.id!==823060129)
+    line(f,'#80c0cf',Math.max(1.1*px,f.tags?.waterway==='stream'?5:8));
+  for(const f of data.waters||[]) polygon(g,f,'#8acbd4','#75b7c9',.85*px);
+  for(const f of data.sports||[]) {
+    const t=f.tags||{};
+    if(t.leisure==='track')continue;
+    if(t.leisure==='stadium')polygon(g,f,'#ebdfc7','#fcf4e7',px);
+    else polygon(g,f,t.sport==='basketball'?'#89b9ab':'#93c29d','#f9f6e9',.95*px);
+  }
+  for(const f of data.sports||[]) if(f.tags?.leisure==='track') stadium(g,f,px);
+  function roadWidth(f) {
+    const t=f.tags||{},type=t.highway||'';
+    return /path|footway|pedestrian|steps/.test(type)?Math.max(1.25*px,3.5):
+      /secondary|primary|trunk/.test(type)?Math.max(3*px,13):
+      Math.max(2.1*px,t.name||t['name:zh']?9:6.3);
+  }
+  for(const f of roads) line(f,'#c7d3bc',roadWidth(f)+1.2*px);
+  for(const f of roads) line(f,'#fffdf4',roadWidth(f));
+  // The axial promenade traverses Taishan Square.
+  for(const f of data.plazas||[]) if(f.id===366619815) {
+    const [l,t,r,b]=bounds(f.p);
+    g.save();g.beginPath();path(g,f.p);g.clip();
+    for (const a of [.09,.5,.91]) {
+      const u=l+(r-l)*a;
+      line({p:[[u,t],[u,b]]},'#fffaf0',a===.5?11:6);
+    }
+    g.restore();
+  }
+  const buildings=data.buildings||[];
+  g.save();g.translate(1.8*px,2.5*px);
+  for (const f of buildings) polygon(g,f,'#70775d49');
+  g.restore();
+  for(const f of buildings) {
+    const t=f.tags||{};
+    const color=t.amenity==='library'||f.id===1458907391||f.id===510567644||f.id===1494852474?
+      '#bb775d':t.building==='residential'||/^G[ABC]/.test(t.name||'')?'#dfb39a':'#d59b7e';
+    polygon(g,f,color,'#fff5df',.85*px);
+  }
+  if(large) {
+    g.setLineDash([4*px,3*px]);polygon(g,campus,null,'#47785c99',1.1*px);g.setLineDash([]);
+  }
+}
+
+function compass(g,w,large) {
+  const n=large?1:.79;
+  g.save();g.translate(w-(large?32:18),large?33:19);g.scale(n,n);
+  disk(g,0,0,17,'#fffef4ed','#60786650',1);
+  g.fillStyle=ink;g.font='bold 9px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('N',0,-9.3);
+  polygon(g,{p:[[0,-4.5],[5.8,10],[0,7]]},'#6b8b76');
+  polygon(g,{p:[[0,-4.5],[-5.8,10],[0,7]]},ink);
+  g.restore();
+}
+
+function scaleBar(g,h,k,large) {
+  const meters=(large?[500,250,200,100,50,25]:[100,50,25,10]).find(m=>m*k<=(large?92:43))||10;
+  const x=large?20:10,y=h-(large?18:10),len=meters*k;
+  g.save();g.textAlign='left';g.textBaseline='bottom';
+  g.font='600 '+(large?11:9)+'px '+font;
+  g.lineJoin='round';g.lineCap='round';g.strokeStyle='#fffef6';g.lineWidth=3;
+  g.strokeText(meters+' m',x,y-3);g.fillStyle=ink;g.fillText(meters+' m',x,y-3);
+  g.beginPath();g.moveTo(x,y-3);g.lineTo(x,y);g.lineTo(x+len,y);g.lineTo(x+len,y-3);
+  g.lineWidth=3.6;g.stroke();g.strokeStyle=ink;g.lineWidth=1.4;g.stroke();
+  g.restore();
+}
+
+function playerMark(g,x,y,yaw,large) {
+  g.save();g.translate(x,y);g.rotate(yaw-N);
+  const r=large?41:38;
+  const grad=g.createRadialGradient(0,0,3,0,0,r);
+  grad.addColorStop(0,'rgba(20,78,151,.42)');grad.addColorStop(1,'rgba(34,105,180,.015)');
+  g.fillStyle=grad;g.beginPath();g.moveTo(0,0);g.arc(0,0,r,-Math.PI/2-.61,-Math.PI/2+.61);g.closePath();g.fill();
+  g.shadowColor='#092d564f';g.shadowBlur=4;g.shadowOffsetY=1;
+  g.scale(large?1.12:1,large?1.12:1);
+  g.lineJoin='round';
+  polygon(g,{p:[[0,-11],[8,8],[0,4.9],[-8,8]]},'#174d86','#fff',2.3);
+  g.restore();
+}
+
+function annotate(g,data,w,h,screen,large) {
+  const hit=[], occupied=[], compact=w<540;
+  const size=large?(compact?11:12.5):10;
+  const points=(data.places||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.name)
+    .map(p=>{const [x,y]=screen(p.x,p.z);return {p,x,y};})
+    .filter(o=>o.x>3&&o.y>3&&o.x<w-3&&o.y<h-3);
+  if (!large) points.sort((a,b)=>Math.hypot(a.x-w/2,a.y-h/2)-Math.hypot(b.x-w/2,b.y-h/2));
+  const clips=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  occupied.push([w-(large?55:35),0,w,large?57:36],[0,h-(large?42:27),large?116:58,h]);
+  if(!large)occupied.push([w/2-14,h/2-14,w/2+14,h/2+14]);
+  for(const o of points) {
+    const {p,x,y}=o;
+    occupied.push([x-5,y-5,x+5,y+5]);
+    hit.push({p,x,y});
+  }
+  g.save();g.font='600 '+size+'px '+font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  let visible=0;
+  for(const item of hit) {
+    const {x,y,p}=item;
+    if(!large&&visible>=2) break;
+    const title=String(p.name).replace(/^山东科技大学/,'').replace('图书信息中心','图书馆').replace('公共教学楼','教学楼');
+    const dx=g.measureText(title).width/2+3,dy=size*.63+2;
+    let spot=null;
+    for(const offset of large?[7,17,29,44]:[6]) {
+      const a=dx+offset,b=dy+offset;
+      const choices=[[0,-b],[a,0],[-a,0],[0,b],[a*.88,-b],[-a*.88,-b],[a*.88,b],[-a*.88,b]];
+      for(const [u,v] of choices) {
+        const X=x+u,Y=y+v,box=[X-dx,Y-dy,X+dx,Y+dy];
+        if(box[0]<5||box[1]<4||box[2]>w-5||box[3]>h-4||occupied.some(other=>clips(box,other)))continue;
+        spot={X,Y,box,offset};break;
+      }
+      if(spot)break;
+    }
+    if(!spot)continue;
+    const {X,Y,box,offset}=spot;
+    occupied.push(box);item.box=box;visible++;
+    if(offset>10) {
+      const ax=Math.max(box[0],Math.min(x,box[2])),ay=Math.max(box[1],Math.min(y,box[3]));
+      g.beginPath();g.moveTo(x,y);g.lineTo(ax,ay);g.lineWidth=2.6;g.strokeStyle='#fffcf0';g.stroke();
+      g.strokeStyle='#446456';g.lineWidth=.85;g.stroke();
+    }
+    g.strokeStyle='#fffef3';g.lineWidth=large?4:3;g.strokeText(title,X,Y);
+    g.fillStyle=ink;g.fillText(title,X,Y);
+  }
+  for(const {x,y} of hit) {
+    if(!large&&Math.hypot(x-w/2,y-h/2)<10)continue;
+    disk(g,x,y,large?4.8:3.2,ink,'#fffef3',large?1.7:1.3);
+    disk(g,x,y,large?2.15:1.45,'#d7f678');
+  }
+  g.restore();
+  return hit;
+}
+
+export function drawMap(canvas,data,player,large=false) {
+  const rect=canvas.getBoundingClientRect();
+  const w=canvas.clientWidth||rect.width, h=canvas.clientHeight||rect.height;
+  if(!w||!h||!data?.boundary?.length)return ()=>[player.x,player.z];
+  const ratio=Math.max(1,Math.min(2.5,globalThis.devicePixelRatio||1));
+  const width=Math.round(w*ratio),height=Math.round(h*ratio);
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
+  let state=cache.get(canvas);
+  if(!state||state.data!==data||state.large!==large||state.w!==w||state.h!==h||state.ratio!==ratio){
+    const [l,t,r,b]=bounds(data.boundary.map(p=>toNorth(...p)));
+    const k=large?Math.min((w-Math.min(70,w*.115))/(r-l),(h-Math.min(72,h*.15))/(b-t)):w/480;
+    const layer=document.createElement('canvas');
+    const bw=large?w:Math.ceil(w*2.2),bh=large?h:Math.ceil(h*2.3);
+    layer.width=Math.round(bw*ratio);layer.height=Math.round(bh*ratio);
+    state={data,w,h,large,ratio,k,layer,bw,bh,center:[(l+r)/2,(t+b)/2],anchor:null};
+    cache.set(canvas,state);
+  }
+  const {k,layer,bw,bh}=state;
+  const [cx,cy]=large?state.center:toNorth(player.x,player.z);
+  const screen=(x,z)=>{const [u,v]=toNorth(x,z);return [w/2+(u-cx)*k,h/2+(v-cy)*k];};
+  if(!state.anchor||Math.abs(cx-state.anchor[0])*k>(bw-w)/2-2&&!large||
+     Math.abs(cy-state.anchor[1])*k>(bh-h)/2-2&&!large){
+    const [x,z]=toWorld(cx,cy);
+    drawBase(layer.getContext('2d'),data,x,z,k,bw,bh,ratio,large);
+    state.anchor=[cx,cy];
+  }
+  const g=canvas.getContext('2d');
+  g.setTransform(width/w,0,0,height/h,0,0);
+  g.drawImage(layer,(w-bw)/2+(state.anchor[0]-cx)*k,(h-bh)/2+(state.anchor[1]-cy)*k,bw,bh);
+  const hit=annotate(g,data,w,h,screen,large);
+  const [u,v]=screen(player.x,player.z);
+  playerMark(g,u,v,player.yaw||0,large);
+  compass(g,w,large);scaleBar(g,h,k,large);
+  return (clientX,clientY)=>{
+    const box=canvas.getBoundingClientRect();
+    const x=(clientX-box.left)*w/box.width,y=(clientY-box.top)*h/box.height;
+    if(large){
+      let closest=null,min=13;
+      for(const {p,x:a,y:b,box:t} of hit) {
+        if(t&&x>=t[0]&&x<=t[2]&&y>=t[1]&&y<=t[3])return [p.x,p.z];
+        const d=Math.hypot(x-a,y-b);
+        if(d<min){closest=p;min=d;}
+      }
+      if(closest)return [closest.x,closest.z];
+    }
+    return toWorld(cx+(x-w/2)/k,cy+(y-h/2)/k);
+  };
+}

@@ -1,0 +1,22 @@
+{
+  "name": "sdust-3d-campus",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node --max-old-space-size=4096 world.mjs && node pack.mjs && node verify.mjs",
+    "pages": "node pages.mjs",
+    "test": "node verify.mjs",
+    "test:browser": "node check-web.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "earcut": "^3.2.5",
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.55.0",
+    "pngjs": "^7.0.0",
+    "polygon-clipping": "^0.15.7",
+    "three": "^0.180.0"
+  },
+  "type": "module"
+}
