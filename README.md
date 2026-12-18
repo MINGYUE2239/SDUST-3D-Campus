@@ -1,14 +1,16 @@
 # 山东科技大学青岛校区 · 3D 校园漫游
 
-**SDUST 3D Campus**　｜　[漫游操作](#漫游操作)　·　[本地构建](#本地构建)　·　[建模说明](MODELING.md)　·　[素材与许可](NOTICE.md)
+**[进入校园 · 在线漫游](https://mingyue2239.github.io/SDUST-3D-Campus/)**　｜　[下载模型与宣传片](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/latest)　｜　[漫游操作](#漫游操作)　·　[本地构建](#本地构建)　·　[建模说明](MODELING.md)　·　[素材与许可](NOTICE.md)
 
 从南大门出发，经过泰山广场，穿过 J1 教学楼的连廊，抬头就能看到图书信息中心。你也可以沿砚湖散步，飞到笔架山上空，或把同一个场景切换到秋日傍晚和冬季雪天。
 
-![从空中俯瞰图书信息中心与校园中轴](media/library.jpg)
+[![从空中俯瞰图书信息中心与校园中轴，点击进入在线漫游](media/library.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/)
 
 ## 打开校园
 
-在仓库首页选择 **Code → Download ZIP**，解压后双击 [docs/index.html](docs/index.html)。请用支持 WebGL 2 的新版 Chrome 或 Edge 打开本地文件。网页已内嵌地图、模型和贴图，漫游时可以断网。
+- **在线体验**　用支持 WebGL 2 的新版 Chrome 或 Edge 打开[校园漫游](https://mingyue2239.github.io/SDUST-3D-Campus/)。首次载入约 23 MiB，请稍等片刻。
+- **离线体验**　下载 [SDUST-Campus.html](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.0.0/SDUST-Campus.html)，双击即可打开。地图、模型和贴图均已内嵌。
+- **获取源码**　在仓库首页选择 **Code → Download ZIP**，解压后也可直接打开 [docs/index.html](docs/index.html)。
 
 第一次进入会站在图书信息中心南广场。点击右下角的 **自动漫游**，镜头会回到南大门，沿约 421 米的校园中轴前进。按 `Esc` 随时接管。想直接去别处，按 `M` 搜索 20 个目的地，或在地图上点选落点。
 
