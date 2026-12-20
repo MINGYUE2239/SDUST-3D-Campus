@@ -5,6 +5,7 @@
  * The materials are drawn from scratch. Vary opening patterns by building type.
  */
 import * as m from './mesh.mjs';
+import {xuehai} from './xuehai.mjs';
 const {texture,box,cyl,face,group,inside,PI,poly,rect,sign,rod,sin,cos,hypot,clamp}=m;
 const glass=(...p)=>(m.glass||box)(...p);
 const red='#995847',stone='#c5bfb5',cap='#e1ded6',anodized='#6e777b',dark='#293940';
@@ -180,18 +181,17 @@ function portal(F,h,name,dorm,modern){
 
 
 function dining(item,blocks,roofTone){
- const east=item.id===1005579016;
- const name=east?'学海餐厅':'学者餐厅';
- const x=east?509:-461.8,z=east?-585:-588.7,R=east?26.4:29.75;
- const angle=PI/2,mainH=east?14.23:11.52,n=32;
+ const name='学者餐厅';
+ const x=-461.8,z=-588.7,R=29.75;
+ const mainH=11.52,n=32;
  const pos=(t,r,y)=>[x+r*sin(t),y,z+r*cos(t)];
  const arc=(r,i0=-16,i1=16)=>Array.from({length:i1-i0+1},(_,i)=>{let [X,y,Z]=pos((i0+i)*PI/n,r,0);return [X,Z]});
- const rear=east?[[463,-585],[463,-616],[479,-618],[479,-626],[535,-626],[535,-617],[551,-616],[551,-585]]:[[-491.55,-606],[-484,-611],[-484,-618],[-476,-618],[-477,-628],[-403,-626],[-402,-606],[-432.05,-606]];
+ const rear=[[-491.55,-606],[-484,-611],[-484,-618],[-476,-618],[-477,-628],[-427,-626],[-427,-606],[-432.05,-606]];
  const shape=[...arc(R),...rear.slice().reverse()];
  item.p=shape;item.holes=[];blocks.push({p:shape,holes:[]});
  group('餐厅／'+name);
  // A fan-shaped paved apron, joining the stair edges to the pedestrian path.
- const depth=east?13.4:17.46,cz=z+R;
+ const depth=17.46,cz=z+R;
  const apron=[[x-21,cz-9],[x+21,cz-9],[x+17,cz+depth],[x-17,cz+depth]];
  poly(apron,.078,'#e1ded9',[],'石板',7.7);
  for (const s of [-1,1]){
@@ -234,13 +234,13 @@ function dining(item,blocks,roofTone){
  poly(footprint,mainH,roofTone,[],membrane,13);
  poly(arc(R-.27),mainH,roofTone,[],membrane,13);
  // Terrace, broad continuous flight of steps and a semicircular entrance awning.
- const doors=east?3:2;
+ const doors=2;
  for(let k=0;k<4;k++){
    const r=R+3.52-k*.37;
    band(r,k*.164,.164*(k+1),k%2?'#99958d':'#898681',-doors-1,doors+1,4.1);
  }
  band(R+.36,0,.87,'#b6b0a5',-16,16,.45);
- const glassRows=east?[[.62,4.65],[5.52,8.69],[9.56,12.75]]:[[.63,4.53],[5.48,8.69]];
+ const glassRows=[[.63,4.53],[5.48,8.69]];
  for(const [j,[lo,hi]] of glassRows.entries()){
    const H=hi-lo,Y=(lo+hi)*.5;
    for(let i=-16;i<16;i++){
@@ -249,8 +249,7 @@ function dining(item,blocks,roofTone){
      const c=entrance?'#27363f':['#435461','#5b6c77','#657485','#445769','#556572'][(i+16+j*2)%5];
      piece(a,R-.185,Y,w+.039,H,.237,c,true);
      piece(a,R+.039,hi-H*.279,w+.05,.08,.136,anodized);
-     if(!entrance)piece(a,R+.014,Y,.065,H,.141,j===1&&east?'#c4c8ca':anodized);
-     if(east&&j===1)for(let b of [-1,1])piece(a+b*.023,R+.048,Y,.047,H,.117,'#b9bbbc');
+     if(!entrance)piece(a,R+.014,Y,.065,H,.141,anodized);
      if(entrance){
        piece(a,R+.024,3.12,w,.105,.17,'#959da0');
        for(const s of [-1,1]){
@@ -272,43 +271,25 @@ function dining(item,blocks,roofTone){
      piece(t,R-.02,Y,.098,H,.245,anodized);
    }
    band(R+.159,hi-.02,hi+.135,cap,-16,16,.31);
-   if(j===0||j===1||east){
+   {
      const last=j===glassRows.length-1;
-     let high=last?(east?14.18:10.19):glassRows[j+1][0];
-     band(R+.038,hi+.135,high,east?'#dbd7cd':'#96553e',-16,16,.34);
-     band(R+.137,high-.116,high+.048,east?'#bbb7ae':cap,-16,16,.22);
-     if(!east)for(let y=hi+.22;y<high-.12;y+=.099)band(R+.047,y,y+.012,'#ab7259')
+     let high=last?10.19:glassRows[j+1][0];
+     band(R+.038,hi+.135,high,'#96553e',-16,16,.34);
+     band(R+.137,high-.116,high+.048,cap,-16,16,.22);
+     for(let y=hi+.22;y<high-.12;y+=.099)band(R+.047,y,y+.012,'#ab7259')
    }
  }
- if(!east){
+ {
    band(R-3.26,10.19,11.73,'#4d565a',-16,16,.52);
    band(R-2.99,11.73,12.4,'#e1ded5',-16,16,.65);
    for(let i=-16;i<=16;i++)piece(i*PI/n,R-3,11,.13,1.6,.13,'#d1cdc3');
    band(R-.18,10.19,10.28,'#b6b1a7',-16,16,3.3);
  }
  for(let i=-16;i<=16;i+=2){
-   const t=i*PI/n,hh=east?15.5:12.15;
-   if(east)cyl(...pos(t,R+.04,hh*.5),.25,.285,hh,cap,12);
-   else piece(t,R+.11,hh*.5,.46,hh,.87,'#e5e0d5');
+   const t=i*PI/n,hh=12.15;
+   piece(t,R+.11,hh*.5,.46,hh,.87,'#e5e0d5');
  }
- if(east){
-   for(let s of [-1,1])for(let j=0;j<3;j++){
-     const t=s*(.856+j*.096);
-     piece(t,R+.45,5.29,2.57,9.1,.88,'#99543d');
-     if(j!==1)continue;
-     piece(t,R+.91,5.46,1.87,7.53,.16,'#475b66',true);
-     for(let k=0;k<3;k++)piece(t+(k-1)*.027,R+1,5.46,.11,7.53,.11,cap);
-     piece(t,R+1.016,5.13,2.33,.57,.21,cap)
-   }
-   band(R+3.1,4.23,4.91,'#dedbd5',-5,5,3.8);
-   band(R+3.13,4.21,4.29,'#979591',-5,5,.3);
-   for(const k of [-1,1])piece(.097*k,R+.14,3.69,4.92,.51,.14,'#792f2c');
-   for(const i of [-5,-2,2,5])cyl(...pos(i*PI/n,R+2.63,2.34),.23,.26,4.32,cap,16);
-   band(R+2.65,15.4,15.86,'#dedbd6',-16,16,2.3);
-   band(R-3.28,15.4,15.86,'#dedbd6',-16,16,1.19);
-   for(let j=-16;j<=16;j++)piece(j*PI/n,R-.97,15.62,.34,.41,7.04,'#dedbd6');
-   for(let i=-16;i<16;i++)for(let y of [14.45,14.82,15.17])piece((i+.5)*PI/n,R-.13,y,2.64,.054,.06,'#858787')
- }else{
+ {
    // Open concentric steel halo of the western dining hall.
    for(let j=0;j<5;j++)band(R-3.83+j*1.46,12.76,12.94,'#e4e0d5',-16,16,.17);
    for(let i=-16;i<=16;i+=2){
@@ -318,10 +299,10 @@ function dining(item,blocks,roofTone){
    for(let y of [10.6,10.94])band(R+.09,y,y+.056,anodized,-16,16,.056)
  }
  [...name].forEach((ch,j)=>{
-   const a=(j-1.5)*(east?.088:.08);
-   const r=east?R+3.12:R+.67,H=east?5.37:9.54;
+   const a=(j-1.5)*.08;
+   const r=R+.67,H=9.54;
    for(const s of [-1,1])piece(a+s*.01,r-.12,H-.29,.041,.65,.095,'#5b4e39');
-   sign(ch,...pos(a,r,H),1.54,east?1.43:1.31,east?'#8f7142':'#c0a169','transparent',a)
+   sign(ch,...pos(a,r,H),1.54,1.31,'#c0a169','transparent',a)
  });
  for(let s of [-1,1]){
    box(x+s*15,mainH+1.12,z-19,7.2,2.25,5.47,red);box(x+s*15,mainH+2.31,z-19,7.75,.21,5.86,cap);
@@ -337,7 +318,8 @@ export function drawBuilding(item,approx,name,blocks,bounds){
  const rand=rng(id+301),pick=list=>list[Math.floor(rand()*list.length)];
  const [l,f,r,b]=bounds(p),w=r-l,d=b-f,holes=item.holes;
  let roofTone=pick(['#dddcd9','#eeeae5','#d5d4d0','#dedad5','#ebe9e5']);
- if(id===1005579016||id===1330813497){dining(item,blocks,roofTone);return}
+ if(id===1005579016)return xuehai(item,roofTone);
+ if(id===1330813497)return dining(item,blocks,roofTone);
  const canteen=/餐厅/.test(name),modern=id===1561659451||X<-1300&&!approx&&t.building!=='residential';
  const dorm=!!(t.building==='residential'||/^G[ABC]/.test(name)||Z<-545&&!/餐厅|中心|后勤|商场|菜鸟驿站/.test(name)&&X<457||approx);
  const teach=/^J\d+/.test(name),primary=teach||canteen||id===510567637;

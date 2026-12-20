@@ -1,12 +1,21 @@
 {
   "name": "sdust-3d-campus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
   "scripts": {
     "build": "node --max-old-space-size=4096 world.mjs && node pack.mjs && node verify.mjs",
     "pages": "node pages.mjs",
     "test": "node verify.mjs",
+    "survey": "node compare-footprints.mjs && node photo-check.mjs && node survey-notes.mjs",
+    "test:sites": "node check-sites.cjs",
+    "catalog": "node catalog.mjs",
+    "test:catalog": "node check-catalog.mjs",
+    "compare": "node capture-check.mjs && node compare-page.mjs",
+    "test:compare": "node check-compare.mjs",
+    "test:sight": "node check-sight.mjs",
+    "test:paths": "node verify-nav.mjs",
+    "test:atlas": "node check-atlas.cjs",
     "test:browser": "node check-web.cjs"
   },
   "dependencies": {

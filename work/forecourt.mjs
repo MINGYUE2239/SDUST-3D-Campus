@@ -1,7 +1,10 @@
 // South forecourt of the Library and Information Centre, metres, +Z south.
 // References: https://jijian.sdust.edu.cn/info/1151/2529.htm (plaza and twin-arm
 // lights), https://library.qust.edu.cn/info/1042/3274.htm (south steps).
+// https://www.sdust.edu.cn/info/1034/26449.htm (2026 aerial, plate Q)
+// https://www.sdust.edu.cn/info/1415/24659.htm (south elevation, R).
 // Paving modules, garden beds, drain and fixture positions are approximations.
+import {arrival,apron as stairEnd} from './library-approach.js';
 export function buildForecourt(api, data) {
   const {box, face, cyl, rod, poly, rect, texture, group, line, sin, cos, PI} = api;
   let seed = 72819;
@@ -49,11 +52,11 @@ export function buildForecourt(api, data) {
     }
     g.putImageData(img,0,0);
   });
-  const curb=edge(3.115), roadBack=edge(3.43), garden=edge(6.05);
+  const curb=edge(3.115), roadBack=edge(3.43);
   group('园林／图书信息中心广场铺装');
   // Clear central route from J1 to the front stair landing.
   const apron=section(curb,-90,90);
-  poly([[-90,-383],[90,-383],...apron.reverse()],.101,'#fcfbf7',[],paving,6.4);
+  poly([[-90,-396],[90,-396],...apron.reverse()],.101,'#fcfbf7',[],paving,6.4);
   const walk=edge(-3.12);
   poly([ ...section(walk,-8.1,8.1),[8.1,-338],[5.05,-334],[5.05,-311],
     [-4.46,-311],[-4.46,-334],[-8.1,-338]],.099,'#ebebe7',[],paving,6.4);
@@ -61,16 +64,24 @@ export function buildForecourt(api, data) {
     const x=s>0 ? 4.94 : -4.35;
     line([[x,-311],[x,-334],[s*8.0,-338],[s*8.0,sample(walk,s*8.0)]],
       .16,.115,'#797772');
-    for (const t of [5.6,16.1]) {
-      const a=sample(roadBack,t*s);
-      rect(t*s,(a-383)*.5,.18,383+a,.123,'#777873');
+    // Alternating ribbons on either side of the unbroken axial approach.
+    // Trim every course against the curved kerb, even at the steep ends.
+    const end=stairEnd-432.6;
+    for(const [t,w] of [[8.613,4.496],[12.08,.132],[17.16,1.872]]){
+      const a=sample(roadBack,(t+w*.5)*s)-.116;
+      rect(t*s,(a+end)/2,w,a-end,.123,'#adaaa7',paving,6.4);
+    }
+    for(let n=0;n<16;n++){
+      const z=-392.71+2.454*n,thick=n%2?.581:.889;
+      const near=18.12;
+      let limit=82.27;
+      while(limit>near&&sample(roadBack,s*limit)<z+thick*.5+.165)limit-=.125;
+      if(limit<near+.21)continue;
+      rect((limit+near)*s*.5,z,limit-near,thick,.119,n%2?'#aba8a3':'#b3b0ac',paving,5.4);
+      for(let k of sides)rect((limit+near)*s*.5,z+k*(thick*.5+.109),limit-near,.06,.121,'#999790');
     }
   }
-  for(let i=0;i<4;i++){
-    const z=-381.6+7.2*i;
-    rect(0,z,36.6,.30,.117,'#817f7a');
-    for(let s of sides) rect(0,z+s*.255,36.6,.068,.117,'#aba89e');
-  }
+  for(let j=-1;j<=1;j++)rect(j*13.72,-366.4,.089,28.969,.12,'#858481');
   // Low double curb, interruptions at the crossing, no overlap with road.
   for(const s of sides) for(const d of [1,-1]){
     const p=edge(d*3.227);
@@ -103,7 +114,7 @@ export function buildForecourt(api, data) {
       const a=-Math.atan2(sample(drains,x+.25)-sample(drains,x-.25),.5);
       grate(x,sample(drains,x),.094,a,.86,.4,13);
     }
-    for(let i=0;i<6;i++)grate((.5+i)*1.66*s,-382.47,.11,0,1.66,.165,26);
+    for(let i=0;i<6;i++)grate((.5+i)*1.66*s,stairEnd-432.48,.11,0,1.66,.165,26);
   }
 
   // Rounded terrace hedges: a dark core, cut-out leaf silhouettes and a
@@ -145,9 +156,16 @@ export function buildForecourt(api, data) {
         '#ebf8c9',privet,[[0,.44],[.37,.44],[.37,0],[0,0]]);
     }
   }
-  for(let s of sides)for(let j=0;j<4;j++){
-    const w=16.4-j*1.33,x=s*(16.04+w*.5),z=-433+39.47+j*3,h=4.2-j*1.02;
-    hedge(x-w*.5+.28,x+w*.5-.28,z+.05,h+.19,2.47,.52);
+  for(const s of sides){
+    for(const [lo,hi,end,h] of arrival.beds){
+      const u=arrival.half+.278,v=end-.278;
+      hedge(s===1?u:-v,s===1?v:-u,(lo+hi)/2-433,h+.168,hi-lo-.583,.279);
+    }
+    // Low, narrow perimeter bed around the stepped hedges.
+    const x=26.291,z=-388.02,w=2.52,d=12.987;
+    box(s*x,.186,z,w,.181,d,'#afaaa1');
+    rect(s*x,z,w-.26,d-.28,.282,'#7c9143','草甸',3);
+    hedge(s*x-.94,s*x+.94,z,.274,d-.617,.32);
   }
 
   // Twin-arm plaza lanterns (white diffuser is a separate night material).
@@ -175,52 +193,31 @@ export function buildForecourt(api, data) {
   }
   group('图书信息中心／庭院灯');
   for(const s of sides){
-    lamp(s*17.55,-381.52); // outside the lower stair abutments
-    for(const x of [36,56.4,75])lamp(x*s,-385.65);
+    lamp(s*18.32,-379.852);
+    for(const x of [35.4,54.8,74.9])lamp(x*s,-386.28);
   }
 
-  // Three planting islands each side, cut back to meet the curved service lane.
-  const end=-381.55;
-  const front=x=>Math.min(-363,sample(garden,x));
-  group('图书信息中心／下沉绿地收边');
-  for(const s of sides)for(const [l,r] of [[18.25,34.84],[37.15,55.22],[57.61,85.65]]){
-    const left=s===1?l:-r,right=s===1?r:-l;
-    const xSteps=Math.ceil((r-l)/.85),rim=[[left+.36,end],[right-.36,end],[right,end+.36],
-      [right,front(right)-.36]];
-    for(let i=xSteps;i>=0;i--){
-      const x=left+.36+(right-left-.72)*i/xSteps;
-      rim.push([x,front(x)]);
-    }
-    rim.push([left,front(left)-.36],[left,end+.36]);
-    poly(rim,.146,'#809657',[],'草甸',8);
-    // A solid base below the jointed curb hides small gaps at the corners.
-    line([...rim,rim[0]],.192,.162,'#797a69');
-    for(let i=0;i<rim.length;i++){
-      const [a,b]=rim[i],[c,e]=rim[(i+1)%rim.length], length=Math.hypot(c-a,e-b);
-      const n=Math.ceil(length/1.18);
-      for(let k=0;k<n;k++){
-        const t=(k+.5)/n;
-        box(a+t*(c-a),.132,b+t*(e-b),length/n-.009,.121,.179,
-          pick(['#bbb7aa','#c4bfb4','#b6b3a8']),-Math.atan2(e-b,c-a));
+  // Permanent square tree grates follow three rows. Exclude all temporary
+  // orientation tents, buses and exhibition stands. Draw the trunks with the
+  // existing instanced deciduous canopies at the scale of the recent photo.
+  group('图书信息中心／广场树池与条带铺地');
+  data.libraryRows=[];
+  for(const s of sides)for(let row=0;row<3;row++){
+    const z=-357.882-row*5.151;
+    for(let j=0;j<8;j++){
+      const x=s*(23.17+j*5.967);
+      if(sample(roadBack,x)<z+1.152)break;
+      const k=.254+random()*.061;
+      api.instantiate('proto_tree'+((row*3+j+(s+1))%9),x,.143,z,k,random()*PI*2,.369+random()*.083);
+      data.libraryRows.push([x,z]);
+      box(x,.136,z,1.995,.071,1.995,'#b2aca2');
+      rect(x,z,1.727,1.727,.181,'#695f50');
+      for(const l of sides){
+        rect(x+.945*l,z,.081,1.932,.182,'#928e87');
+        rect(x,z+.945*l,1.933,.081,.182,'#928e87');
+        for(let a=0;a<5;a++)rect(x+l*(.302+.121*a),z,.072,1.722,.189,'#636662');
+        for(let a=0;a<8;a++)rect(x,z+l*(.194+.086*a),1.721,.032,.197,'#666964');
       }
-    }
-    for(let j=0;j<(right-left)*9;j++){
-      const x=left+.57+random()*(right-left-1.14),z=random()<.45 ? end+.32+random() : front(x)-.6-random();
-      for(let i=0;i<5;i++){
-        const a=random()*PI*2, h=random()*.13+.045, k=.042*random(),p=x+cos(a)*k,t=z+sin(a)*k;
-        face([[p-.014,.138,t],[p+.013,.138,t+.018],[p+cos(a)*.076,.146+h,t+sin(a)*.083]],
-          pick(['#789242','#94a554','#859447','#9daa59']));
-      }
-    }
-    hedge(left+.39,right-.39,end+.59,.135,.74,.43);
-    if(l<40)hedge(Math.max(left+.39,-48.65),Math.min(right-.39,50.8),-363.65,.136,.82,.46);
-  }
-  // The outermost original trees were on the carriageway, just south of
-  // the actual planting beds. Keep them on those beds with intact spacing.
-  for(const row of api.instances){
-    const [name,x,,z]=row;
-    if(name.startsWith('proto_tree')&&z===-368&&Math.abs(x)>60&&Math.abs(x)<86){
-      row[3]=Math.min(z,Math.round((front(x)-2.37)*100)/100);
     }
   }
 }

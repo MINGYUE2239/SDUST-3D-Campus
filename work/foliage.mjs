@@ -30,20 +30,20 @@ function atlasPaint(g){
  for(let t=0;t<2;t++){
    tile(t);
    const tufts=[];
-   for(let b=0;b<29;b++){
-     const a=b*2.4+R()*.38,d=(b<6?3:b<13?76:184)+R()*83;
+   for(let b=0;b<(t?22:28);b++){
+     const a=b*2.4+R()*.38,d=(b<5?3:b<11?75:170)+R()*(t?112:103);
      const x=384+cos(a)*d,y=374+sin(a)*d,midX=375+cos(a+.2)*d*.43,midY=390+sin(a+.2)*d*.51;
      twig(384,435,midX,midY,2+R()*2);
      twig(midX,midY,x,y,1.7);
      for(let j=0;j<5;j++){
        const da=a+(R()-.5)*3.8,d2=18+R()*62,X=x+cos(da)*d2,Y=y+sin(da)*d2;
        twig(x,y,X,Y,1.8);
-       tufts.push([X,Y,37+R()*34,(153+R()*90)*(1.14-Y/1850),da]);
+       tufts.push([X,Y,(t?29:35)+R()*(t?30:37),(139+R()*104)*(1.18-Y/1520),da]);
      }
    }
    tufts.sort((a,b)=>a[3]-b[3]);
    for(const [x,y,r,L,a] of tufts){
-     for(let j=0;j<13;j++){
+     for(let j=0;j<(t?10:13);j++){
        const da=a+(R()-.5)*6.2,dx=cos(da),dy=sin(da),len=(.26+.73*R())*r;
        twig(x,y,x+len*dx,y+len*dy,1.7);
        for(let k=0;k<10;k++){
@@ -108,18 +108,26 @@ function atlasPaint(g){
 // shared with the leaves so the whole prototype draws in a single call.
 let batch;
 function start(name){group(name);batch=name+'|'+atlas}
-function branch(p,q,r,s,sides=5){
+function branch(p,q,r,s,sides=5,override){
  const [x,y,z]=p,[X,Y,Z]=q,d=Math.atan2(Z-z,X-x),pitch=Math.atan2(Math.hypot(Z-z,X-x),Y-y);
  const axis=a=>[cos(a)*cos(pitch)*cos(d)+sin(a)*sin(d),-cos(a)*sin(pitch),cos(a)*cos(pitch)*sin(d)-sin(a)*cos(d)];
  const off=(p,r,u)=>p.map((v,i)=>v+r*u[i]);
- const col=pick(['#817466','#837664','#796955','#887969']);
+ const col=override||pick(['#817466','#837664','#796955','#887969']);
  for(let i=0;i<sides;i++){
-   const a=axis(turn*i/sides),b=axis(turn*(i+1)/sides);
+   const a=axis(turn*i/sides+d),b=axis(turn*(i+1)/sides+d);
    face([off(p,r,a),off(p,r,b),off(q,s,b),off(q,s,a)],col,atlas,[[.045,.957],[.12,.957],[.12,.543],[.045,.543]],false,[.71,.71,1.1,1.1]);
    const n=batches.get(batch).n;n.splice(n.length-12,12,...a,...b,...b,...a);
  }
 }
 
+// Short curved root flares help join the whitewash to the soil. These
+// remain inside the original planting pit and don't narrow the path.
+function roots(r,c){
+ for(let i=0;i<5;i++){
+   const a=turn*i/5+.423*R(),X=cos(a),Z=sin(a),l=r*(1.71+R()*.96);
+   branch([1.006*r*X,.28+R()*.155,1.006*r*Z],[X*l,-.077,Z*l],.347*r,.021,4,c);
+ }
+}
 function card(P,t,c,light,shade){
  const col=t%2*.5,row=(t>>1)*.5;
  const U=(i,j)=>[col+(t===2?.138:.018)+(t===2?.344:.464)*i,row+.018+.464*j];
@@ -161,12 +169,13 @@ function cedar(i,c){
 function broadleaf(i,c){
  const A=R()*turn,H=[7.7,9.35,8.58,9.86,7.8,8.4,8.9,9.4,7.63][i];
  const crown=[3.31,3.57,3.86,3.39,3.31,3.43,3.23,3.26,3.29][i];
- const base=[0,-.05,0],flare=[.02,.35,-.04];
+ const base=[0,-.12,0],flare=[.02,.39,-.04];
  const stem=[R()*.35-.15,2.22+R()*.41,R()*.35-.15],top=[stem[0]-.19,H-.66,stem[2]+.13];
- branch(base,flare,.348,.231,8);branch(flare,stem,.231,.164,8);branch(stem,top,.167,.052,5);
+ branch(base,flare,.327,.196,9);branch(flare,stem,.201,.144,9);branch(stem,top,.147,.052,5);
+ roots(.207,'#6b6050');
  for(let j=0;j<7;j++){
-   const a=j*2.39996+A+.22*R(),r=(j<=4?.43+R()*.26:.1)*crown;
-   const h=H-3.54+j*.5+R()*.74;
+   const a=j*2.39996+A+.56*R(),r=(j<=4?.38+R()*.47:.22*R())*crown;
+   const h=H-3.39+j*.526+R()*.98;
 
    const tip=[cos(a)*r,h,sin(a)*r];
    const q=j*.061;
@@ -179,18 +188,82 @@ function broadleaf(i,c){
    for(let g=0;g<2;g++){
      const angle=a+g*2.28-.8,X=tip[0]+cos(angle)*1.06,Z=tip[2]+sin(angle)*1.06,Y=h+(R()-.22)*1.32;
      if(j<4||g===0)branch(fork,[X,Y,Z],.056,.012,3);
-     const cl=1.47+R()*.73,light=.94+j*.095+R()*.32;
+     const cl=1.28+R()*.88,light=.823+j*.122+R()*.331;
      for(let e=0;e<3;e++){
        const t=(i+g+j+e)%2;
        cluster(X+R()*.44-.22,Y+R()*.61-.29,Z+R()*.44-.22,cl,cl*(.76+R()*.31),t,angle+e*1.13,e===2?1.29:(R()-.5)*1.48,c,light);
      }
      // A few extra sprays break up the regular contour of the larger clusters.
      const a1=angle+R()-.5;
+     const Q=[X+1.319*cos(a1),Y+.345+(R()-.5)*.94,Z+1.319*sin(a1)];
+     if(j<5)branch([X,Y,Z],Q,.034,.007,3,'#685544');
+     cluster(...Q,.747+R()*.382,.762+R()*.442,1,a1+1.36,-.425,c,light*1.35);
      cluster(X+1.04*cos(a1),Y+.11+R(),Z+1.04*sin(a1),1.08,.92,i%2,a1,1.13,c,light*1.16);
    }
  }
 }
 
+// Low-cost broadleaf crowns for the mountain woods and city background.
+// They share the same leaf atlas and season shader as the close-up trees.
+export function canopy(){
+ seed=581399;
+ for(let i=0;i<4;i++){
+   start('proto_treeWood'+i);
+   const c=['#638343','#6b8145','#4b723f','#5d804c'][i],h=6.2+i*.58;
+   branch([0,-.42,0],[.05,h*.69,-.07],.211,.084,5,'#514d3c');
+   for(let j=0;j<6;j++){
+     const a=j*2.4+R()*.43,x=cos(a)*(j<4?1.54:.62),z=sin(a)*(j<4?1.54:.62),y=h-1.74+.619*j;
+     if(j<4)branch([0,2+j*.58,0],[x,y,z],.111,.05,3);
+     for(let k=0;k<3;k++)cluster(x,y,z,2.638+R()*.41,2.481+R()*.342,(j+i+k)%2,a+1.24*k,k===2?1.24:(k-.5)*.91,c,.75+j*.106)
+   }
+ }
+}
+
+// Dense, low and spreading branches on the spring-flowering trees.
+// The canopies use their own WebGL seasonal colour without changing the bark.
+function bloom(i){
+ start('proto_treeBloom'+i);
+ const base=[.09,1.52,.14],C=[['#df8f9f','#ffc4d4','#d3708b','#ffcfda'],['#fff1e2','#ffe6e0','#ffcdc4','#f7f2e8'],['#d69c29','#ffc834','#fee27c','#e9ba47']][i];
+ branch([0,-.06,0],[.12,.35,.025],.244,.162,7,'#594d41');
+ branch([.12,.35,.025],base,.175,.128,7,'#76624f');
+ for(let j=0;j<9;j++){
+   let a=j*2.4+R()*.48,l=2.184+R()*.74-.25*j,h=3.248+.295*j+R()*.48;
+   let knee=[cos(a+.23)*l*.61,1.72+j*.14,sin(a+.23)*l*.61];
+   let top=[cos(a)*l,h,sin(a)*l];
+   branch(base,knee,.103,.084,5,'#685148');
+   branch(knee,top,.081,.046,4,'#685148');
+   for(let v of [-1,1]){
+     let t=a+v*(.69+.534*R()),X=top[0]+cos(t)*.916,Y=h+R()*.63,Z=top[2]+sin(t)*.916;
+     branch([.38*knee[0]+.62*top[0],h*.80,.38*knee[2]+.62*top[2]],[X,Y,Z],.048,.016,4,'#614b43');
+     for(let k=0;k<3;k++){
+       let w=1.333+.548*R();
+       cluster(X,Y,Z,w,w*.813,k%2,t+k*1.05,k===2?1.293:R()*.678-.235,pick(C),.98+R()*.352);
+     }
+     cluster(X+.39*cos(t),Y+.463,Z+.61*sin(t),.826,.709,1,t+1.58,.026+R()*.81,pick(C),1.41)
+   }
+ }
+}
+function ginkgo(){
+ start('proto_treeGinkgo');
+ const trunk=[.04,1.23,.055],H=10.23;
+ branch([0,-.076,0],trunk,.267,.178,10,'#f6efd9');
+ roots(.18,'#beb09c');
+ branch(trunk,[.102,H,-.112],.181,.036,10,'#857462');
+ for(let j=0;j<19;j++){
+   const angle=2.4*j+R()*.25,d=2.39+R()*.791-j*.127,y=4.4+j*.314+R()*.16;
+   let u=cos(angle)*d,v=sin(angle)*d;
+   branch([.08,y-2.005,-.06],[u*.69,y-1.04,v*.69],.076,.045,4);
+   branch([u*.69,y-1.04,v*.69],[u,y,v],.051,.019,4);
+   for(let k=0;k<4;k++){
+     cluster(u*(k===3?.28:1),k===3?y-1.12:y,v*(k===3?.28:1),1.235+R()*.444-j*.024,1.471+R()*.417-.028*j,k%2,angle+k*1.26,k===2?1.135:.08+R()*.72,pick(['#8ba541','#99a849','#94ac51']),1.041+.035*j);
+   }
+   for(const sign of [-1,1]){
+     const p=angle+sign*.987,X=u+.919*cos(p),Z=v+.919*sin(p),Y=y+R()*.881-.261;
+     branch([u*.792,y-.675,v*.792],[X,Y,Z],.032,.009,3,'#736247');
+     cluster(X,Y,Z,.79,.825,1,p+1.42,.541,'#a8b850',1.135+.03*j);
+   }
+ }
+}
 export function forests(){
  seed=1475051;
  texture(atlas,W,W,atlasPaint,true);
@@ -209,23 +282,136 @@ export function forests(){
    cluster(0,.88,0,1.28,1.21,i%2,0,1.55,c,1.65);
    cluster(0,.94,0,1.18,1.12,i%2,1.75,1.46,c,1.72)
  }
+ // Photinia balls, clipped hedges, painted plane trees and rows of columnar poplars.
+ for(const [name,c] of [['redPom','#a24b34'],['greenPom','#6f8b35'],['winePom','#883c36'],['carpet','#ed4835'],['roseGem','#c73269']]){
+   start('proto_'+name);
+   for(let layer=0;layer<2;layer++)for(let i=0;i<9;i++){
+     const a=i*2.399+layer*.5,r=.619-layer*.22;
+     cluster(r*cos(a),.67+layer*.48,r*sin(a),.88,.79,i%2,a,.13+.32*R(),c,1+layer*.63);
+   }
+   for(let i=0;i<3;i++)cluster(0,1.26,0,1.25,1.11,i%2,i*1.08,1.34,c,1.54)
+ }
+ start('proto_treePoplar');
+ const ankle=[.013,.394,-.039],white=[.04,1.199,-.028],waist=[-.032,3.841,.064],bend=[.107,7.582,.118],tip=[.061,13.297,-.192];
+ branch([0,-.136,0],ankle,.305,.197,11,'#dbd6c7');
+ branch(ankle,white,.2,.177,11,'#fffcec');
+ branch(white,waist,.179,.158,11,'#8a816f');
+ branch(waist,bend,.159,.105,9,'#7e755d');
+ branch(bend,tip,.11,.023,7,'#75624d');
+ roots(.187,'#ada899');
+ for(let j=0;j<22;j++){
+   const t=j*2.4+R()*.17,l=1.341*(1-.038*j)*(.76+R()*.53),y=4.44+j*.419;
+   const x=cos(t)*l,z=sin(t)*l,c=pick(['#779343','#66863e','#85984e','#789245']);
+   const joint=[x*.72,y-1.305,z*.721];
+   branch([.037,y-2.228,.018],joint,.083-j*.0023,.057-j*.0018,5);
+   branch(joint,[x,y,z],.057-j*.0018,.017,4);
+   for(let a=0;a<3;a++){
+      const s=t+a*1.319,d=.29+R()*.339;
+      const Q=[x+cos(s)*d,y-.48+R()*.948,z+sin(s)*d];
+      if(a<2&&j<18)branch(joint,Q,.036,.007,3,'#716448');
+      cluster(...Q,1.186+R()*.523-j*.031,1.698+R()*.516-j*.028,a%2,a*1.046+t,.17+R()*.462,c,1.092+.032*j);
+   }
+   if(j<15){
+     const a=t-.57,q=[x+.806*cos(a),y-.63+R()*.741,z+.806*sin(a)];
+     branch(joint,q,.034,.008,3);
+     cluster(...q,.743,.983,1,a+1.388,-.5+R()*.44,c,1.57);
+   }
+ }
+ for(let k=0;k<2;k++)pollard(k);
+ for(let i=0;i<3;i++)bloom(i);
+ ginkgo();willow()
+}
+
+// The avenue trees are pollarded. The framework forks at uneven heights,
+// with short knuckles at old cuts and smaller shoots reaching toward the light.
+// Positions remain unchanged as the two forms are turned in each planting pit.
+function pollard(k){
+ start('proto_treePlane'+k);
+ const pale='#f2efdb',mottle=k?'#a6a083':'#b3ad95';
+ const foot=[.042,.388,.017],white=[.025,1.261,.029];
+ const mid=k?[.16,2.139,-.094]:[-.063,1.94,.106];
+ const fork=k?[.229,3.014,-.075]:[-.148,2.734,.091];
+ const bend=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z];
+ const reach=(p,len,rise,t)=>bend(p,len*cos(t),rise,len*sin(t));
+ const joint=(p,r,col)=>{
+    const lo=bend(p,0,-r*.97,0),hi=bend(p,0,r*.94,0);
+    branch(lo,p,r*.613,r,6,col);branch(p,hi,r,r*.532,6,col)
+ };
+ branch([0,-.138,0],foot,.421,.307,11,'#ddd8ca');
+ roots(.325,'#b1a893');
+ branch(foot,white,.311,.282,11,pale);
+ branch(white,mid,.285,.263,11,mottle);
+ branch(mid,fork,.266,.273,10,mottle);
+ joint(fork,.296,mottle);
+ const green=k?['#799543','#779e49','#84a455']:['#648344','#829353','#758d41'];
+ const arms=k?[[.37,2.325,1.268],[2.64,1.59,2.389],[4.096,1.16,3.316],[5.479,1.895,2.176]]:[[.06,1.752,2.308],[2.248,2.062,1.747],[4.04,1.576,2.626],[5.411,.735,3.905]];
+ let m=0;
+ for(let j=0;j<4;j++){
+   const [a,r,h]=arms[j],start=j===0?bend(fork,0,-.24,0):fork;
+   const lower=reach(start,.335*r,.42*h,a-.248+R()*.67);
+   const elbow=reach(lower,.377*r,.351*h,a+.254-R()*.472);
+   const wrist=reach(start,r,h,a-.135+R()*.27);
+   branch(start,lower,.198-.009*j,.155,7,mottle);
+   branch(lower,elbow,.162,.144,6,'#aaa18f');
+   branch(elbow,wrist,.147,.105,6,mottle);
+   joint(wrist,.137,'#988b73');
+   const shoots=j===3?4:6;
+   for(let i=0;i<shoots;i++,m++){
+     const parent=i===0?lower:i<=2?elbow:wrist;
+     const t=a+[-1.36,1.271,-.511,.41,-.943,1.595][i]+R()*.46;
+     const l=1.25+R()*1.373,y=1.475+R()*1.85+(j===3?.726:0);
+     const knuckle=reach(parent,l*.546,y*(.363+R()*.27),t-.253);
+     const tip=reach(parent,l,y,t);
+     const side=reach(knuckle,.639+R()*.673,.631+R()*.791,t+1.413);
+     branch(parent,knuckle,.086,.061,5,'#998d79');
+     branch(knuckle,tip,.063,.019,4,'#867863');
+     branch(knuckle,side,.048,.013,4,'#76664e');
+     const c=green[(i+j)%3];
+     for(let n=0;n<4;n++){
+       const q=n===2?side:n===3?reach(knuckle,.48,.333,t):tip;
+       const w=(n===2?1.37:1.928)+.451*R();
+       cluster(...q,w,1.098+R()*.959,n%2,t+n*1.327,n===3?1.223:(R()-.5)*.974,c,1.193+.127*j+R()*.241)
+     }
+     if(m%3===1){
+       const d=reach(tip,.56,.264,t+.883);
+       branch(tip,d,.02,.005,3,'#78694e');
+       cluster(...d,.968,.772,1,t-.356,-.386,c,1.64)
+     }
+   }
+ }
+}
+function willow(){
  start('proto_treeWillow');
- const fork=[.33,2.71,-.22];
- branch([0,-.14,0],fork,.42,.25,8);
- for(let k=0;k<10;k++){
-   const a=k*2.4,r=1.75+R()*2.16,h=7.6-.44*r+R()*.87;
-   const P=(r,y,t=a)=>[sin(t)*r,y,cos(t)*r],bend=P(r*.55,h*.79),end=P(r,h);
-   branch(fork,bend,.153,.116,6);branch(bend,end,.127,.065,6);
+ const wood='#665741';
+ const a=[.013,.326,-.006],b=[.132,1.176,-.045],c=[.096,1.921,-.161],fork=[.286,2.773,-.151];
+ branch([0,-.127,0],a,.388,.257,10,'#cbc6ac');
+ branch(a,b,.263,.246,10,'#faf6e8');
+ branch(b,c,.25,.238,10,wood);branch(c,fork,.239,.207,9,wood);
+ roots(.269,'#aa9d82');
+ for(let k=0;k<9;k++){
+   const angle=k*2.4+R()*.53,r=1.317+R()*2.589,h=8.384-.66*r+R()*.878;
+   const P=(r,y,t=angle)=>[sin(t)*r,y,cos(t)*r],end=P(r,h);
+   const knee=P(.39*r,3.315+R()*.809,angle+.183),bend=P(r*.802,h*.843,angle-.116);
+   const root=k%3?fork:c;
+   branch(root,knee,.158,.114,6,wood);
+   branch(knee,bend,.118,.089,5,wood);branch(bend,end,.087,.05,5);
    for(let j=0;j<3;j++){
-     const b=a+(j-1)*.46,u=r+.3+R()*.91,y=h+.11-R()*.76;
-     const green=pick(['#8eab59','#88a249','#729448','#97ad54']);
-     branch(end,P(u,y,b),.058,.024,4);
-     cluster(...P(u,y,b),1.59,1.18,j%2,b,.13,green,1.61);
-     cluster(...P(u,y,b),1.54,1.21,1,b+1.56,-.47,green,1.46);
-     cluster(...P(u,y,b),1.66,1.51,0,b,1.41,green,1.49);
-     for(let i=0;i<6;i++){
-       const d=b+(i-2.5)*.093,L=1.42+R()*2.99;
-       cluster(...P(u+.34+R()*.74,y-L*.47,d),.29+R()*.37,L*.6,2,R()*3.14,.086-R()*.17,green,1.16+R()*.51)
+     const b=angle+(j-1)*.48,u=r+.184+R()*1.197,y=h+.246-R()*.773;
+     const green=pick(['#89a04a','#79973f','#7b9940','#92a852']);
+     const peak=P((r+u)*.5,y+.355,(angle+b)/2);
+     branch(j===2?bend:end,peak,.056,.041,4);
+     branch(peak,P(u,y,b),.042,.019,4);
+     cluster(...P(u,y,b),1.53,1.309,j%2,b,.177,green,1.573);
+     cluster(...P(u,y,b),1.54,1.091,1,b+1.56,-.398,green,1.481);
+     cluster(...P(u,y,b),1.66,1.31,0,b,1.37,green,1.459);
+     for(let i=0;i<7;i++){
+       const t=b+(i-3)*.093,L=Math.min(1.24+R()*3.851,y-1.64);
+       const w=.244+R()*.417;
+       const turn=i%2?1.171:.064,d=.23+R()*.921;
+       const Q=P(u+d,y-.673,t);
+       if(i%3===1)branch(P(u,y,b),Q,.025,.009,3,'#706137');
+       cluster(...P(u+d+.197,y-L*.44,t),w,L*.588,2,t+turn,.128-R()*.312,green,1.18+R()*.452);
+       if(i%3===0)cluster(...Q,.749,1.158,2,t+1.333,-.445,green,1.426)
      }
    }
  }

@@ -14,7 +14,7 @@
 #loading{display:flex;position:fixed;inset:0;z-index:30;justify-content:center;align-items:center;flex-direction:column;gap:17px;background:#15362e;color:#f3f7ee;transition:opacity .5s}#loading h2{margin:0;font-size:24px;letter-spacing:4px;font-weight:500}#loading p{margin:0;color:#d1ddcf;letter-spacing:2px;font-size:13px}#loading .track{width:215px;height:3px;overflow:hidden;background:#ffffff20;border-radius:6px}#loading .track:after{content:"";display:block;background:var(--accent);width:40%;height:3px;animation:load 1.15s linear infinite}@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(270%)}}.hideHUD .hud,.hideHUD #tags,.hideHUD #tip{display:none!important}#userError{white-space:pre-line;max-width:530px;text-align:center;line-height:1.9;padding:10px}.stick{display:none;touch-action:none;position:fixed;bottom:108px;left:30px;width:106px;height:106px;background:#173d373d;border:1px solid #fffa;border-radius:50%;z-index:5;box-shadow:inset 0 2px 15px #173d3720}.stick i{position:absolute;top:31px;left:31px;width:42px;height:42px;display:block;background:#fbfff4cd;border:1px solid #fff;border-radius:50%}#lift{display:none;bottom:108px;right:20px;gap:6px;flex-direction:column}#lift button{background:#173d3794;width:42px;height:42px;border:1px solid #fff6;border-radius:50%;touch-action:none}
 @media(max-width:1120px){#dock button{padding:0 11px}#dock button svg{display:none}.tools button{width:35px}.brand{padding:11px 13px}.brand b{font-size:16px}.brand small{font-size:10px}}
 @media(max-width:850px),(pointer:coarse){.stick{display:block}#lift.shown{display:flex}#miniWrap{top:87px;bottom:auto;left:var(--margin)}#mini{width:132px;height:91px}.miniFoot{display:none}#miniWrap{padding:3px;border-radius:15px}.brand svg{width:27px;height:27px}.brand{gap:9px;border-radius:14px}.brand b{font-size:15px}.brand small{letter-spacing:1px}.bar button{height:34px;padding:0 9px}#modes button{padding:0 13px}#dock{left:var(--margin);transform:none;max-width:calc(100% - 156px)}#dock button{padding:0 10px;font-size:12px}#tour{font-size:12px;padding:0 14px}#tip{display:none}.placegrid{grid-template-columns:repeat(4,1fr)}.tag button{font-size:11px;padding:5px 8px}.tag i{height:13px}}
-@media(max-width:630px){.brand{padding:9px 12px}.brand b{font-size:14px;letter-spacing:1px}.brand small{font-size:9px}.tools{gap:0;padding:4px}.tools .icon{width:32px;height:34px}.tools button svg{width:17px}.tools .vline{margin:0}#modes{top:76px;left:auto;right:var(--margin);transform:none}#modes button{font-size:12px;padding:0 10px;gap:5px;height:30px}#modes button svg{width:16px}.placegrid{grid-template-columns:repeat(3,1fr);padding:10px;gap:5px}.placegrid button{font-size:11px;padding:9px 2px}#miniWrap{top:76px}#mini{width:114px;height:82px}#dock{max-width:calc(100% - 28px);width:calc(100% - 28px);justify-content:space-around;padding:4px 5px;gap:0}#dock button{height:35px;padding:0 7px;font-size:11px}#tour{height:36px}.tourWrap{bottom:calc(var(--margin) + 56px)}.stick{bottom:106px;left:21px}#lift{bottom:151px}#bigmap{height:36vh}.sheet header{padding:16px}.sheet h2{font-size:18px}.sheet p{font-size:12px}.bodycopy{padding:0 16px 18px}.bodycopy div{font-size:12px}.bodycopy kbd{font-size:10px}.tag button svg{display:none}#fullscreen{display:none}}
+@media(max-width:630px){.brand{padding:9px 12px}.brand b{font-size:14px;letter-spacing:1px}.brand small{font-size:9px}.tools{gap:0;padding:4px}.tools .icon{width:32px;height:34px}.tools button svg{width:17px}.tools .vline{margin:0}#modes{top:76px;left:auto;right:var(--margin);transform:none}#modes button{font-size:12px;padding:0 10px;gap:5px;height:30px}#modes button svg{width:16px}.placegrid{grid-template-columns:repeat(3,1fr);padding:10px;gap:5px}.placegrid button{font-size:11px;padding:9px 2px}#miniWrap{top:76px}#mini{width:114px;height:82px}#dock{max-width:calc(100% - 28px);width:calc(100% - 28px);justify-content:space-around;padding:4px 5px;gap:0}#dock button{height:35px;padding:0 7px;font-size:11px}#tour{height:36px}.tourWrap{bottom:calc(var(--margin) + 56px)}.stick{bottom:106px;left:21px}#lift{bottom:151px}#bigmap{height:36vh}.sheet header{padding:16px}.sheet h2{font-size:18px}.sheet p{font-size:12px}.bodycopy{padding:0 16px 18px}.bodycopy div{font-size:12px;gap:8px;white-space:nowrap}.bodycopy div span{min-width:0;text-align:right;white-space:normal;line-height:2.4}.bodycopy kbd{font-size:10px}.tag button svg{display:none}#fullscreen{display:none}}
 @media(max-height:500px){#miniWrap{display:none}#dock button{height:29px}#tour{height:36px}.stick{bottom:72px;width:88px;height:88px}.stick i{top:22px;left:22px}#tip{display:none}.brand small{display:none}.brand{padding:6px 12px}#bigmap{height:63vh}#lift{bottom:70px}.bar button{height:31px}}
 :root{--ink:#112721;--panel:rgba(12,27,27,.84);--accent:#dcf3aa;--margin:clamp(16px,1.85vw,36px)}
 body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
@@ -48,11 +48,72 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 @media(max-width:345px){.brand small{display:none}#toggleTags{display:none}.brand b{font-size:12px}#dock button{padding:0 7px}}
 @media(max-height:480px){.brand b{font-size:12px}.brand small{display:none}#modes{top:65px}.tools .icon{height:28px}#weatherPanel{top:64px}}
 
+
+.brand small>*:last-child{display:inline-block;max-width:11em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.tripControls{display:flex;align-items:center;gap:6px}
+#pace,#tourPick{position:static;padding:0 13px;border-radius:22px;font-size:12px;color:#fff;height:40px;font-weight:600;background:#14372de6;box-shadow:0 3px 9px #0317112b}
+#pace{border:0;cursor:pointer}
+#tourPick:hover{background:#23583e}
+#tourPick svg{width:15px;margin-right:5px}
+#atlas{width:min(1290px,96vw);display:flex;flex-direction:column;overflow:hidden}
+#atlas header{padding:18px 23px 16px}
+#atlas header h2{font-size:19px;margin:0}
+#atlas .close{width:36px}
+.atlasView{display:grid;grid-template-columns:1fr min(31vw,355px);height:clamp(325px,72dvh,775px);min-height:0}
+.mapBox,.choose{min-width:0;min-height:0;position:relative}
+#atlas #bigmap{width:100%;height:100%;display:block;touch-action:none}
+.choose{display:flex;flex-direction:column;border-top:1px solid #e1e7df;overflow:hidden;background:#f8faf4}
+.atlasTabs{display:flex;padding:8px 12px 0;gap:2px;flex:none}
+.atlasTabs button{flex:1;font-size:14px;font-weight:650;color:#62796f;padding:9px 0;border-radius:10px}
+.atlasTabs button[aria-pressed=true],#directions[aria-pressed=true]{color:#f7ffe7;background:#183d34}
+#atlas #search{width:calc(100% - 24px);margin:11px 12px 4px;padding:9px 11px;font:13px inherit;flex:none}
+#classes{padding:3px 12px 8px;display:flex;flex-wrap:wrap;gap:5px}
+#classes button{font-size:12px;border-radius:8px;color:#446255;padding:6px 10px;background:#e8eee5}
+#classes button[aria-pressed=true]{color:#123626;background:#daeeab;font-weight:bold}
+#indexScroll{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a7b9ab #f8faf4;overscroll-behavior:contain;flex:1}
+#atlas .placegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px 12px 10px}
+#atlas .placegrid button{border-radius:10px;font-size:13px;padding:12px 9px;min-height:43px;white-space:normal;background:#edf2ea;color:#193b32;line-height:1.4}
+#atlas button:hover,#atlas .placegrid button:focus-visible{background:#d9f59e;color:#142c22}
+#atlas #routes{grid-template-columns:1fr}
+#atlas #routes button{display:block;text-align:left;font-weight:600;padding:11px 13px}
+#routes small{display:block;font-size:12px;font-weight:400;color:#4c6b5d;margin-top:4px}
+#atlas em{font-size:10px;font-style:normal;color:#7e5123;padding:2px 4px;background:#f4e9ce;border-radius:4px;margin-left:5px}
+#atlas #noResults{padding:18px 13px;text-align:center}
+#atlas #disclaimer{padding:10px 14px;border-top:1px solid #e0e9df;font-size:12px;line-height:1.53}
+#mapScale,#walkingControls{position:absolute;display:flex;align-items:center;justify-content:center;right:15px;bottom:14px;background:#fbfcf6ed;border-radius:12px;color:#214a3d;box-shadow:0 3px 12px #08221f24}
+#atlas #walkingControls{left:15px;right:auto;bottom:auto;top:12px}
+#mapScale button,#directions{height:34px;color:inherit;font-size:17px;padding:0 12px;font-weight:600;border-radius:10px}
+#mapScale #mapReset,#directions{font-size:12px}
+#directions svg{width:16px;margin-right:3px}
+@media(max-width:1010px){.atlasView{grid-template-columns:1fr 273px}.brand small>*:last-child{max-width:7.5em}#tourPick{padding:0 10px;font-size:11px}#tourPick svg{display:none}}
+@media(max-width:720px) and (min-height:504px){
+ #atlas{width:100%}.atlasView{grid-template-columns:1fr;grid-template-rows:min(32dvh,314px) minmax(0,1fr);height:79dvh}
+ #atlas header{padding:11px 15px}#atlas header p{font-size:11px}
+ #atlas .atlasTabs button{font-size:13px;padding:7px}#atlas .placegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #atlas .placegrid button{font-size:11.5px;padding:8px 4px;min-height:35px}
+ #atlas #search{padding:8px 11px;margin-top:6px}#atlas #classes{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:none}
+ #classes button{flex:none;padding:5px 8px}#atlas #disclaimer{font-size:11px;padding:7px 13px}
+ #mapScale,#atlas #walkingControls{transform:scale(.89)}#mapScale{right:3px;bottom:5px}#atlas #walkingControls{left:0;top:4px}
+}
+@media(max-width:630px){#pace,#tourPick{height:33px}.brand small>*:last-child{max-width:6em}}
+@media(max-height:503px){#atlas header{padding:6px 12px}#atlas header h2{font-size:15px}#atlas header p,#disclaimer{display:none}
+ .atlasView{height:73dvh;grid-template-columns:1fr 237px}#atlas.modal{padding:6px}#classes{display:none}.atlasTabs button{padding:5px 0;font-size:12px}#atlas #search{padding:6px;margin:5px 11px}#atlas .placegrid button{font-size:12px;padding:6px;min-height:33px}
+ #atlas .placegrid{gap:3px}#mapScale,#walkingControls{transform:scale(.83)}#mapScale{bottom:4px;right:3px}}
+#helpSheet{width:min(560px,95vw);overscroll-behavior:contain}
+#refBox{padding:15px 16px 14px;margin:0 0 8px;border:1px solid #164b3d1a;border-radius:15px;background:linear-gradient(133deg,#e5f0e9,#f1f4e7)}
+#refBox label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;color:#214e3f}
+#refPick{min-width:0;max-width:71%;font:inherit;color:#163b31;border:1px solid #164b3d26;border-radius:7px;background:#fff;padding:6px 8px;cursor:pointer}
+#refBox p{margin:9px 0 0;padding:0;color:#284d43;line-height:1.65;font-size:13px}
+#refBox #refGap{color:#615e4d;font-size:12px;margin-top:5px}
+#refBox #refLinks{gap:4px 13px;border-top:1px solid #164b3d1c;padding-top:9px}
+#refBox a{font-size:12px;text-underline-offset:3px}
+#refLinks a:after{content:" ↗";font-size:10px}
+@media(max-width:490px){#refBox{padding:11px 12px}#refBox p{font-size:12px}#refPick{font-size:12px;max-width:66%}}
 </style></head>
 <body>
 <canvas id="view" tabindex="0" aria-label="可自由移动的山东科技大学青岛校区三维模型"></canvas>
 <div id="tags"></div>
-<div class="brand glass hud"><svg viewBox="0 0 42 42"><path d="M3 36h36M6 32V17l9-4v19m12 0V13l9 4v15M15 32V7l6-3 6 3v25M18.5 11h5m-5 4h5m-5 4h5m-5 4h5M10 20v9m22-9v9M19 36v-8h4v8"/></svg><div><b>山东科技大学</b><small>青岛校区<i></i>图书信息中心</small></div></div>
+<div class="brand glass hud"><svg viewBox="0 0 42 42"><path d="M3 36h36M6 32V17l9-4v19m12 0V13l9 4v15M15 32V7l6-3 6 3v25M18.5 11h5m-5 4h5m-5 4h5m-5 4h5M10 20v9m22-9v9M19 36v-8h4v8"/></svg><div><b>山东科技大学</b><small>青岛校区<i></i><span id="location">图书信息中心</span></small></div></div>
 <nav id="modes" class="hud bar glass" aria-label="视角"><button id="fly" aria-pressed="true" title="鸟瞰 · F" data-ico="fly">鸟瞰</button><button id="walk" aria-pressed="false" title="步行 · F" data-ico="walk">步行</button></nav>
 <div class="tools hud bar glass"><button id="home" class="icon" title="回到图书信息中心 · Home" aria-label="回到图书信息中心" data-ico="home"></button><button class="icon on" id="toggleTags" data-ico="pin" title="地标名称 · L" aria-label="切换地标名称"></button><button class="icon" id="light" data-ico="sun" title="光影与天气 · T" aria-label="光影与天气" aria-controls="weatherPanel" aria-expanded="false"></button><div class="vline"></div><button id="fullscreen" class="icon" data-ico="expand" title="全屏" aria-label="全屏"></button><button class="icon" id="how" data-ico="help" title="操作与说明 · H" aria-label="操作与说明"></button></div>
 <button class="hud glass" id="miniWrap" title="打开校园地图 · M" aria-label="打开校园地图"><canvas id="mini"></canvas><span class="miniFoot"><span data-ico="map"></span>校园地图<span class="key">M</span></span></button>
@@ -64,24 +125,54 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 <input type="range" id="clock" min="0" max="1439" step="1" value="915" aria-label="当地时间">
 <div class="picks"><button data-control="minutes" data-value="390">清晨</button><button data-control="minutes" data-value="720">正午</button><button data-control="minutes" data-value="1050">傍晚</button><button data-control="minutes" data-value="1230">夜间</button></div><h3>季节</h3><div class="picks"><button data-control="season" data-value="0">春季</button><button data-control="season" data-value="1">夏季</button><button data-control="season" data-value="2">秋季</button><button data-control="season" data-value="3">冬季</button></div><h3>天气</h3><div class="picks"><button data-control="weather" data-value="0">晴</button><button data-control="weather" data-value="1">阴</button><button data-control="weather" data-value="2">雨</button><button data-control="weather" data-value="3">雾</button><button data-control="weather" data-value="4">雪</button></div><h3>画质</h3><div class="picks"><button data-control="quality" data-value="0">流畅</button><button data-control="quality" data-value="1">标准</button><button data-control="quality" data-value="2">高</button><button data-control="quality" data-value="3">极致</button></div>
 <footer><span>自动模式下 4 分钟走过一天</span><button id="resetEnv">重置环境</button></footer></aside>
-<div class="tourWrap hud"><div id="tourProgress"><span></span></div><button id="tour" data-ico="play">自动漫游</button></div>
+<div class="tourWrap hud"><div id="tourProgress"><span></span></div><div class="tripControls"><button id="tourPick" class="glass" title="选择步行路线" aria-label="选择步行路线" data-ico="map">选路线</button><select id="pace" hidden aria-label="自动行走速度"><option value=".55">慢行</option><option value="1" selected>常速</option><option value="2">2 倍速</option><option value="4">4 倍速</option></select><button id="tour" data-ico="play">自动漫游</button></div></div>
 <div id="stick" class="stick hud"><i></i></div><div id="lift" class="hud"><button aria-label="升高" data-ico="up"></button><button aria-label="降低" data-ico="down"></button></div>
-<div id="mapModal" class="modal" hidden><section class="sheet" role="dialog" aria-modal="true" aria-label="校园地图"><header><div><h2>校园地图</h2><p>点选地标或地图上的位置，直接前往步行。</p></div><button class="close" data-ico="close" aria-label="关闭地图"></button></header><canvas id="bigmap"></canvas><input id="search" type="search" placeholder="搜索地标或类别" aria-label="搜索地标或类别"><p id="noResults" hidden>没有匹配的地标</p><div id="places" class="placegrid"></div></section></div>
-<div id="help" class="modal" hidden><section class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-label="操作与说明"><header><div><h2>漫游指南</h2><p>拖动环顾四周，双击地面可快速抵达。</p></div><button class="close" data-ico="close" aria-label="关闭说明"></button></header><div class="bodycopy">
+<div id="mapModal" class="modal" hidden>
+<section class="sheet" id="atlas" role="dialog" aria-modal="true" aria-label="校园地图">
+ <header><div><h2>校园地图</h2><p id="atlasGuide">点击地图可落地，或从右侧选择地标。</p></div>
+ <button class="close" data-ico="close" aria-label="关闭地图"></button></header>
+ <div class="atlasView">
+  <div class="mapBox"><canvas id="bigmap" aria-label="校园平面图"></canvas>
+   <div id="mapScale"><button id="mapOut" aria-label="缩小地图">−</button><button id="mapReset" title="重置地图">全图</button><button id="mapIn" aria-label="放大地图">+</button></div>
+   <div id="walkingControls"><button id="directions" aria-pressed="false" data-ico="walk">从这里步行</button></div>
+  </div>
+  <div class="choose">
+   <div class="atlasTabs">
+    <button data-tab="places" aria-pressed="true">地标</button>
+    <button data-tab="numbers">楼号</button>
+    <button data-tab="flights">航拍</button>
+    <button data-tab="routes">路线</button>
+   </div>
+   <input id="search" type="search" placeholder="搜索地标、学院或楼号" aria-label="搜索地标、学院或楼号" autocomplete="off">
+   <div id="classes"></div>
+   <div id="indexScroll"><p id="noResults" hidden>没有匹配的地点</p>
+    <div id="places" class="placegrid"></div>
+    <div id="flights" class="placegrid" hidden></div>
+    <div id="routes" class="placegrid" hidden></div>
+   </div>
+   <p id="disclaimer">点选后直接抵达。按 F 切换航拍。</p>
+  </div>
+ </div>
+</section></div>
+<div id="help" class="modal" hidden><section class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-label="操作与说明"><header><div><h2>漫游指南</h2><p>按 H 查看附近地标的建模依据，点链接可联网查看原始资料。</p></div><button class="close" data-ico="close" aria-label="关闭说明"></button></header><div class="bodycopy">
+<article id="refBox" aria-label="实景核对">
+<label>实景核对<select id="refPick" aria-label="选择核对地点"></select></label>
+<p id="refSeen"></p><p id="refGap"></p><p id="refLinks" class="refs" aria-label="联网查看参考来源"></p>
+</article>
 <div>步行和加速<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>　<kbd>Shift</kbd></span></div>
-<div>步行跳跃与环境设置<span><kbd>空格</kbd> 跳跃　<kbd>T</kbd> 光影</span></div><div>快速视角<span><kbd>1</kbd> 楼前　<kbd>2</kbd> 台阶　<kbd>3</kbd> 门廊　<kbd>4</kbd> 航拍　<kbd>5</kbd> 全校</span></div><div>转动视角<span>鼠标拖动　<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span></div>
+<div>跳跃与环境<span><kbd>空格</kbd> 跳跃　<kbd>T</kbd> 光影</span></div><div>快速视角<span><kbd>1</kbd> 楼前　<kbd>2</kbd> 台阶　<kbd>3</kbd> 门廊</span></div><div>空中视角<span><kbd>4</kbd> 航拍　<kbd>5</kbd> 全校</span></div><div>转动视角<span>鼠标拖动　<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span></div>
 <div>鸟瞰升降与拉近<span><kbd>Q</kbd> 降　<kbd>E</kbd> 升　滚轮</span></div>
 <div>步行时放大建筑细节<span>滚轮　或双指缩放</span></div>
 <div>切换视角与地图<span><kbd>F</kbd> 视角　<kbd>M</kbd> 地图</span></div>
 <div>显示地标与界面<span><kbd>L</kbd> 地标　<kbd>U</kbd> 界面</span></div>
-<div>回到初始视角<span><kbd>Home</kbd>　或点击右上角房屋</span></div>
-<p>手机上用左下摇杆移动，拖动画面转向。开始自动漫游后，移动或再次点按即可停止。</p>
-<p>图书信息中心样板区。光照按青岛四季代表日模拟，天气及夜间灯光为艺术表现。南门、J1、行政楼、图书馆和部分食堂参考校园实拍重建。道路和建筑轮廓以公开地图为基础，部分楼高、外立面、西侧住宅、植被及地形为近似表现。楼内空间未建模，位置仅供浏览。</p>
-<p>本项目为非官方作品。地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，依照 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 使用。地形参考 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles / USGS</a>。天空来自 <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a>（CC0）。</p>
+<div>回到初始视角<span><kbd>Home</kbd>　或点右上角房屋</span></div>
+<p>手机上用左下摇杆移动，拖动画面转向。打开地图可选地标、楼号、航拍和路线。自动漫游时可调速，移动或再次点按即可停止。</p>
+<p>以米为单位重建校园室外空间。校方资料和实景照片用于校准可见立面与地标，部分窗数、楼号、背立面、植被、位置和高程仍为推估。部分在建区域按设计表现，未制作室内。仅供虚拟漫游。</p>
+<p>本项目为非官方作品。地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，依照 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 使用。地形参考 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey。部分校外楼体取自 <a href="https://doi.org/10.6084/m9.figshare.27992417" target="_blank" rel="noopener">CMAB</a>（Zhang、Zhao、Long，2025，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>），已裁切、转投影、简化及估高。天空来自 <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a>（CC0）。</p>
 <p class="refs"><a href="https://jijian.sdust.edu.cn/info/1169/2279.htm" target="_blank" rel="noopener">校方总平面图</a><a href="https://jijian.sdust.edu.cn/info/1151/2529.htm" target="_blank" rel="noopener">图书馆竣工实拍</a><a href="https://www.sdust.edu.cn/info/1034/6759.htm" target="_blank" rel="noopener">图书信息中心资料</a><a href="https://zs.sdust.edu.cn/info/1049/4496.htm" target="_blank" rel="noopener">学校官方云游览</a></p>
 <p class="refs"><a href="https://news.sdust.edu.cn/info/1132/78446.htm" target="_blank" rel="noopener">南门与中轴</a><a href="https://www.guanhai.com.cn/p/97057.html" target="_blank" rel="noopener">校园航拍</a><a href="https://library.qust.edu.cn/info/1042/3274.htm" target="_blank" rel="noopener">图书馆入口</a><a href="https://news.sdust.edu.cn/info/1137/57676.htm" target="_blank" rel="noopener">餐厅实拍</a><a href="https://jijian.sdust.edu.cn/info/1167/2362.htm" target="_blank" rel="noopener">学生公寓</a></p>
 </div></section></div>
-<div id="loading"><h2>山东科技大学</h2><p>青岛校区 · 正在载入图书信息中心</p><div class="track"></div><div hidden id="userError"></div></div>
+<div id="loading"><h2>山东科技大学</h2><p>青岛校区 · 正在载入校园实景模型</p><div class="track"></div><div hidden id="userError"></div></div>
 <script>window.__sky="__SKY_PAYLOAD__";window.__campus="__MODEL_PAYLOAD__";window.__mapdata="__DATA_PAYLOAD__";</script>
 <script>__VIEWER_BUNDLE__</script>
 </body></html>

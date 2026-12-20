@@ -8,7 +8,9 @@ export const env={
 export const U={
   pano:uni(null),sunDir:uni(new T.Vector3()),skySpin:uni(0),hazeColor:uni(color('#bccfe0')),
   daylight:uni(1),dusk:uni(0),clouds:uni(0),night:uni(0),snow:uni(0),rain:uni(0),season:uni(0),
-  uTime:uni(0), mirrorTex:uni(null),mirrorOn:uni(0), pools:uni(null)
+  uTime:uni(0), mirrorTex:uni(null),mirrorOn:uni(0), pools:uni(null),
+  streetVP:uni(new T.Matrix4()),streetWall:uni(new T.Vector4()),streetTex:uni(null),streetOn:uni(0),streetClip:uni(0),
+  lakeTex:uni(null),lakeVP:uni(new T.Matrix4()),lakeOn:uni(0),lakeHeight:uni(.048),lakeCut:uni(-1000)
 };
 export const skyGLSL=`
 uniform sampler2D pano;
@@ -38,7 +40,7 @@ export async function skyDome(scene){
  window.__sky=null;
  map.wrapS=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.flipY=false;
  U.pano.value=map;
- const sky=new T.Mesh(new T.SphereGeometry(3920,44,26),new T.ShaderMaterial({
+ const sky=new T.Mesh(new T.SphereGeometry(8420,44,26),new T.ShaderMaterial({
    side:T.BackSide,depthWrite:false,depthTest:true,fog:false,uniforms:U,
    vertexShader:`varying vec3 direction;
    #include <common>
@@ -87,7 +89,7 @@ export function setDaylight(scene,sun,hemi){
  U.hazeColor.value.set('#cfdce6').lerp(color('#ffca99'),gold).lerp(color('#b0c1d4'),cover).lerp(color('#263953'),1-light);
  if(!scene.fog)scene.fog=new T.FogExp2();
  scene.fog.color.copy(U.hazeColor.value);
- scene.fog.density=[.00085,.00131,.0024,.0063,.00275][env.weather]+.00031*gold+.00036*lamps;
+ scene.userData.haze=scene.fog.density=[.00052,.00119,.0024,.0063,.00275][env.weather]+.00031*gold+.00036*lamps;
 }
 // Two layers of world-space rain / snow centred on the moving camera.
 export function precipitation(scene){

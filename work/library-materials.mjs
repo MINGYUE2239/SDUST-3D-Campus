@@ -73,8 +73,8 @@ export function libraryFinishes(){
       face(at([u,v,m,n]),'#9cbac5');
     },
     signs(){
-       print(title,0,15.52,35.612,11.39,2.36);
-       print(ticker,0,9.266,31.708,11.18,.815);
+       print(title,0,17.32,35.612,11.39,2.36);
+       print(ticker,0,10.913,31.708,11.18,.815);
     }
   };
 }

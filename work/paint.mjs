@@ -39,8 +39,8 @@ export function paints(){
     }
   });
   texture('湖水',512,512,(g,w,h)=>{
-    let grd=g.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#66b6bd');grd.addColorStop(.5,'#62acb8');grd.addColorStop(1,'#66b6bd');
+    let grd=g.createLinearGradient(0,0,w,0);grd.addColorStop(0,'#476c68');grd.addColorStop(.5,'#486766');grd.addColorStop(1,'#476c68');
     g.fillStyle=grd;g.fillRect(0,0,w,h);
-    for(let i=0;i<1150;i++){g.fillStyle=choose(['#ffffff29','#24606e25','#e2ffff37','#517f9020']);g.fillRect(rand()*w,rand()*h,rand()*25+3,rand()*2+.6)}
+    for(let i=0;i<1150;i++){g.fillStyle=choose(['#fffedb10','#203b420c','#d6e6e912','#49636012']);g.fillRect(rand()*w,rand()*h,rand()*25+3,rand()*2+.6)}
   })
 }

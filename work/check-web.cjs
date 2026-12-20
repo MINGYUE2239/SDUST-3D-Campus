@@ -58,12 +58,22 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  await p.click('#resetEnv');await key('t');
  await key('2');await delay(250);await p.keyboard.down('Shift');await p.keyboard.down('w');await delay(3900);await p.keyboard.up('w');await p.keyboard.up('Shift');await delay(250);
  const coordinates=(await stats()).position;result.door=coordinates;
- check(coordinates[1]>5.8&&coordinates[2]<-399&&coordinates[2]>-401,'登上 4.2 米平台并停在门外');
+ check(Math.abs(coordinates[1]-7.77)<.12&&coordinates[2]<-399&&coordinates[2]>-401,'登上 6 米平台并停在门外');
  await key('Space');await delay(260);check((await stats()).jump>0,'跳跃');await delay(1000);check((await stats()).jump===0,'落地');
  await key('f');await delay(260);check((await stats()).mode==='fly','F 航拍');await key('f');await delay(280);check((await stats()).mode==='walk','F 回到步行');
- await key('m');await p.locator('#search').fill('图书馆');check(await p.locator('#places button:visible').count()===1,'地图搜索');await key('Enter');await delay(250);
+ await key('m');
+ for(const [term,list] of [
+   ['J4',['J4 教学楼','J4 门廊','J4 南侧前庭']],
+   ['电气与自动化',['J11 教学楼','J11 东门雨篷']],
+   ['图书馆',['图书信息中心','图书馆南门廊','图书馆东翼','图书馆北门','J1 北面连廊']]
+ ]){
+   await p.locator('#search').fill(term);
+   assert.deepEqual(await p.locator('#places button:visible').allTextContents(),list);
+   check(true,'地图搜索 · '+term+' · '+list.length+' 个视点')
+ }
+ await key('Enter');await p.waitForFunction(()=>window.campusStats.position[2]===-330);
  check((await stats()).position[2]===-330,'地图回到图书馆');
- await key('5');await delay(250);check((await stats()).position[0]===110,'全校总览');
+ await key('5');await p.waitForFunction(()=>window.campusStats.flightIndex===1);check((await stats()).flightIndex===1,'全校总览');
  await p.click('#tour');await delay(1080);const t=(await stats()).position[2];await p.click('#tour');check(t<52&&t>5,'自动漫游起步和暂停');
  await key('Home');await delay(500);
  for(const q of [0,3,1,2]){await choose('quality',q);check((await stats()).quality===q,'画质 '+q)}

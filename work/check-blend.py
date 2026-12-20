@@ -1,0 +1,59 @@
+"""Verify the saved .blend in a second Blender process. Add -- --still to render."""
+import bpy
+import json
+from math import atan, atan2, isfinite, tan
+from mathutils import Quaternion, Vector
+from pathlib import Path
+import sys
+
+base = Path(bpy.data.filepath).parent
+scene = bpy.context.scene
+poses = json.loads((base/'视角.json').read_text(encoding='utf-8'))
+cameras = {o.name: o for o in scene.objects if o.type == 'CAMERA'}
+assert len(cameras) == len(poses)
+assert scene.camera == cameras[poses[0]['name']]
+assert scene.unit_settings.scale_length == 1
+for q in poses:
+    cam = cameras[q['name']]
+    x, y, z = q['position']
+    rot = q['rotation']
+    aim = Quaternion((rot[3], *rot[:3])) @ Vector((0, 0, -1))
+    dest = Vector((aim.x, -aim.z, aim.y))
+    actual = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+    assert (actual - dest).length < .0001, (q['name'], actual, dest)
+    assert (cam.matrix_world.translation-Vector((x, -z, y))).length < .0003, q['name']
+    p = q['perspective']
+    angle = 2*atan(cam.data.sensor_width/(2*cam.data.lens*p['aspectRatio']))
+    assert abs(angle-p['yfov']) < .0001
+
+images = [i for i in bpy.data.images if i.source == 'FILE']
+missing = [i.name for i in images if not i.packed_file or not i.size[0] or not i.size[1]]
+assert not missing and images, missing
+assert any(i.name=='skylight.jpg' and i.size[0] == 4*i.size[1] for i in images)
+assert scene.view_layers[0].use_pass_z and scene.view_layers[0].use_pass_mist
+assert not bpy.data.libraries
+scatter = [o for o in scene.objects if o.get('原型')]
+assert all(o.type=='MESH' and len(o.data.vertices)==o.get('数量') for o in scatter)
+expected = scene['重复构件数']
+assert sum(len(o.data.vertices) for o in scatter) == expected
+deps = bpy.context.evaluated_depsgraph_get()
+instances = 0
+for row in deps.object_instances:
+    if row.is_instance:
+        instances += 1
+        assert all(isfinite(v) for v in row.matrix_world.translation)
+print('INSTANCES', instances, 'EXPECTED', expected, flush=True)
+assert expected == instances
+report = {'cameras': len(cameras), 'packed': len(images), 'instances': instances,
+          'objects': len(scene.objects), 'prototypeGroups': len(scatter), 'version': bpy.app.version_string}
+print('CHECKED', report, flush=True)
+(base/'Blender检查.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+if '--still' in sys.argv:
+    scene.render.resolution_percentage = 50
+    scene.eevee.taa_render_samples = 8
+    index = sys.argv.index('--still') + 1
+    shot = sys.argv[index] if index < len(sys.argv) else ''
+    if shot:
+        scene.camera = next(o for name,o in cameras.items() if name.startswith(shot+' · '))
+    scene.render.filepath = str(base/('Blender抽查'+shot+'.png'))
+    bpy.ops.render.render(write_still=True)

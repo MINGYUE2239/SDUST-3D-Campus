@@ -1,0 +1,101 @@
+// One path representation in the browser and the numerical checks. A
+// corner gets a rounded fillet only if the shortcut is actually walkable.
+import {levelAt} from './terrain.js';
+import {CatmullRomCurve3,Vector3} from 'three';
+const {PI,abs,sin,cos,hypot,min,max,atan2}=Math;
+const distance=([x,z],[u,v])=>hypot(x-u,z-v);
+const mix=([a,b],[c,d],t)=>[a+(c-a)*t,b+(d-b)*t];
+export function clearLine(a,b,test,pad=0,step=.24){
+ const n=Math.ceil(distance(a,b)/step);
+ for(let i=1;i<=n;i++)if(test(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,pad))return false;
+ return true
+}
+function fillet(line,test,trail){
+ const p=line.filter((v,i)=>i===0||distance(line[i-1],v)>.003);
+ const out=[p[0]];
+ for(let i=1;i<p.length-1;i++){
+   const a=p[i-1],b=p[i],c=p[i+1],l=distance(a,b),r=distance(b,c);
+   let ok=false;
+   const onFootpath=trail&&b[0]<-840&&b[1]>-191&&b[1]<57;
+   for(let rad=min(onFootpath?1.855:5.6,.407*l,.407*r);rad>.28;rad*=.4){
+     const left=mix(b,a,rad/l),right=mix(b,c,rad/r),trial=[left];
+     for(let k=1;k<=7;k++){
+       trial.push(mix(mix(left,b,k/7),mix(b,right,k/7),k/7));
+       if(!clearLine(trial[k-1],trial[k],test,.071,.17))break;
+       if(k===7){out.push(...trial);ok=true}
+     }
+     if(ok)break
+   }
+   if(!ok)out.push(b)
+ }
+ out.push(p.at(-1));
+ return out
+}
+export function walkCurve(line,data,test,central=false){
+ let path=fillet(line,test,data.trail);
+ if(central){
+   const cat=new CatmullRomCurve3(line.map(([x,z])=>new Vector3(x,0,z)),false,'centripetal');
+   cat.arcLengthDivisions=1250;
+   path=cat.getSpacedPoints(1280).map(p=>[p.x,p.z]);
+ }
+ const lengths=[0];
+ for(let i=1;i<path.length;i++)lengths.push(lengths[i-1]+distance(path[i-1],path[i]));
+ const length=lengths.at(-1);
+ function at(m){
+    if(m<=0)return path[0];
+    if(m>=length)return path.at(-1);
+    let a=0,b=lengths.length-1;
+    while(a+1<b){const i=(a+b)>>>1;if(lengths[i]<m)a=i;else b=i}
+    return mix(path[a],path[b],(m-lengths[a])/(lengths[b]-lengths[a]))
+ }
+ function pose(m,lead=5){
+   const [x,z]=at(m),from=at(m-.4),to=at(m+lead);
+   const yaw=atan2(to[0]-from[0],from[1]-to[1]),y=levelAt(data,x,z),lookH=levelAt(data,...to);
+   return {x,z,y:y+1.77,yaw,pitch:.042+atan2(lookH-y,lead)*.79}
+ }
+ return {path,at,pose,length}
+}
+export function oval(q,k=0,sub=210){
+ const {cx,cz,R,straight,lane}=q,r=R+.3+lane*k,points=[];
+ for(let s of [1,-1])for(let i=0;i<=sub;i++){
+   const a=PI*i/sub;
+   points.push([cx+s*r*cos(a),cz+s*(straight+r*sin(a))])
+ }
+ points.push(points[0]);return points
+}
+export function excursions(data){
+ const road=id=>data.roads.find(q=>q.id===id).p;
+ const lake=[...road(1330704287),...road(510567543).slice(4,8),...road(1330704284).slice().reverse().slice(1),...road(510567548).slice(0,3).reverse().slice(0,1),[-177,-638.773],[-186.98,-638.57]];
+ const climb=id=>[...road(id===1464155379?1464155378:1464155383).slice(id===1464155379?3:0),...(id===1464155380?road(1464155378).slice(9):[]),...road(id).slice(1),...road(1464155381).slice(1),[-849.62,-179.79]];
+ const point=i=>[data.places[i].x,data.places[i].z];
+ const join=(...ids)=>ids.flatMap((id,i)=>(id<0?road(-id).slice().reverse():road(id)).slice(i?1:0));
+ const gateToTower=[...join(-1494609581,-1494609582,1494609583,-1494609586).slice(0,-1),point(15)];
+ const westLane=[...road(510567519).slice().reverse().slice(0,2),...road(510567520).slice(3,5),point(66)];
+ const westCourt=[...road(319837358).slice(0,2),...road(510567520).slice(2,4).reverse(),point(41)];
+ const garden=[...data.walks.find(q=>q.kind==='名人园东西拼石带').p,...join(510567571,510567572),...data.walks.find(q=>q.kind==='晨读园南北通道').p.slice(1),...road(510567573).slice(1),point(113)];
+ const routes=[
+  ['南门至图书信息中心','升旗台 · 墨水河西桥 · J1',data.route,5.35,3],
+  ['漫步砚湖','湖畔球场 · 西岸林荫道 · 北岸',lake,3.19,4],
+  ['若水园木栈道','南岸出发，经湖心小岛到北岸',data.testPaths.find(q=>q.label==='若水园南北栈道').path,1.92,31],
+  ['若水园石拱桥','从园南的林间道过桥，沿水向北',data.testPaths.find(q=>q.label==='若水园石拱桥至北岸').path,2.11,5],
+  ['登笔架山','从山脚沿东线至乾惕亭内',climb(1464155379),2.46,110],
+  ['笔架山另一侧','经林间休读点，沿西线到乾惕亭',climb(1464155380),2.51,110],
+  ['海天路向西','自科创园沿若水园南岸向西',road(510567536),5.67,33],
+  ['A 区学生社区','公寓连廊 · U+ 空间',data.walks.find(q=>q.kind==='court').p,1.93,72],
+  ['风雨操场一圈','内道测量线约 400 米',oval(data.tracks[0],0,80),4.28,6],
+  ['高地操场一圈','山脚下的 400 米跑道',oval(data.tracks[1],0,80),4.28,12],
+  ['科创园运动场一圈','东校区 · 400 米跑道',oval(data.tracks[2],0,80),4.28,13],
+  ['西门进校园','国家大学科技园 · 工程实训中心',gateToTower,4.021,15],
+  ['杨树林荫道','从 J8 东侧向北转入步云路，到减速带前',westLane,3.57,66],
+  ['西教学区','涌泉路 · 蓝顶实验楼 · S3 北面',westCourt,3.92,41],
+  ['海天路中段','若水园南侧 · 教学中轴 · J14 北侧',join(1478502638,1478502636,-510567526,1478502639,510567527,1478502641),5.073,9],
+  ['致远路向西','风雨操场 · 学苑餐厅 · 砚湖南岸',join(510567538,1494609588,1478502653,1478502624,510567540),5.175,7],
+  ['笔架山南麓','从海天路西端沿山海花园至科技园',road(510567591),5.834,54],
+  ['名人园到晨读园','铜像与石廊 · 题名石 · 青石坐凳 · 流苏花径',garden,1.612,113],
+  ['墨水河南岸','由西向东沿河漫步，经柳荫道到读书少女',[
+    ...data.walks.find(q=>q.kind==='J2 北园柳荫道').p.slice(4).reverse(),[-65.012,-225.263],point(64)
+   ],2.062,64]
+ ];
+ return routes.map(([name,desc,line,speed,dest],id)=>({name,desc,line,speed,dest,id,
+   target:distance(line.at(-1),point(dest))<.01?data.places[dest]:undefined}))
+}

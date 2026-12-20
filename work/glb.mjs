@@ -1,8 +1,8 @@
 import {batches,bytes,instances} from './mesh.mjs';
-import fs from 'node:fs';
+import {addViews} from './viewpoints.mjs';
 const pad=n=>(n+3)&~3;
-export function encode(viewer){
-  const gl={asset:{version:'2.0',generator:'SDUST Qingdao · Campus Walk',copyright:'Map features © OpenStreetMap contributors (ODbL 1.0) · https://www.openstreetmap.org/copyright'},scene:0,scenes:[{name:'山东科技大学 · 青岛校区',nodes:[]}],nodes:[],meshes:[],materials:[],bufferViews:[],accessors:[],images:[],textures:[],samplers:[{wrapS:10497,wrapT:10497,magFilter:9729,minFilter:9987}],buffers:[]};
+export function encode(viewer,cameras){
+  const gl={asset:{version:'2.0',generator:'SDUST Qingdao · Campus Walk',copyright:'Map features © OpenStreetMap contributors (ODbL 1.0) · https://www.openstreetmap.org/copyright · Mapzen Terrain Tiles · global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey · CMAB (Zhang, Zhao & Long, 2025) doi:10.6084/m9.figshare.27992417, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · cropped, reprojected and simplified for context'},scene:0,scenes:[{name:'山东科技大学 · 青岛校区',nodes:[]}],nodes:[],meshes:[],materials:[],bufferViews:[],accessors:[],images:[],textures:[],samplers:[{wrapS:10497,wrapT:10497,magFilter:9729,minFilter:9987}],buffers:[]};
   let chunks=[],off=0,materials=new Map(),trees=new Map(),groupNodes=new Map();
   function view(array,target){
     const buf=Buffer.from(array.buffer,array.byteOffset,array.byteLength),idx=gl.bufferViews.length;
@@ -19,14 +19,19 @@ export function encode(viewer){
     return gl.accessors.push(a)-1;
   }
   function material(tex,kind){
-    let glazing=kind.includes('镀膜玻璃'),key=glazing?'镀膜玻璃':tex;
+    const bronze=kind.startsWith('proto_bronze');
+    const shelter=kind.endsWith('／点支玻璃雨篷');
+    const glazing=kind.includes('镀膜玻璃'),key=shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':tex;
     if(materials.has(key))return materials.get(key);
     let mat={name:tex||'建筑与景观',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:tex==='湖水'?.32:.87}};
     if(tex){
+      if(!bytes.has(tex))throw new Error('Missing material “'+tex+'” in '+kind);
       const {data,mask}=bytes.get(tex),img=gl.images.push({name:tex,mimeType:'image/png',bufferView:view(data)})-1;
       mat.pbrMetallicRoughness.baseColorTexture={index:gl.textures.push({source:img,sampler:0})-1};
       if(mask){mat.alphaMode='MASK';mat.alphaCutoff=.38}
     }
+    if(shelter){mat.name=key;mat.alphaMode='BLEND';Object.assign(mat.pbrMetallicRoughness,{baseColorFactor:[1,1,1,.396],metallicFactor:.162,roughnessFactor:.168})}
+    if(bronze){mat.name=key;mat.pbrMetallicRoughness.metallicFactor=.56;mat.pbrMetallicRoughness.roughnessFactor=.522}
     if(glazing){mat.name='镀膜玻璃';mat.pbrMetallicRoughness.metallicFactor=.48;mat.pbrMetallicRoughness.roughnessFactor=.17}
     const i=gl.materials.push(mat)-1;materials.set(key,i);return i;
   }
@@ -49,6 +54,7 @@ export function encode(viewer){
     }
   }
   if(!viewer){
+    addViews(gl,cameras);
     const forest={name:'绿化与设施',children:[]};gl.scenes[0].nodes.push(gl.nodes.push(forest)-1);
     for(const [name,x,y,z,s,a,sy] of instances){
       if(!trees.has(name))throw Error('no mesh '+name);

@@ -1,5 +1,8 @@
 // Local campus plan, rotated back to true north for both map views.
-const N = Math.atan2(.191, .982), C = Math.cos(N), S = Math.sin(N);
+import {grade} from './terrain.js';
+import {bridges} from './river.js';
+const contours=[];
+const N = .1921, C = Math.cos(N), S = Math.sin(N);
 const toNorth = (x, z) => [C*x + S*z, -S*x + C*z];
 const toWorld = (x, z) => [C*x - S*z, S*x + C*z];
 const tau = 2*Math.PI;
@@ -69,7 +72,7 @@ function drawBase(g,data,x,z,k,w,h,ratio,large) {
   g.translate(w/2,h/2);g.scale(k,k);g.rotate(-N);g.translate(-x,-z);
   g.lineJoin='round'; g.lineCap='round';
   const context=data.context||[];
-  const roads=data.roads||[], greens=data.greens||[];
+  const roads=(data.roads||[]).filter(q=>q.id!==1457983417), greens=data.greens||[];
   const campus={p:data.boundary};
   const line=(f,col,lw)=>{
     g.beginPath();path(g,f.p,false);g.strokeStyle=col;g.lineWidth=lw;g.stroke();
@@ -94,25 +97,23 @@ function drawBase(g,data,x,z,k,w,h,ratio,large) {
       const u=l+random()*(r-l),v=t+random()*(b-t),a=4+random()*6;
       disk(g,u,v,a,random()>.5?'#85b49170':'#d3e6b477');
     }
-    if(f.tags?.natural==='wood') {
-      const center=data.pois?.find(p=>p.tags?.natural==='peak')?.p||[(l+r)/2,(t+b)/2];
-      for(let j=1;j<=9;j++) {
-        const p=[];
-        for(let i=0;i<64;i++){
-          const a=tau*i/64, q=1+.065*Math.cos(4*a+j*.21)+.1*Math.sin(3*a);
-          p.push([center[0]+q*Math.cos(a)*j*23,center[1]+q*Math.sin(a)*j*32]);
-        }
-        polygon(g,{p},null,'#578c705a',.78*px);
-      }
-    }
+    // Contours below use the same graded surface as the walk camera.
     g.restore();
   }
+  for(const f of elevationLines())line(f,'#467a5c50',.8*px);
   for(const f of data.waterways||[]) if(f.id!==823060129)
     line(f,'#80c0cf',Math.max(1.1*px,f.tags?.waterway==='stream'?5:8));
   for(const f of data.waters||[]) polygon(g,f,'#8acbd4','#75b7c9',.85*px);
   for(const f of data.sports||[]) {
     const t=f.tags||{};
     if(t.leisure==='track')continue;
+    if(f.id===510567580&&data.memorialGarden){
+      const m=data.memorialGarden;
+      polygon(g,{p:m.edge},'#ebe2d1','#f8f5ea',.7*px);
+      for(const p of m.beds)polygon(g,{p},'#79ad84');
+      if(px<1.3)for(const {position:[x,z]} of m.records)disk(g,x,z,Math.max(.37,px*.84),'#5a645b');
+      continue
+    }
     if(t.leisure==='stadium')polygon(g,f,'#ebdfc7','#fcf4e7',px);
     else polygon(g,f,t.sport==='basketball'?'#89b9ab':'#93c29d','#f9f6e9',.95*px);
   }
@@ -123,8 +124,21 @@ function drawBase(g,data,x,z,k,w,h,ratio,large) {
       /secondary|primary|trunk/.test(type)?Math.max(3*px,13):
       Math.max(2.1*px,t.name||t['name:zh']?9:6.3);
   }
+  for(const v of [...data.walks,...data.pathLinks])line(v,v.kind==='court'?'#d6927a':'#faf9ed',Math.max(v.w,1.21*px));
+  for(const [x,z,u,v,,,r] of data.decks){
+    if(x===u&&z===v)disk(g,x,z,Math.max(r,px*1.41),'#e9dabe');
+    else line({p:[[x,z],[u,v]]},'#fff7e4',Math.max(r*2,1.7*px))
+  }
   for(const f of roads) line(f,'#c7d3bc',roadWidth(f)+1.2*px);
   for(const f of roads) line(f,'#fffdf4',roadWidth(f));
+  for(const q of bridges){
+    const pts=[q.start,q.end].map(u=>[q.x+u*Math.cos(q.a),q.z-u*Math.sin(q.a)]);
+    g.save();g.lineCap='butt';
+    line({p:pts},'#a1ac9d',q.w+1.18*px);
+    line({p:pts},'#fffdf5',q.w);
+    line({p:pts},'#e7e8dc',.66*q.w);
+    g.restore()
+  }
   // The axial promenade traverses Taishan Square.
   for(const f of data.plazas||[]) if(f.id===366619815) {
     const [l,t,r,b]=bounds(f.p);
@@ -185,12 +199,18 @@ function playerMark(g,x,y,yaw,large) {
   g.restore();
 }
 
-function annotate(g,data,w,h,screen,large) {
+function annotate(g,data,w,h,screen,large,view) {
   const hit=[], occupied=[], compact=w<540;
   const size=large?(compact?11:12.5):10;
-  const points=(data.places||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.name)
+  const points=(data.places||[]).filter((p,i)=> (view?.ids?view.ids.has(i):p.type!=='楼号')&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.name)
     .map(p=>{const [x,y]=screen(p.x,p.z);return {p,x,y};})
     .filter(o=>o.x>3&&o.y>3&&o.x<w-3&&o.y<h-3);
+  if(large&&view?.zoom<1.5&&points.length>20){
+    const focus=[];for(let q of points){
+      if(!focus.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<(compact?19:24)))focus.push(q)
+    }
+    points.splice(0,points.length,...focus)
+  }
   if (!large) points.sort((a,b)=>Math.hypot(a.x-w/2,a.y-h/2)-Math.hypot(b.x-w/2,b.y-h/2));
   const clips=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   occupied.push([w-(large?55:35),0,w,large?57:36],[0,h-(large?42:27),large?116:58,h]);
@@ -205,7 +225,7 @@ function annotate(g,data,w,h,screen,large) {
   for(const item of hit) {
     const {x,y,p}=item;
     if(!large&&visible>=2) break;
-    const title=String(p.name).replace(/^山东科技大学/,'').replace('图书信息中心','图书馆').replace('公共教学楼','教学楼');
+    const title=String(p.name).replace(/^山东科技大学/,'').replace('图书信息中心','图书馆').replace('公共教学楼','教学楼')+(p.estimated?'*':'');
     const dx=g.measureText(title).width/2+3,dy=size*.63+2;
     let spot=null;
     for(const offset of large?[7,17,29,44]:[6]) {
@@ -229,6 +249,37 @@ function annotate(g,data,w,h,screen,large) {
     g.strokeStyle='#fffef3';g.lineWidth=large?4:3;g.strokeText(title,X,Y);
     g.fillStyle=ink;g.fillText(title,X,Y);
   }
+  // At street scale use free space along roads. Place names and map
+  // actions always have priority over cartographic labels.
+  if(large&&view?.k>.558){
+    const used=[];
+    g.font='500 '+(compact?10.5:11.5)+'px '+font;
+    function roadName(name,x,z,ang){
+      let [u,v]=screen(x,z),t=ang-N;
+      if(t<-Math.PI/2)t+=Math.PI;
+      if(t>Math.PI/2)t-=Math.PI;
+      const d=.5*g.measureText(name).width+4,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+      const dx=d*c+8*s,dy=d*s+8*c,box=[u-dx,v-dy,u+dx,v+dy];
+      if(u<dx+6||v<dy+6||u+dx>w-6||v+dy>h-6||occupied.some(o=>clips(o,box))||
+        used.some(q=>q.name===name&&Math.hypot(u-q.u,v-q.v)<208))return;
+      used.push({name,u,v});occupied.push(box);
+      g.save();g.translate(u,v);g.rotate(t);g.lineWidth=3.34;
+      g.strokeStyle='#fcfff2';g.strokeText(name,0,0);
+      g.fillStyle='#4b7165';g.fillText(name,0,0);g.restore()
+    }
+    for(const q of data.roads){
+      const n=q.tags.name;
+      if(!['海天路','致远路','前湾港路'].includes(n))continue;
+      for(let i=1;i<q.p.length;i++){
+        const [x,z]=q.p[i-1],[u,v]=q.p[i],dx=u-x,dz=v-z,l=Math.hypot(dx,dz)*view.k;
+        if(l<60)continue;
+        for(let j of [.5,.25,.75,.1,.9])roadName(n,x+j*dx,z+j*dz,Math.atan2(dz,dx))
+      }
+    }
+    for(let {name,p:[x,z],a} of data.streetLabels||[]){
+      if(!/海天|致远/.test(name))roadName(name,x,z,-a)
+    }
+  }
   for(const {x,y} of hit) {
     if(!large&&Math.hypot(x-w/2,y-h/2)<10)continue;
     disk(g,x,y,large?4.8:3.2,ink,'#fffef3',large?1.7:1.3);
@@ -238,7 +289,7 @@ function annotate(g,data,w,h,screen,large) {
   return hit;
 }
 
-export function drawMap(canvas,data,player,large=false) {
+export function drawMap(canvas,data,player,large=false,view=null) {
   const rect=canvas.getBoundingClientRect();
   const w=canvas.clientWidth||rect.width, h=canvas.clientHeight||rect.height;
   if(!w||!h||!data?.boundary?.length)return ()=>[player.x,player.z];
@@ -247,19 +298,20 @@ export function drawMap(canvas,data,player,large=false) {
   if(canvas.width!==width)canvas.width=width;
   if(canvas.height!==height)canvas.height=height;
   let state=cache.get(canvas);
-  if(!state||state.data!==data||state.large!==large||state.w!==w||state.h!==h||state.ratio!==ratio){
+  if(!state||state.data!==data||state.large!==large||state.w!==w||state.h!==h||state.ratio!==ratio||state.zoom!==view?.zoom){
     const [l,t,r,b]=bounds(data.boundary.map(p=>toNorth(...p)));
-    const k=large?Math.min((w-Math.min(70,w*.115))/(r-l),(h-Math.min(72,h*.15))/(b-t)):w/480;
+    const k=large?(view?.zoom||1)*Math.min((w-Math.min(70,w*.115))/(r-l),(h-Math.min(72,h*.15))/(b-t)):w/480;
     const layer=document.createElement('canvas');
     const bw=large?w:Math.ceil(w*2.2),bh=large?h:Math.ceil(h*2.3);
     layer.width=Math.round(bw*ratio);layer.height=Math.round(bh*ratio);
-    state={data,w,h,large,ratio,k,layer,bw,bh,center:[(l+r)/2,(t+b)/2],anchor:null};
+    state={data,w,h,large,ratio,k,layer,bw,bh,zoom:view?.zoom,center:[(l+r)/2,(t+b)/2],anchor:null};
     cache.set(canvas,state);
   }
   const {k,layer,bw,bh}=state;
-  const [cx,cy]=large?state.center:toNorth(player.x,player.z);
+  const [cx,cy]=large&&view?.center?view.center:large?state.center:toNorth(player.x,player.z);
+  if(view){view.center=[cx,cy];view.k=k}
   const screen=(x,z)=>{const [u,v]=toNorth(x,z);return [w/2+(u-cx)*k,h/2+(v-cy)*k];};
-  if(!state.anchor||Math.abs(cx-state.anchor[0])*k>(bw-w)/2-2&&!large||
+  if(!state.anchor||large&&(cx!==state.anchor[0]||cy!==state.anchor[1])||Math.abs(cx-state.anchor[0])*k>(bw-w)/2-2&&!large||
      Math.abs(cy-state.anchor[1])*k>(bh-h)/2-2&&!large){
     const [x,z]=toWorld(cx,cy);
     drawBase(layer.getContext('2d'),data,x,z,k,bw,bh,ratio,large);
@@ -268,7 +320,13 @@ export function drawMap(canvas,data,player,large=false) {
   const g=canvas.getContext('2d');
   g.setTransform(width/w,0,0,height/h,0,0);
   g.drawImage(layer,(w-bw)/2+(state.anchor[0]-cx)*k,(h-bh)/2+(state.anchor[1]-cy)*k,bw,bh);
-  const hit=annotate(g,data,w,h,screen,large);
+  if(view?.path){
+    const pathPoints=view.path.map(point=>screen(...point));
+    g.beginPath();path(g,pathPoints,false);g.lineCap='round';g.lineJoin='round';
+    g.lineWidth=6;g.strokeStyle='#ffffef';g.stroke();g.lineWidth=3;g.strokeStyle='#c56735';g.stroke();
+    disk(g,...pathPoints[0],5.1,'#275b3e','#fff',1.6);disk(g,...pathPoints.at(-1),5.1,'#c56735','#fff',1.6)
+  }
+  const hit=annotate(g,data,w,h,screen,large,view);
   const [u,v]=screen(player.x,player.z);
   playerMark(g,u,v,player.yaw||0,large);
   compass(g,w,large);scaleBar(g,h,k,large);
@@ -286,4 +344,23 @@ export function drawMap(canvas,data,player,large=false) {
     }
     return toWorld(cx+(x-w/2)/k,cy+(y-h/2)/k);
   };
+}
+
+function elevationLines(){
+ if(contours.length)return contours;
+ const s=9;
+ for(let z=-486;z<64;z+=s)for(let x=-1210;x<-743;x+=s){
+   const grid=[[x,z],[x+s,z],[x+s,z+s],[x,z+s]];
+   const h=grid.map(p=>grade(...p));
+   for(let m=Math.max(30,Math.ceil(Math.min(...h)/10)*10);m<=Math.max(...h);m+=10){
+     const hits=[];
+     for(let j=0;j<4;j++){
+       let k=(j+1)%4;if((h[j]>=m)===(h[k]>=m))continue;
+       const t=(m-h[j])/(h[k]-h[j]);
+       hits.push(grid[j].map((a,i)=>a+(grid[k][i]-a)*t))
+     }
+     for(let j=1;j<hits.length;j+=2)contours.push({p:[hits[j-1],hits[j]]})
+   }
+ }
+ return contours
 }
