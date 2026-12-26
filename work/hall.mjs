@@ -9,6 +9,8 @@ export function makeHall(){
   drawPrints();shell();links();focalPoints();
   levelOne();levelTwo();levelThree();readingRooms();
   const plan=finishHall();
-  plan.spots.sort((a,b)=>a.f-b.f);
+  const second=['main','atrium','lightwell','stairs','brain','share','micro','studio','books','cinema','window',
+    'r203','r204','r206','r207','r209','r210'];
+  plan.spots.sort((a,b)=>a.f-b.f||(a.f===2?second.indexOf(a.id)-second.indexOf(b.id):0));
   return plan
 }

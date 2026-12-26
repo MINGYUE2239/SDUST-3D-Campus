@@ -35,7 +35,8 @@ export function yanCrossing(data,block){
  keepClear(data,[[-331.04,-797.26,12.95,19.931]]);
  F.b(0,.091,0,10.34,.151,14.46,'#a6a193');
  F.paving(0,0,10.228,14.466,.171,'#f5ebdb','石板',5.64);
- F.paving(0,0,6.24,14.494,.18,'#767b7e','沥青',5.3);
+ // Pale continuous deck in the aerial, bounded by two stone rails.
+ F.paving(0,0,9.489,14.494,.18,'#d9ccb5','石板',5.3);
  for(let s of sides){
    for(let j=-4;j<=4;j++){
     F.b(4.893*s,.645,j*1.738,.275,1.095,.251,'#c7c1b4');
@@ -44,7 +45,23 @@ export function yanCrossing(data,block){
    F.b(4.893*s,1.092,0,.172,.158,14.151,'#dbd5ca');
    F.b(4.893*s,.49,0,.151,.357,14.079,'#cbc6bc');
    F.block(4.893*s,0,.271,14.239);
-   F.paving(s*2.75,0,.118,14.49,.194,'#ece9d7')
+   F.paving(s*4.485,0,.086,14.49,.194,'#aaa391')
+   // Triangular stone aprons close the oblique masonry returns without
+   // extending a full-width carriageway over either bank.
+   for(let e of sides){
+     F.poly([[s*4.586,e*7.11],[s*6.915,e*7.19],[s*6.994,e*7.936],[s*4.616,e*9.967]],.134,'#ddd0b7','石板',2.7);
+     const A=F.sub(s*5.802,e*7.217,-e*s*.067);
+     A.b(0,-.32,0,2.471,.898,.357,'#8c8171');
+     A.b(0,.283,0,2.476,.337,.213,'#c5bbae');
+     A.b(0,.482,0,2.522,.084,.294,'#ded5c5');
+     A.block(0,0,2.481,.226)
+   }
+ }
+ for(let [x,z,r] of [[-337.87,-788.931,.713],[-323.146,-790.794,.516],[-321.445,-790.956,.475]]){
+    let A=frame(x,z);
+    A.disc(0,.064,0,r,r,.119,'#b9ab90',24);
+    A.disc(0,.139,0,r*.81,r*.81,.043,'#756f61',24);
+    A.disc(0,.171,0,r*.74,r*.74,.029,'#bcc2c0',24)
  }
  (data.decks??=[]).push([...F.xz(0,-7.19),...F.xz(0,7.19),.181,.181,4.785]);
 }

@@ -5,6 +5,8 @@ import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
+import {entryFor,observations} from './hall-records.mjs';
+import {studyViews} from './hall-study-views.js';
 const dir=process.env.HALL_DIR||'../outputs/hall-shots';
 const poses=JSON.parse(read('../outputs/视角.json'));
 const {spots,levels,floors,ramps}=JSON.parse(gunzipSync(read('.cache/plan.gz')));
@@ -24,6 +26,7 @@ async function thumbnail(path,w,aspect){
 }
 const features=['atrium','woodstair','academy','auditorium','e6','quiet'];
 const data=[];
+assert.equal(spots.length,Object.keys(observations).length);
 for(const [i,q] of spots.entries()){
   const actual=cameras.find(a=>a.id===q.id);
   const cam=poses.find(v=>v.room===q.id);
@@ -41,13 +44,15 @@ for(const [i,q] of spots.entries()){
     const median=(errors[Math.floor((n-1)/2)]+errors[Math.floor(n/2)])/2;
     check={title:lens.title,median:+median.toFixed(1),dots:lens.marks.map(m=>[...m.photo,...m.pixel,m.hold?1:0]),img:await thumbnail(resolve(plateDir,q.id+'.jpg'),1120,4/3)}
   }
-  data.push({...q,check,number:cam.name.split(' ')[0],index:i+1,eye:actual.position[1],img});
+  const extra=studyViews[q.id];
+  const study=extra&&{ratio:extra.w/extra.h,img:await thumbnail(resolve(process.env.STRUCTURE_DIR||'../outputs/hall-structure',q.id+'.jpg'),extra.w,extra.w/extra.h)};
+  data.push({...q,check,study,facts:entryFor(q,spots),number:cam.name.split(' ')[0],index:i+1,eye:actual.position[1],img});
 }
 assert.equal(new Set(data.filter(q=>q.ref).map(q=>q.ref)).size,44);
 const layouts=Array.from({length:8},(_,i)=>{
   const {rects,blocks}=floors[i+1];
   return {rects,blocks,stairs:ramps.filter(r=>r.to!==r.from&&(r.from===i+1||r.to===i+1)).map(({a,b,w})=>[a[0],a[1],b[0],b[1],w])}
 });
-const html=read('hall-gallery.html','utf8').replace('__ROOM_INDEX__',()=>read('hall-index.js','utf8')).replace('__HALL__',()=>JSON.stringify({data,features,levels,layouts}).replaceAll('<','\\u003c'));
+const html=read('hall-gallery.html','utf8').replace('__SPOTCOUNT__',String(spots.length)).replace('__ROOM_INDEX__',()=>read('hall-index.js','utf8')).replace('__HALL__',()=>JSON.stringify({data,features,levels,layouts}).replaceAll('<','\\u003c'));
 write('../outputs/图书馆导览.html',html);
 console.log(data.length,'stops,',data.filter(q=>q.ref).length,'cloud references,',Math.round(Buffer.byteLength(html)/1024),'KiB');

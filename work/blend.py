@@ -155,6 +155,12 @@ for obj in originals:
         _, number, layer, *_ = obj.get('kind', obj.name).split('／')
         obj['楼层'] = int(number)
         path = library_floor(number) + f'/{number}F · {layer}'
+    elif label == '砚湖':
+        part = obj.get('kind', obj.name).split('／')[-1]
+        sub = '红亭' if part.startswith('红亭 · ') else part
+        path = '60 · 广场与景观/砚湖/' + sub
+        obj['地标'] = '砚湖'
+        obj['分区'] = sub
     else:
         path = category_for(label) + '/' + label
     col = folder(path)
@@ -193,6 +199,11 @@ def scatter(template, rows, floor=None):
         obj['楼层'] = floor
         obj.name = f'{floor:02d}F · ' + obj.name
         folder(library_floor(floor) + f'/{floor:02d}F · 家具与构件').objects.link(obj)
+    elif code.startswith('yan'):
+        part = '红亭' if code in ('yanPosts', 'yanHips') else '岸边芦苇'
+        obj['地标'] = '砚湖'
+        obj['分区'] = part
+        folder('60 · 广场与景观/砚湖/' + part).objects.link(obj)
     else:
         folder('80 · 植被及设施实例/' + group).objects.link(obj)
     obj['原型'] = template.name
@@ -263,7 +274,7 @@ for mat in bpy.data.materials:
                 tree.links.new(color, mix.inputs[1])
                 tree.links.new(ao.outputs[0], mix.inputs[2])
                 tree.links.new(mix.outputs[0], base_color)
-                if mat.name.startswith(('室内 · 木皮', '室内 · 木地板', '室内 · 抛光砖', '室内 · 织物', '室内 · 米黄石材')):
+                if mat.name.startswith(('室内 · 木皮', '室内 · 木地板', '室内 · 抛光砖', '室内 · 织物', '室内 · 米黄石材', '室内 · 红木漆', '室内 · 栗木端板')):
                     wood = '木' in mat.name
                     empty = tree.nodes.new('ShaderNodeTexCoord')
                     empty.location = (node.location.x-1380, node.location.y-1110)
@@ -490,6 +501,7 @@ bpy.data.texts.new('关于青岛校区.txt').write(f"""山东科技大学 · 青
 在“00 · 镜头与日光”中可选 {len(camera_info)} 个镜头。F 开头为航拍，P 为步行，D 为公寓楼号，L 为图书馆近景，I 为馆内镜头。
 “11 · 图书馆室内”按楼层分组。1 至 8 层为公共空间，9 层以上只延续中庭可见的上部结构。
 对照学校“美丽科大云浏览”的图书馆室内公开场景和校方照片建模。实景参考 https://yyl.sdust.edu.cn/ 。
+“60 · 广场与景观 → 砚湖”下可分别编辑红亭、汀步、岸线及南岸平台。P185 位于东岸，P186 在亭内，F045 是俯视红亭的机位。
 层高依据公开项目资料。墙位、功能分区、报告厅座席、通道和家具按照片估计。仅供虚拟漫游，请勿据此定位或施工。
 按小键盘 0 切换到相机视图。选中相机后按 Ctrl + 小键盘 0 切换活动相机。
 在“80 · 植被及设施实例”中选中点位物体，进入编辑模式即可移动单个点。隐藏的“90 · 原型库”保存共用几何。

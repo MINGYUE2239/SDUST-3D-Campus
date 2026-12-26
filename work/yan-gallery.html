@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>砚湖导览 · 山东科技大学青岛校区</title>
+<style>
+:root{--ink:#183c36;--paper:#f6f5ef;--rule:#cfd7cc;--amber:#af5c34;--sub:#526860;--song:"Songti SC","STSong","SimSun",serif;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a,input{-webkit-tap-highlight-color:transparent;color:inherit;font:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button{border:0;background:none;padding:0;text-align:inherit}
+a:hover,button:hover{color:var(--amber)}
+:focus-visible{outline:3px solid #d77f44;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--song);line-height:1.38}
+img{display:block;max-width:100%}
+main,header,footer{margin:auto;width:min(1376px,92.6%)}
+header,nav,.id,.heading,.leadFoot,.tools,.data,.source,.steps,footer,.action,.label,.links{display:flex;align-items:center}
+header,footer,.heading,.leadFoot,.data,.steps{justify-content:space-between}
+header{min-height:84px;gap:16px}
+.id{gap:15px}.id svg{width:48px;height:44px}
+.id strong{display:block;font:700 19px var(--song);letter-spacing:.12em}
+.id small{font-size:11px;letter-spacing:.28em;color:var(--sub)}
+nav{gap:25px;flex-wrap:wrap;font-size:14px}
+a svg{width:16px;height:16px;vertical-align:-3px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(322px,32%);background:#123d36}
+.lead{min-width:0;position:relative;min-height:clamp(385px,36vw,583px);overflow:hidden}
+#large{position:absolute;width:100%;height:100%;object-fit:cover}
+.lead .shade{position:absolute;inset:0;background:linear-gradient(0deg,#031e1bf2,#081f1b8f 22%,transparent 56%);color:white;display:flex;flex-direction:column;justify-content:end;padding:clamp(22px,2.82vw,49px)}
+#figCode{display:flex;align-items:center;gap:12px;font:13px var(--mono);letter-spacing:.11em}
+#figCode:before{content:'';display:block;width:30px;height:1px;background:#efd6ae}
+h1{font-size:clamp(32px,3.38vw,57px);letter-spacing:.06em;margin:5px 0 13px}
+.leadFoot{gap:20px;flex-wrap:wrap}
+.action{padding:11px 21px;justify-content:center;background:#f6ead2;color:#173c33;gap:24px;font-size:15px;font-weight:650;line-height:1.5}
+.action:hover{background:#fff5df;color:#a34922}
+.action svg{width:17px;height:17px}
+#heroArrows{display:flex;align-items:center;gap:9px}
+#heroArrows button{font:24px/1.3 Georgia,serif;text-align:center;height:40px;width:40px;border:1px solid #fef9ecaa;border-radius:50%}
+#heroArrows button:hover{background:#fff3;color:#fff}
+.guide{display:flex;flex-direction:column;gap:16px;justify-content:space-between;color:#eff4eb;padding:clamp(22px,2.3vw,36px)}
+#part{text-align:left;color:#edc392;font:14px var(--mono);letter-spacing:.07em;white-space:nowrap}
+.guide h2{font-size:24px;letter-spacing:.09em}
+.guide p{line-height:1.89;color:#deebe2}
+#map{width:100%;max-height:clamp(226px,21vw,329px);align-self:center;min-height:202px}
+#map .pin{cursor:pointer}
+.pin .dot{fill:#faf9ee;stroke:#143d34;stroke-width:.55}
+.pin text{fill:#12362f;font:bold 6.6px var(--mono);text-anchor:middle}
+.pin:hover .dot,.pin.active .dot{fill:#d38246;stroke:#fff;stroke-width:.9}
+.pin:hover text,.pin.active text{fill:white}
+#map .river{fill:#68989c;stroke:#9fc5bd;stroke-width:.73}
+#map .ink{stroke-linecap:round;fill:none;stroke-linejoin:round}
+#direction{fill:#ffe7af;opacity:.84}
+#marker{fill:#ffdc96;stroke:#784422;stroke-width:.7}
+#trip{border-top:1px solid #a4beac5c;padding-top:14px;display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.03em;color:#f9e0bf}
+#trip .play{display:flex;align-items:center;justify-content:center;border:1px solid #e7cca0;border-radius:50%;width:30px;height:30px}
+#trip:hover,#trip:hover .play{color:#fff;border-color:white}
+#trip small{margin-left:auto;font-size:12px;color:#d7e5dd;font-weight:400}
+.heading{gap:18px;margin:41px 0 21px;flex-wrap:wrap;align-items:end}
+.heading h2{font-size:28px;letter-spacing:.08em}
+.heading p{color:var(--sub);margin-top:6px;font-size:14px}
+#filters,.tools,.source,.links,.label{gap:16px;flex-wrap:wrap}
+#filters{display:flex}
+#filters button,.tools button{color:var(--sub);border-bottom:2px solid transparent;padding:2px 1px 5px}
+#filters [aria-pressed=true],.tools [aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--amber)}
+#stops{display:grid;gap:24px 20px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stop{border-bottom:1px solid var(--rule);padding-bottom:12px}
+.stop.selected{border-bottom-color:var(--amber)}
+.stop.selected .seq{background:#a54d2e}
+.stop button{display:block;width:100%;overflow:hidden;position:relative}
+.stop button:hover img{transform:scale(1.035)}
+.stop img{aspect-ratio:16/9;object-fit:cover;width:100%;transition:.35s transform}
+.seq{font:13px var(--mono);color:white;background:#163932db;padding:5px 9px}
+.stop .seq{position:absolute;top:0;left:0}
+.caption{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.caption button{width:auto;font-size:17px;font-weight:600}
+.caption a{font-size:13px;color:var(--sub);white-space:nowrap}
+.caption a:hover{color:var(--amber)}
+#study{margin-top:55px;padding-top:34px;border-top:1px solid var(--rule)}
+#study .heading{margin-top:0}
+#plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(306px,32%);background:#fffdf7}
+#view{background:#102b27;display:grid;grid-template-rows:1fr auto;min-width:0;align-items:center}
+.stage{position:relative;width:100%;margin:0 auto}
+#plate{position:relative;width:100%}
+#marks,#own{position:absolute;top:0;left:0;height:100%;width:100%}
+#own{clip-path:inset(0 calc(100% - var(--pct)) 0 0);object-fit:contain}
+.stage.photo:after{content:"";position:absolute;top:0;bottom:0;left:var(--pct);width:2px;background:white;box-shadow:0 0 4px #132e2a}
+.figBar{color:#e5eee7;display:flex;justify-content:space-between;gap:12px 22px;padding:16px 22px;background:#173e36;font-size:13px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;align-items:center;gap:12px 19px;flex-wrap:wrap}
+.legend b{display:inline-block;margin-right:6px}
+.ref{border:2px solid #ffc45e;width:11px;height:11px;border-radius:50%}
+.pred{color:#73f8ee;font:21px/1 var(--mono);vertical-align:-2px}
+#marks g{filter:drop-shadow(0 1px 1px #151e28)}
+#toggle{padding:4px 13px;border:1px solid #91aea1;border-radius:4px}
+#toggle[aria-pressed=true]{background:#cce9dd;color:#163a31}
+#toggle:hover{color:#bfebdc}#toggle[aria-pressed=true]:hover{color:#15372b}
+#studyNotes{display:flex;flex-direction:column;padding:clamp(21px,2.2vw,36px);gap:14px}
+#kicker,.note{color:var(--sub);font-size:13px}
+#studyNotes h3{font-size:26px;margin:2px 0 8px}
+#grade{border-top:1px solid var(--rule);padding-top:14px}
+#studyNotes .action{background:var(--ink);color:white}
+#studyNotes .action:hover{background:#274d45}
+.source{color:#884426;font-size:14px;margin-top:auto}
+.source a,#openUpload{text-decoration:underline;text-underline-offset:5px}
+#grade strong{font-size:16px}
+#grade p,.limit,#help{color:var(--sub);font-size:13px}
+#grade p{margin-top:4px}
+#upload{position:absolute;top:-100px;left:-100px;width:1px;height:1px}
+#split{display:flex;gap:12px;align-items:center;padding:10px 20px;background:#173e36;color:white}
+#split input{min-width:0;flex:1;accent-color:#e4ae6c}
+#split button{color:#ffda9a;font-size:14px}
+#split label{font-size:13px;white-space:nowrap}
+footer{margin-top:51px;padding:24px 0 40px;border-top:1px solid var(--rule);font-size:13px;color:var(--sub);gap:30px}
+footer div{max-width:820px}
+footer a{white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1010px){
+ .hero{grid-template-columns:minmax(0,1fr) 304px}
+ header{min-height:73px}
+ #stops{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #plates{grid-template-columns:minmax(0,1fr) 300px}
+ .figBar{gap:10px;padding:13px}
+ .guide{padding:19px}.guide p{font-size:14px}
+}
+@media(max-width:790px){
+ .hero,#plates{grid-template-columns:1fr}
+ .lead{min-height:0;aspect-ratio:16/9}
+ .guide{display:grid;grid-template-columns:1fr 42%;padding:20px;align-items:center}
+ #map{grid-column:2;grid-row:1/4;max-height:215px;min-height:150px}
+ #trip{grid-column:1}
+ #studyNotes{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:12px 20px}
+ #grade{border:0;padding:0}#titleRow{grid-row:1/3}
+ .limit{grid-column:1}.source{grid-column:2;grid-row:3}
+ #studyNotes .action{grid-column:2;grid-row:2;align-self:start}
+ #help{grid-column:1 / -1}
+ #stops{gap:18px 13px}
+ .tools{gap:12px}
+ .caption button{font-size:15px}
+}
+@media(max-width:600px){
+ main,header,footer{width:93%}
+ header{min-height:66px;gap:9px}.id{gap:8px}.id svg{width:33px}
+ .id strong{font-size:15px;letter-spacing:.06em}.id small{font-size:9px;letter-spacing:.14em}
+ nav{font-size:12px;gap:12px}nav a:last-child{display:none}
+ .lead{aspect-ratio:1.36}
+ .lead .shade{padding:17px}
+ .leadFoot{gap:6px}.action{font-size:14px;gap:12px;padding:9px 14px}
+ #heroArrows button{width:34px;height:34px}
+ #figCode{font-size:11px} h1{font-size:28px;margin:4px 0 9px}
+ #stops{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .heading{gap:10px;margin:25px 0 14px}
+ .heading h2{font-size:22px}
+ .heading p,.tools,#filters{font-size:13px}
+ .tools{gap:5px 11px} #study{margin-top:36px;padding-top:24px}
+ .guide{display:block;padding:15px 18px}
+ .guide h2{font-size:19px} .guide p{margin:7px 0 6px;line-height:1.65}
+ #map{display:block;margin:0 auto;max-height:245px}
+ #trip{padding-top:12px} #trip small{font-size:11px}
+ #studyNotes{display:flex;padding:18px}
+ .caption{margin-top:8px;align-items:baseline}.caption button{font-size:14px}
+ .caption a{font-size:12px}
+ .stop{padding-bottom:8px}
+ .seq{font-size:12px;padding:3px 7px}
+ .legend{gap:9px;font-size:12px}
+ #toggle{padding:4px 7px;font-size:12px}
+ footer{margin-top:28px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="enter" viewBox="0 0 20 20"><path d="M2 17L17 3M5 3h12v12" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+</defs></svg>
+<header id="start">
+  <a class="id" href="#start"><svg viewBox="0 0 58 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85" aria-hidden="true">
+    <path d="M29 2v4Q20 17 5 16l-2-3q1 8 17 8h18q15 0 17-8l-2 3Q38 17 29 6Q24 17 16 19m13-13q5 11 13 13M16 21v12m26-12v12M27 21v12m4-12v12M10 33h38M3 39q6-3 13 0t13 0t13 0t13 0M9 45q4-2 9 0t11 0t11 0t9 0"/>
+  </svg><div><strong>砚湖导览</strong><small>山东科技大学 · 青岛校区</small></div></a>
+  <nav><a href="#study">实景核对</a><a href="图书馆导览.html">图书馆</a><a href="校园图册.html">校园图册</a></nav>
+</header>
+<main>
+ <section class="hero" id="hero" aria-label="砚湖三维模型与导览地图">
+   <figure class="lead">
+    <img id="large" alt="">
+    <figcaption class="shade">
+     <span id="figCode"></span>
+     <h1 id="name"></h1>
+     <div class="leadFoot">
+      <a class="action" id="go" href="打开校园漫游.html?flight=45">进入漫游 <svg><use href="#enter"/></svg></a>
+      <div id="heroArrows"><button id="prev" aria-label="上一个地点">‹</button><button id="next" aria-label="下一个地点">›</button></div>
+     </div>
+    </figcaption>
+   </figure>
+   <section class="guide">
+    <div class="data"><h2>沿湖走一圈</h2><span id="part"></span></div>
+    <p id="desc" aria-live="polite"></p>
+    <svg id="map" viewBox="0 0 232 206" role="group" aria-label="依据校园模型绘制的砚湖方位图，选择编号切换地点"></svg>
+    <a id="trip" href="打开校园漫游.html"><span class="play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3l8 5-8 5z"/></svg></span>踏石入红亭<small>自动步行 · 随时接管</small></a>
+   </section>
+ </section>
+ <section>
+  <div class="heading">
+   <div><h2>岸边与上空</h2><p>点画面查看所在位置，点“进入”直接到达。</p></div>
+   <div id="filters" aria-label="按视角筛选">
+    <button data-kind="" aria-pressed="true">全部</button><button data-kind="步行" aria-pressed="false">步行</button><button data-kind="航拍" aria-pressed="false">航拍</button>
+   </div>
+  </div>
+  <div id="stops"></div>
+ </section>
+ <section id="study">
+  <div class="heading">
+    <div><h2>实景核对</h2><p>下面是按校方照片角度截取的模型画面。可打开原图查看，或叠加手边的同一张照片。</p></div>
+    <div id="tabs" class="tools" aria-label="照片角度"></div>
+  </div>
+  <div id="plates">
+   <figure id="view">
+     <div class="stage" id="stage">
+       <img id="plate" alt="">
+       <img id="own" alt="本地照片" hidden>
+       <svg id="marks" hidden aria-label="同一位置在原图和模型中的投影差"></svg>
+     </div>
+     <div>
+      <div id="split" hidden><label for="pct">原图占比</label><input id="pct" type="range" min="0" max="100" value="50"><button id="clear">移除</button></div>
+      <figcaption class="figBar"><div class="legend"><span><b class="ref"></b>照片标记</span><span><b class="pred">+</b>模型投影</span></div><button id="toggle" aria-pressed="false">显示标记</button></figcaption>
+     </div>
+   </figure>
+   <div id="studyNotes">
+    <div id="titleRow">
+     <span id="kicker"></span><h3 id="match"></h3><p id="notes"></p>
+    </div>
+    <div id="grade"><strong id="error"></strong><p>原图像素差取自同图拟合，反映轮廓对齐程度，不能换算成建筑尺寸误差。</p></div>
+    <p class="limit" id="limit"></p>
+    <div class="source"><a id="original" target="_blank" rel="noopener noreferrer">校方原图 ↗</a><a id="album" target="_blank" rel="noopener noreferrer">图集 ↗</a><button id="openUpload">叠加照片</button></div>
+    <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="选择本地照片">
+    <p id="help" role="status">照片仅在此页显示，切换机位时清除。</p>
+    <a id="jump" class="action" href="打开校园漫游.html?place=185"></a>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>
+ <div>
+   <p>砚湖 · 三维复原　&copy; OpenStreetMap 贡献者，底图按场景更新。</p>
+   <p>位置图与照片机位均为模型示意。未实测区域包括水深、岸线高差、亭内背面构件和汀步总数。<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">地图数据说明</a></p>
+ </div>
+ <a href="#start">回到顶部 ↑</a>
+</footer>
+<script>
+'use strict';
+const {stops,studies,map,walk}=__GUIDE__;
+const $=s=>document.getElementById(s),all=s=>Array.from(document.querySelectorAll(s));
+const viewer='打开校园漫游.html?',link='<svg><use href="#enter"/></svg>';
+const fmt=n=>String(n).padStart(2,'0');
+let current=0,chosen=0,marked=false,objectURL='';
+$('trip').href=viewer+'walk='+walk;
+$('stops').innerHTML=stops.map((q,i)=>
+ '<article class="stop" data-id="'+q.id+'" data-group="'+q.level+'"><button class="choose" aria-label="预览'+q.title+'"><img alt="'+q.title+'的三维模型" src="'+q.img+'"><span class="seq">'+fmt(i+1)+'</span></button><div class="caption"><button class="title">'+q.title+'</button><a aria-label="进入'+q.title+'" href="'+viewer+q.link+'">进入 ↗</a></div></article>').join('');
+all('.stop').forEach((el,i)=>{
+ for(const button of el.querySelectorAll('button'))button.onclick=()=>{
+   show(i);$('hero').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ }
+});
+for(const b of all('#filters button'))b.onclick=()=>{
+  for(const a of all('#filters button'))a.setAttribute('aria-pressed',String(b===a));
+  for(const el of all('.stop'))el.hidden=!!b.dataset.kind&&el.dataset.group!==b.dataset.kind
+};
+const project=([x,z])=>[+(x+378).toFixed(2),+(z+834).toFixed(2)];
+const points=ring=>ring.map(p=>project(p).join(',')).join(' ');
+const path=(p,w,c)=>'<polyline class="ink" stroke="'+c+'" stroke-width="'+w+'" points="'+points(p)+'"/>';
+function position(q){
+ const p=project(q.pos);
+ return [Math.min(216,Math.max(12,p[0])),Math.min(193,Math.max(9,p[1]))]
+}
+function fillMap(){
+ const lake='<polygon id="shore" class="river" points="'+points(map.water)+'"/>';
+ let layer=map.fields.map(r=>'<polygon fill="#356553" stroke="#4a7867" stroke-width=".5" points="'+points(r)+'"/>').join('');
+ layer+=map.land.map(r=>'<polygon fill="#385e51" points="'+points(r)+'"/>').join('');
+ layer+=map.lines.map(([r,w])=>path(r,w,'#39655a')).join('');
+ layer+=map.groves.map(([x,z,r])=>'<circle cx="'+project([x,z])[0]+'" cy="'+project([x,z])[1]+'" r="'+r.toFixed(2)+'" fill="#66865c" opacity=".44"/>').join('');
+ layer+=lake+map.bridges.map(r=>path(r,.88,'#f3da9e')).join('')+path(map.wood,2.3,'#f3dfc7');
+ layer+=path([[-331.036,-805],[-331.036,-790]],8,'#608376');
+ layer+=map.landmarks.map((p,i)=>{
+  const [x,z]=project(p);
+  if(!i)return '<path d="M'+(x-5)+' '+(z-1)+'l5-5 5 5h-1v6h-8v-6Z" fill="#a5442c" stroke="#ffe8c0" stroke-width=".8"/>';
+  return '<circle cx="'+x+'" cy="'+z+'" r="'+(i>1?1.74:2.6)+'" fill="#f5ecde" stroke="#183e35" stroke-width=".5"/>'
+ }).join('');
+ layer+='<text x="136" y="137" fill="#143c39" font-size="10" font-family="SimSun" text-anchor="middle" letter-spacing="4">砚湖</text>';
+ layer+='<path id="direction" d="M0 0 L-9 -17 Q0 -22 9 -17Z"/><circle id="marker" r="2.7"/>';
+ // The position dots use model coordinates. The numbered selectors sit
+ // beside them with leaders so close viewpoints remain independently usable.
+ const label=[[124,75],[210,117],[205,140],[148,95],[119,43],[28,49],[14,14],[51,125],[70,162],[109,187],[176,174],[153,196]];
+ layer+=stops.map((q,i)=>{
+    const [u,v]=position(q),[x,y]=label[i];
+    return path([[x-378,y-834],[u-378,v-834]],.67,'#edd6a8')+
+      '<g class="pin" transform="translate('+x+' '+y+')" tabindex="0" role="button" aria-label="'+q.title+'" data-n="'+i+'"><circle r="10.6" fill="transparent"/><circle class="dot" r="7.86"/><text y="2.3">'+fmt(i+1)+'</text></g>'
+ }).join('');
+ $('map').innerHTML=layer;
+ for(const el of all('.pin')){
+   const i=Number(el.dataset.n);
+   el.onclick=()=>show(i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i)}}
+ }
+}
+function show(i){
+ current=(i+stops.length)%stops.length;
+ const q=stops[current],u=position(q);
+ $('name').textContent=q.title;$('part').textContent=fmt(current+1)+' / '+fmt(stops.length);
+ $('desc').textContent=q.desc;$('figCode').textContent='砚湖  /  '+q.level+'  ·  '+q.id;
+ $('large').alt=q.title+' · 模型画面';$('large').src=q.img;
+ $('go').href=viewer+q.link;$('go').innerHTML=(q.level==='步行'?'在此漫步':'从这里航拍')+link;
+ for(const [j,el] of all('.stop').entries())el.classList.toggle('selected',current===j);
+ for(const [j,el] of all('.pin').entries()){
+   el.classList.toggle('active',j===current);el.setAttribute('aria-pressed',String(j===current))
+ }
+ $('marker').setAttribute('cx',u[0]);$('marker').setAttribute('cy',u[1]);
+ $('direction').setAttribute('transform','translate('+u.join(' ')+') rotate('+(q.yaw*180/Math.PI).toFixed(2)+')')
+}
+$('next').onclick=()=>show(current+1);$('prev').onclick=()=>show(current-1);
+fillMap();show(0);
+
+function cleanPhoto(){
+ if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
+ $('own').removeAttribute('src');$('own').hidden=$('split').hidden=true;
+ $('stage').classList.remove('photo');$('pct').value='50';$('upload').value='';
+ $('help').textContent='照片仅在此页显示，切换机位时清除。'
+}
+function dots(){
+ const r=studies[chosen],unit=Math.max(1.8,Math.min(r.w,r.h)/198);
+ $('marks').setAttribute('viewBox','0 0 '+r.w+' '+r.h);
+ $('marks').innerHTML=r.dots.map(t=>{
+  const a=t.source,b=t.fit;
+  const u=b[0],v=b[1],l=unit*1.67;
+  return '<g fill="none" stroke-width="'+unit*.45+'"><title>'+t.name+' · '+t.error+' 像素</title>'+
+    '<path d="M'+a.join(' ')+'L'+b.join(' ')+'" stroke="#fdf5d9"/>'+
+    '<circle stroke="#ffc45e" r="'+unit*1.33+'" cx="'+a[0]+'" cy="'+a[1]+'"/>'+
+    '<path stroke="#73f8ee" d="M'+(u-l)+' '+v+'h'+2*l+'M'+u+' '+(v-l)+'v'+2*l+'"/></g>'
+ }).join('');
+ $('marks').toggleAttribute('hidden',!marked);
+ $('toggle').setAttribute('aria-pressed',String(marked));$('toggle').textContent=marked?'隐藏标记':'显示标记'
+}
+$('tabs').innerHTML=studies.map((q,i)=>'<button data-i="'+i+'" aria-pressed="false">'+q.title+'</button>').join('');
+function lens(i){
+ chosen=i;
+ cleanPhoto();
+ const q=studies[i];
+ for(const b of all('#tabs button'))b.setAttribute('aria-pressed',String(+b.dataset.i===i));
+ $('match').textContent=q.title;$('notes').textContent=q.desc;$('limit').textContent=q.limit;
+ $('stage').style.aspectRatio=q.w+'/'+q.h;
+ $('stage').style.maxWidth=String(Math.round(q.w*686/q.h))+'px';
+ $('kicker').textContent='同角度模型图　'+q.w+' × '+q.h;
+ $('error').textContent=q.dots.length+' 个对照点 · 中位偏差 '+q.median+' 像素';
+ $('plate').src=q.img;$('plate').alt='三维模型 · '+q.title;
+ $('original').href=q.photo;$('album').href=q.source;$('album').textContent=q.album+' ↗';
+ $('jump').href=viewer+q.link;$('jump').innerHTML='前往'+q.position+link;
+ dots()
+}
+for(const b of all('#tabs button'))b.onclick=()=>lens(+b.dataset.i);
+$('toggle').onclick=()=>{marked=!marked;dots()};
+$('openUpload').onclick=()=>$('upload').click();
+$('clear').onclick=cleanPhoto;
+$('pct').oninput=()=>$('stage').style.setProperty('--pct',$('pct').value+'%');
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ cleanPhoto();
+ const q=studies[chosen];
+ const item=URL.createObjectURL(f);objectURL=item;
+ const img=new Image();img.src=item;
+ try{
+    await img.decode();if(item!==objectURL)return;
+    if(Math.abs(img.width/img.height-q.w/q.h)>.004){
+       cleanPhoto();$('help').textContent='请选用与本机位相同的原图比例（'+q.w+' × '+q.h+'），保留完整画面。';return
+    }
+    $('own').src=item;$('own').hidden=$('split').hidden=false;$('stage').classList.add('photo');
+    $('pct').oninput();$('help').textContent='左侧为本地照片，右侧为模型。移动滑杆查看同一位置。'
+ }catch{
+    if(item!==objectURL)return;
+    cleanPhoto();$('help').textContent='图片读取失败，请选用 JPG、PNG 或 WebP 文件。'
+ }
+};
+lens(0);
+</script>
+</body>
+</html>

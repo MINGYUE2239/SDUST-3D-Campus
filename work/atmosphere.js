@@ -16,6 +16,18 @@ export const skyGLSL=`
 uniform sampler2D pano;
 uniform float skySpin, daylight, dusk, clouds, night, snow, rain, season, uTime;
 uniform vec3 sunDir,hazeColor;
+// A second level of small, wind-stretched cloud detail on the existing
+// photographic hemisphere. Restrict warm highlights to the solar azimuth.
+float vapourHash(vec2 uv){
+ vec3 u=fract(uv.xyx*vec3(.1031,.103,.0973));
+ u+=dot(u,u.yzx+33.33);return fract((u.x+u.y)*u.z);
+}
+float vapour(vec2 st){
+ vec2 f=fract(st),j=floor(st);
+ f=f*f*(3.-2.*f);
+ return mix(mix(vapourHash(j),vapourHash(j+vec2(1.,0.)),f.x),
+            mix(vapourHash(j+vec2(0.,1.)),vapourHash(j+vec2(1.)),f.x),f.y);
+}
 vec3 firmament(vec3 d){
  float alt=max(.0,d.y);
  vec2 st=vec2(.5+(atan(d.x,d.z)-skySpin)*.15915494,asin(clamp(alt,0.,1.))*.63661977);
@@ -31,6 +43,21 @@ vec3 firmament(vec3 d){
  vec3 c=mix(deepBlue,lightBlue,daylight);
  c=mix(hazeColor,c,smoothstep(.0,.205,alt)*.88+smoothstep(.01,.5,alt)*.12);
  float a=max(dot(sunDir,d),0.);
+ if(dusk>.03 && daylight>.025 && alt>.001){
+   vec2 at=d.xz*vec2(3.9,5.7)/(alt+.108);
+   at+=vec2(-.012,.003)*uTime;
+   mat2 bend=mat2(1.76,1.07,-1.07,1.76);
+   float g=.423*vapour(at)+.264*vapour(bend*at)+.188*vapour(bend*bend*at)
+          +.125*vapour(bend*bend*bend*at);
+   float layer=smoothstep(.29,.63,g+.128*br);
+   float gold=pow(a,6.)*(1.-smoothstep(.11,.47,alt));
+   float rim=smoothstep(.26,.498,g)*(1.-smoothstep(.498,.642,g));
+   vec3 skyTop=mix(vec3(.073,.119,.21),vec3(.193,.231,.344),1.-alt);
+   vec3 veil=mix(skyTop,vec3(.297,.294,.329)*(lum+.486),layer);
+   veil+=gold*(vec3(1.132,.549,.167)*(1.-.63*layer)+vec3(.629,.517,.328)*rim);
+   float t=smoothstep(.004,.18,alt)*.69+.282*gold;
+   c=mix(c,veil,t*dusk*daylight*(1.-clouds));
+ }
  c+=vec3(1.,.79,.47)*(pow(a,11.)*.17+pow(a,330.)*.82+smoothstep(.9999,.99998,a)*1.8)*daylight*(1.-clouds);
  return c;
 }

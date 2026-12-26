@@ -7,6 +7,8 @@ import {exchange,serviceIds} from './exchange.mjs';
 import {eastHousing,bAreaIds} from './student-east.mjs';
 import {community,dormIds} from './student-courts.mjs';
 import {eastAcademic,eastIds} from './east-academic.mjs';
+import {yanViews} from './yan-lake.mjs';
+import {prepareLake} from './yan-plan.mjs';
 import {waterfront} from './waterfront.mjs';
 import {morning} from './morning.mjs';
 import {gardenBorder} from './memorial-garden.mjs';
@@ -18,6 +20,7 @@ import {carving,lizhi,summitPavilion,mountainPath} from './stonework.mjs';
 import {grade as hill} from './terrain.js';
 import {buildTerrain,drape} from './landform.mjs';
 import {clearPlanting} from './plant-clearance.mjs';
+import planting from './geo/planting.json' with {type:'json'};
 import {roofs} from './roofs.mjs';
 import {visits} from './visits.mjs';
 import {bakeWalks} from './navigation.mjs';
@@ -59,6 +62,7 @@ for(let cat of ['buildings','roads','waters','greens','sports','plazas','waterwa
 }
 data.pois.forEach(i=>i.p=tr(i.p));
 alignWalks(data);squareBeds(data);
+const lake=prepareLake(data);
 const closed=p=>p.concat([p[0]]);
 const bounds=p=>{let xs=p.map(v=>v[0]),zs=p.map(v=>v[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
 function divide(p,step=4){let q=[p[0]];for(let i=1;i<p.length;i++){
@@ -70,8 +74,8 @@ group('地形／校区地面');
 downstream(data);data.crossRiver=true;
 const surroundings=district(data);
 import {excavation} from './b-dimensions.js';
-poly(data.boundary,-.015,'#8da363',[excavation()],'草甸',13);
-buildTerrain(surroundings);
+poly(data.boundary,-.015,'#8da363',[excavation(),lake.p],'草甸',13);
+buildTerrain(surroundings,lake.p);
 group('园林／绿地');
 for(let g of data.greens){
  if(g.id>=1457983420&&g.id<=1457983423||g.id===1474955301||g.id===510567749||g.id===1457983406)continue;
@@ -86,7 +90,8 @@ for(let q of data.plazas){
 group('园林／水系');
 for(const q of data.waters){
  if(q.id===510567744)riverWater(q);
- else poly(q.p,.048,'#ffffff',q.holes,'湖水',21);
+ else poly(q.p,q.level??.048,'#ffffff',q.holes,'湖水',21);
+ if(q===lake)continue;
  line(closed(q.p),1.48,.055,'#bdbaa0');
  for(let h of q.holes){line(closed(h),1,.056,'#c8c3a8');poly(h,.04,'#91b667')}
 }
@@ -113,8 +118,8 @@ function road(q){
  const height=h=>elevated?h+(hillpath?.158:.108):h;
  const base=path?.073:avenue?.09:wide?.08:.086;
  if(!path)laneRecords.push({id:q.id,p:q.p,w,base:height(base),wide,avenue});
- if(!hillpath)line(p,w+(path?.48:3.7),height(base-.021),path?'#cbc5b3':'#fafaf7',path?null:'人行道 · 透水砖',3.65);
- if(!hillpath)line(p,w,height(base),path?'#c2b8a4':wide?'#5f6266':avenue?'#696f72':'#7c8184',path?'石板':'沥青',path?7:5);
+ if(!hillpath&&!q.customSurface)line(p,w+(path?.48:3.7),height(base-.021),path?'#cbc5b3':'#fafaf7',path?null:'人行道 · 透水砖',3.65);
+ if(!hillpath&&!q.customSurface)line(p,w,height(base),path?'#c2b8a4':wide?'#5f6266':avenue?'#696f72':'#7c8184',path?'石板':'沥青',path?7:5);
  for(let i=1;i<p.length;i++){
    let u=p[i-1],v=p[i],len=hypot(u[0]-v[0],u[1]-v[1]);
    roadList.push([u,v,w/2+(path?.35:1.55)]);
@@ -260,7 +265,11 @@ for(const {id,p} of data.waterways.filter(q=>q.id===510567629)){
   off-=l
  }
 }
-for(const {p,w,avenue} of plantLines){
+// Keep road and forest generation independent of work on the lakeshore.
+// Checkpoints use the sequence of the previously reviewed planting plan.
+for(const [index,{p,w,avenue}] of plantLines.entries()){
+ const checkpoint=planting.roads[index];
+ if(checkpoint&&hypot(p[0][0]-checkpoint[0][0],p[0][1]-checkpoint[0][1])<.01)api.startSequence(checkpoint[1]);
  let offset=rand()*5;
  for(let i=1;i<p.length;i++){
    const [x,z]=p[i-1],[u,v]=p[i],L=hypot(u-x,v-z);if(L<.05)continue;
@@ -290,12 +299,14 @@ for(const {p,w,avenue} of plantLines){
  }
 }
 for(let j=0;j<18000;j++){
+ if(planting.scatter[j]!==undefined)api.startSequence(planting.scatter[j]);
  const x=-1730+rand()*2835,z=-907+rand()*1162;
  if(!inside(x,z,data.boundary))continue;
  const wood=hill(x,z)>20&&x>-1198||x>-410&&x<695&&z< -340&&z> -535;
  if(!wood&&rand()<.6)continue;
  tree(x,z,.68+rand()*.77,false,undefined,wood?6.2:8.4)
 }
+api.startSequence(planting.garden);
 for(let j=0;j<1500;j++){
  const x=rand()*1090-420,z=-536+rand()*204;
  if(!occupied(x,z)&&rand()<.67)bush(x,z,.57+rand()*.91);
@@ -307,6 +318,7 @@ for(let j=0;j<600;j++){
 details(data,block);
 // Fill the mixed woods above the mountain paths. Keep the overlook and the
 // measured route approaches clear. A lighter foliage mesh is used at depth.
+api.startSequence(planting.hill);
 for(let j=0;j<9700;j++){
  const x=-1246+rand()*520,z=-427+rand()*492;
  if(!inside(x,z,data.boundary)||hill(x,z)<17||hypot(x+850,z+180)<21.7)continue;
@@ -533,6 +545,7 @@ data.places.push({name:'繁星广场舞台',x:-.376,z:-694.12,yaw:3.134,pitch:-.
 // pavement parallel to the road instead, clear of the door approach.
 const c6=data.places.find(q=>q.name==='GC6');
 c6.x-=.639;
+yanViews(data);
 data.navigation=bakeWalks(data);
 console.log('trees',trees.length,'blocks',blocks.length,'prototypes',api.instances.length);
 writeFileSync('modeldata.json',JSON.stringify(data));

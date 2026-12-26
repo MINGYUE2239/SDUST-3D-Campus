@@ -22,6 +22,7 @@ npm.cmd run library:glb
 npm.cmd run test:glb
 npm.cmd run survey
 npm.cmd run test:hall
+npm.cmd run test:yan
 npm.cmd run test:paths
 npm.cmd run test:sight
 npm.cmd run test:tours
@@ -33,15 +34,19 @@ npm.cmd run compare
 npm.cmd run test:atlas
 npm.cmd run test:sites
 npm.cmd run catalog
+npm.cmd run yan:shots
+npm.cmd run yan:gallery
+npm.cmd run test:yan-gallery
 npm.cmd run pages
 ~~~
 
 - `build` 在 `outputs` 下生成校园 GLB、视角清单和单文件漫游，同时检查模型和行走路线。`survey` 按导出的网格顶点重新计算照片投影和屋顶匹配，更新 `SURVEY.md`。
-- `library:glb` 直接提取校园 GLB 里的图书馆外观、前庭、楼层、家具和 60 台相机。保留原始网格，根节点平移到馆内局部基准。`test:glb` 用 glTF Validator 校验两份 GLB，报告中包含文件的 SHA-256 摘要。
+- `library:glb` 直接提取校园 GLB 里的图书馆外观、前庭、楼层、家具和 66 台相机。保留原始网格，根节点平移到馆内局部基准。`test:glb` 用 glTF Validator 校验两份 GLB，报告中包含文件的 SHA-256 摘要。
 - `test:hall` 检查入口净空、地面、楼梯、路径和馆内遮挡。`test:hall-web` 用离线浏览器检查进出馆、导航和手机布局。参见[馆内操作与精度说明](LIBRARY.md)。
-- `hall:shots` 使用实际浏览器导出 50 个漫游截图与 44 个 4∶3 取景，分别保存在 `outputs/hall-shots` 和 `outputs/hall-aligned`。`hall:gallery` 将模型截图与核对点编入 `图书馆导览.html`。`test:gallery` 检查链接、各组投影、离线对照与不同宽度的屏幕布局。
+- `hall:shots` 使用实际浏览器导出 56 个漫游截图、44 个 4∶3 取景和 5 个构造视角，分别保存在 `outputs/hall-shots` 、`outputs/hall-aligned` 和 `outputs/hall-structure`。`hall:gallery` 将模型截图与核对点编入 `图书馆导览.html`。`test:gallery` 检查链接、各组投影、离线对照与不同宽度的屏幕布局。
 - `compare` 导出各机位的模型图和对照页。`catalog` 使用 `test:atlas` 和 `test:sites` 的浏览器截图生成图册。全量截图耗时较长，请等待命令运行结束。
-- `pages` 更新 `docs/index.html`，并将已有的图册、对照页和图书馆导览复制到 `docs/catalog.html`、`docs/compare.html`、`docs/library.html`，同时调整相对链接。若模型有修改，应先重新生成各项截图和网页。
+- `test:yan` 核对砚湖红亭、汀步和湖岸路线。`yan:shots` 输出 5 组模型取景。`yan:gallery` 生成导览，`test:yan-gallery` 检查链接、屏幕布局并自动走入亭内。见[砚湖说明](YAN-LAKE.md)。
+- `pages` 把漫游数据按最多 24 MiB 的有效载荷分片到 `docs/assets`，逐段回读并比对摘要，在 `docs/index.html` 引用这些相对路径。已有图册、对照页、图书馆与砚湖导览会转换成 `docs/catalog.html`、`docs/compare.html`、`docs/library.html`、`docs/lake.html`。发布时保留整个 `docs` 目录。若模型有修改，应先重新生成各项截图和网页。
 - 发布前还可运行 `npm.cmd run test:browser`、`npm.cmd run test:compare` 和 `npm.cmd run test:catalog`，分别检查漫游、实拍对照和校园图册。可选命令 `node check-compare.mjs --online` 会联网检查实拍链接。
 
 ## 浏览器画质
@@ -54,7 +59,7 @@ npm.cmd run pages
 
 道路、广场和运动场采用模型铺装顶面。构建时把铺装高度写入 0.4 米间距的分区网格，浏览器按所在区域读取。跨层楼梯、桥面及下沉庭院仍用独立高度函数。脚下的曲面经过平滑，楼梯上的视线按坡度上升，摄像机不会逐级颠簸。
 
-`npm.cmd run test:sight` 对 185 个室外机位检查遮挡、门前视线和视线高度，再沿 40 段道路、台阶和坡道以至多 24 厘米的间距检查向下首先相交的网格。结果保存在 `视线检查.json` 和 `沿途高度检查.json`。这些数值衡量漫游控制与模型之间的一致性，无法代替现场测量。
+`npm.cmd run test:sight` 对 192 个室外机位检查遮挡、门前视线和视线高度，再沿 43 段道路、台阶和坡道以至多 24 厘米的间距检查向下首先相交的网格。结果保存在 `视线检查.json` 和 `沿途高度检查.json`。这些数值衡量漫游控制与模型之间的一致性，无法代替现场测量。
 
 `npm.cmd run test:tours` 分段检查自动漫游视线是否穿过三维几何。检查轨迹包括转角处的实际曲线，写入 `漫游路线视线检查.json`。
 
@@ -65,20 +70,20 @@ npm.cmd run pages
 ~~~powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 4.4/blender.exe'
 & $blender --background --factory-startup --python-exit-code 1 --python blend.py
-& $blender --background --factory-startup '../outputs/青岛校区建模工程.blend' --python-exit-code 1 --python check-blend.py -- --still I005
+& $blender --background --factory-startup '../outputs/青岛校区建模工程.blend' --python-exit-code 1 --python check-blend.py -- --still P185
 & $blender --background '../outputs/青岛校区建模工程.blend' --python-exit-code 1 --python library-only.py
 & $blender --background '../outputs/图书馆室内外.blend' --python-exit-code 1 --python library-only.py -- --check --still
 & $blender --background --factory-startup --python-exit-code 1 --python check-library-glb.py
 ~~~
 
-校园工程有 44 台航拍、185 台步行与楼号、50 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 50 个室内和 10 个外景取景，启动在时间轴第 12 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
+校园工程有 47 台航拍、192 台步行与楼号、56 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 56 个室内和 10 个外景取景，启动在时间轴第 12 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
 
 ## 整理可分发文件
 
 在上述构建与 Blender 检查完成后，执行 `npm.cmd run test:browser`、`npm.cmd run test:catalog`、`npm.cmd run test:compare`，再运行以下命令。两个目标必须为新文件夹。第一份包含模型工程、网页、检查记录和预览图。第二份是可独立压缩分发的网页和署名资料。
 
 ~~~powershell
-node handoff.mjs '../outputs/图书馆室内与校园精修版' '../outputs/离线漫游'
+node handoff.mjs '../outputs/图书馆与砚湖实景精修版' '../outputs/离线漫游'
 ~~~
 
 ## 代码位置
@@ -89,6 +94,9 @@ node handoff.mjs '../outputs/图书馆室内与校园精修版' '../outputs/离�
 | library.js、library-approach.js、forecourt.mjs | 图书信息中心、入口台阶、广场 |
 | hall.mjs、hall-shell.mjs、hall-links.mjs、hall-auditorium.mjs | 内部楼板、洞口、楼梯、报告厅 |
 | hall-podium.mjs、hall-detail.mjs、hall-focus.mjs、hall-reading.mjs、hall-furniture.mjs | 门厅、展陈、中庭、借阅区与家具 |
+| hall-atrium.mjs、hall-west.mjs、hall-study.mjs、hall-cultural.mjs | 中庭悬梯、西厅、研讨室、主题展陈 |
+| hall-clearance.mjs、hall-room-walks.mjs | 净空、逐区步行和开门检查 |
+| yan-lake.mjs、yan-plan.mjs、yan-pavilion.mjs、yan-lens.js | 砚湖岸线、红亭、汀步和参考取景 |
 | hall-walk.js、hall-path.js、hall-render.js、hall-ui.js | 馆内通行、跨层寻路、材质以及楼层图 |
 | hall-landmarks.mjs、hall-lens.mjs、library-audit.mjs | 可见特征点、取景相机、逐点偏差输出 |
 | b-court.mjs、b-dimensions.js、clinic-wings.mjs、student-center.mjs | 下沉庭院、公寓层高、校医院和大学生活动中心 |

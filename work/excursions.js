@@ -94,7 +94,8 @@ export function excursions(data){
   ['名人园到晨读园','铜像与石廊 · 题名石 · 青石坐凳 · 流苏花径',garden,1.612,113],
   ['墨水河南岸','由西向东沿河漫步，经柳荫道到读书少女',[
     ...data.walks.find(q=>q.kind==='J2 北园柳荫道').p.slice(4).reverse(),[-65.012,-225.263],point(64)
-   ],2.062,64]
+   ],2.062,64],
+  ['踏石入红亭','砚湖东岸 · 三列汀步 · 登阶入亭观湖',data.yan.walk,1.068,186]
  ];
  return routes.map(([name,desc,line,speed,dest],id)=>({name,desc,line,speed,dest,id,
    target:distance(line.at(-1),point(dest))<.01?data.places[dest]:undefined}))

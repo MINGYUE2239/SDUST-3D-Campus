@@ -1,3 +1,4 @@
+import {yanLake} from './yan-lake.mjs';
 // Lake-specific shorelines and shared deck profiles. Coordinates are based
 // on OSM plus the northward boardwalk extension described by the university.
 import {group,PI,sin,cos,hypot,face,rock,inside,line,rect,texture,tone,poly,circle,dist,instantiate} from './mesh.mjs';
@@ -269,20 +270,6 @@ function rsGarden(data,block){
  }
 }
 
-function pagoda(x,z,block){
- const A=frame(x,z,0,block);
- for(let [y,h,w,d,c] of [[.472,.937,.248,.292,'#b5ae9c'],[.997,.145,.289,.235,stone],[1.169,.213,.326,.344,'#b7b5a7'],
-  [1.411,.332,.28,.344,whiteStone],[1.61,.168,.339,.275,stone],[1.772,.174,.169,.349,concrete],
-  [1.916,.148,.17,.166,stone],[2.061,.141,.082,.237,whiteStone],[2.168,.162,.07,.092,ash]]){
-   A.disc(0,y,0,w,d,h,c,16)
- }
- rock(x,2.247,z,.094,.108,.094,stone,.043);
- for(let j=0;j<4;j++){
-   let a=j*PI/2;
-   A.link([.286*sin(a),1.424,.286*cos(a)],[.334*sin(a),1.424,.334*cos(a)],.07,'#403e36',10,.071);
-   A.sub(0,0,a).b(0,1.423,.321,.114,.116,.051,'#3f413f')
- }
-}
 function stoneMarker(F){
  const contour=[[-.856,0],[-.916,.512],[-.792,2.119],[-.645,2.952],[-.435,3.127],[-.327,3.037],[.548,2.986],[.887,2.032],[.948,1.482],[.676,.814],[.479,0]];
  const rock=contour.map(([x,y])=>[x,y+.273,.546]);
@@ -298,78 +285,15 @@ function stoneMarker(F){
  F.b(-.514,.331,2.51,.889,.214,.611,'#cfc9bf');
  F.block(0,0,1.718,1.317);
 }
-function yanLake(data,block){
- group('砚湖／题名石与弧形阶台');
- keepClear(data,[[-286.92,-690.272,46,43],[-235.71,-644,31,16],[-193,-706,16,95],[-280,-764,45,23]]);
- const F=frame(-280.036,-691.611,1.166,block);
- // The waterside of the circular terrace steps down towards the pagoda markers.
- for(let i=0;i<6;i++){
-    let r=14.387-i*.725,h=.201+i*.148;
-    F.disc(0,h/2,0,r,r+.012,h,'#aaa397',76);
-    F.poly(arc(0,0,r,0,PI*2,76),h+.004,'#dad4c6','石板',5.16);
-    F.line(arc(0,0,r-.121,0,PI*2,80),.087,h+.012,whiteStone);
- }
- (data.terraces??=[]).push([F.x,F.z,10.826,14.735,.948]);
- round(data,F.x,F.z,14.23,.137);
- F.poly(arc(0,0,10.721,0,PI*2,76),.957,'#e2c5aa','石板',5.133);
- for(let k=0;k<41;k++){
-  let t=k*2*PI/41;
-  F.paving(8.954*sin(t),8.954*cos(t),.473,.471,.965,'#777571',null,1,t)
- }
- for(let k=-4;k<=4;k++){
-   const t=k*.135+.03;
-   F.instance('proto_tree'+(k%2?9:4),21.449*sin(t),.035,-21.449*cos(t),.931+R()*.229,R()*4);
-   if(k%2===0)F.instance('proto_tree'+(k%3?11:7),24.706*sin(t)+1.714,.03,-24.706*cos(t),1.147,R()*5);
- }
- F.line(arc(0,0,7.274,0,2*PI,70),.188,.971,'#bd8d78');
- const stoneF=F.sub(0,-1.991);
- stoneF.b(0,1.021,0,5.615,.149,4.559,'#b48a6f');
- stoneF.paving(0,0,5.352,4.306,1.112,'#8f935e','草甸',3.027);
- const V=stoneF.sub(.39,.162,.065);
- stoneMarker({...V,p:(u,y,v)=>V.p(u,y+.834,v),b:(u,y,v,...rest)=>V.b(u,y+.832,v,...rest),plane:(u,y,v,...rest)=>V.plane(u,y+.834,v,...rest)});
- rock(...F.p(-1.086,1.591,-1.718),.625,.69,.742,'#878079',.255,1);
- // A curved wisteria pergola at the landward edge.
- arcSegments(F,0,0,16.653,2.531,3.863,7,(A,w,i)=>{
-   for(let j of sides){
-    A.b(0,3.383,1.421*j,w+.562,.21,.239,stone);
-    A.b(w*.5,1.728,1.419*j,.27,3.442,.273,stone);A.block(w*.5,1.419*j,.272,.273);
-   }
-   for(let j=-2;j<=2;j++){
-    A.b(j*w*.213,3.57,0,.123,.227,3.91,concrete);
-    A.instance('proto_bush'+(i%3),w*.221*j,3.422,R()*2.874-1.428,1.067+R()*.521,R()*4,.5+R()*.316)
-   }
-   A.instance('proto_bench',0,.172,.818,1.147,PI);
-   A.paving(0,0,w+.652,4.487,.122,'#dfd7cb','石板',5.1)
- });
- for(let [x,z] of [[-223.723,-678.274],[-242.561,-687.129],[-232.594,-704.617]])pagoda(x,z,block);
- group('砚湖／南侧观水台');
- const P=frame(-225.34,-650.81,PI-.033,block);
- P.disc(0,.161,0,10.88,10.941,.327,'#91897b',57);
- P.poly(arc(0,0,10.866,0,PI*2,57),.336,'#d2c4aa','石板',5);
- round(data,P.x,P.z,10.716,.336);
- arcSegments(P,0,0,10.735,-1.393,1.393,16,(A,l)=>timberRail(A,.341,l+.017));
- P.line([[0,-7.96],[0,-15.395]],5.148,.134,'#dcd0bd','石板',5.3);
- P.instance('proto_bench',-4.496,.341,-2.738,1,.433);
- for(let j of sides)P.instance('proto_treeWillow',j*13.215,.1,-3.479,.977,R()*5);
- // Tree-lined masonry edge, narrow inlet and foot crossing on the north.
- line([[-188.86,-651.13],[-186.247,-718.37],[-199.985,-728.906]],3.288,.112,'#ded6c6','石板',6.7);
- for(let k=0;k<9;k++){
-   let x=-183.557+.284*k,z=-656.472-7.72*k;
-   instantiate('proto_treePlane'+(k%2),x,0,z,.89+R()*.128,.33+k*.678);
-   if(k%2)instantiate('proto_bench',x-2.404,.122,z-.59,.981,-PI/2)
- }
- let q=[[-261.993,-769.785],[-268.15,-774.337],[-278.95,-771.131],[-283.05,-764.652]];
- boardwalk(data,block,q,3.693,.472);
- for(let [x,z] of [[-290.55,-710.35],[-301.06,-691.33],[-266.54,-665.59],[-263.02,-749.38],[-218.11,-758.15],[-206.14,-729.17],[-301.46,-737.692],[-266.61,-783.399],[-192.709,-645.64]])instantiate('proto_treeWillow',x,.026,z,.972+R()*.144,R()*6.28)
-}
 function ecology(data,block){
+ const R=seeded(1139250354); // independent of reed and rock count at Yan Lake
  group('水岸／岸石与挺水植物');
- for(let q of data.waters.filter(q=>[510567707,18092783,18581966,1318447722].includes(q.id))){
+ for(let q of data.waters.filter(q=>[18092783,18581966,1318447722].includes(q.id))){
    for(let i=0;i<q.p.length;i++){
     let [a,b]=q.p[i],[c,d]=q.p[(i+1)%q.p.length],l=hypot(c-a,d-b);
     for(let j=0;j<l;j+=2.03+R()*3.888){
       let x=a+(c-a)*j/l,z=b+(d-b)*j/l;
-      if(hypot(x+279.8,z+691.5)<15.8||hypot(x+225,z+650)<12||Math.abs(x-546)<11&&z>-464||
+      if(Math.abs(x-546)<11&&z>-464||
          x>632&&x<685||x>-197&&x<-182||data.decks.some(([a,b,c,d,h,k,r])=>dist(x,z,[a,b],[c,d])<r+1.66))continue;
       if(R()>.66){
        const n=3+Math.floor(R()*3);
@@ -390,5 +314,5 @@ function ecology(data,block){
  }
 }
 export function waterfront(data,block){
- finishes();rsGarden(data,block);yanLake(data,block);ecology(data,block);
+ finishes();rsGarden(data,block);yanLake(data,block,stoneMarker,boardwalk);ecology(data,block);
 }

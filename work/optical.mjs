@@ -1,8 +1,7 @@
 // Shared index for optical checks on exported triangles. It only reads the GLB.
 import {Vector3,Quaternion,BufferGeometry,BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Matrix4,Box3} from 'three';
 import {readFileSync} from 'node:fs';
-export function geometryIndex(scanAll=false){
-  const bin=readFileSync('../outputs/山东科技大学青岛校区.glb');
+export function geometryIndex(scanAll=false,bin=readFileSync('../outputs/山东科技大学青岛校区.glb'),fittings=null){
   const start=bin.readUInt32LE(12)+20,gl=JSON.parse(bin.toString('utf8',20,start));
   const material=new MeshBasicMaterial({side:DoubleSide});
   function attribute(id,n){
@@ -16,6 +15,16 @@ export function geometryIndex(scanAll=false){
    const m=new Mesh(g,material);m.name=name;return m;
   });
   const objects=[],v=new Vector3();
+  if(fittings){
+    // The browser GLB carries one copy of each prototype. Expand only the
+    // transforms from the same plan the viewer is about to draw.
+    const protos=new Map(gl.nodes.filter(q=>q.extras?.proto).map(q=>[q.extras.proto,q.mesh]));
+    gl.nodes=gl.nodes.filter(q=>!q.extras?.proto);
+    for(let [,id,x,y,z,s,a,sy] of fittings){
+      if(!protos.has(id))throw new Error('Missing interior mesh '+id);
+      gl.nodes.push({mesh:protos.get(id),proto:id,translation:[x,y,z],rotation:[0,Math.sin(a/2),0,Math.cos(a/2)],scale:[s,sy,s]});
+    }
+  }
   for(let n of gl.nodes){
    if(n.mesh===undefined)continue;
    const model=parts[n.mesh],mat=new Matrix4();
@@ -30,7 +39,7 @@ export function geometryIndex(scanAll=false){
        for(let j=start;j<start+size;j++)part.expandByPoint(v.fromBufferAttribute(positions,indices.getX(j)));
        objects.push({model,box:part,mat,start,size})
      }
-   }else objects.push({model,box,mat,start:0,size:indices.count})
+   }else objects.push({model,box,mat,start:0,size:indices.count,proto:n.proto})
   }
 
   const ray=new Raycaster(),hits=[],range=new Box3(),p=new Vector3();

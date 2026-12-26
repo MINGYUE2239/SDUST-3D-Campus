@@ -92,10 +92,23 @@ try{
      card.querySelector('.compare').click();
      const d=get('dialog'),img=get('model');
      await img.decode();
-     if(!get('proof').hidden){
+     if(!get('seen').textContent||!get('limits').textContent||!get('refs').children.length)throw Error('Missing evidence '+card.dataset.room);
+     if(!get('proof').hidden&&get('plot').hidden){
+       const ratio=img.naturalWidth/img.naturalHeight;
+       if(Math.abs(ratio-(card.dataset.room==='atrium'?2/3:1.5))>.002)throw Error('Invalid documentary framing');
+       get('ordinary').click();await img.decode();
+       if(img.naturalWidth/img.naturalHeight!==1.6)throw Error('Alternate lens did not release');
+     }else if(!get('proof').hidden){
        get('plot').click();
        const item={id:card.dataset.room,w:img.naturalWidth,h:img.naturalHeight,points:get('marks').children.length,
          held:get('marks').querySelectorAll('[stroke-dasharray]').length};
+       if(!get('reverse').hidden){
+         get('reverse').click();await img.decode();
+         if(img.naturalWidth/img.naturalHeight!==1.5||!get('marks').hasAttribute('hidden'))throw Error(item.id+' reverse framing');
+         item.reverse=true;
+         get('fitted').click();await img.decode();
+         if(img.naturalWidth*3!==img.naturalHeight*4)throw Error(item.id+' return to plate');
+       }
        get('ordinary').click();await img.decode();
        if(!get('marks').hasAttribute('hidden')||img.naturalWidth/img.naturalHeight!==1.6)throw Error(item.id+' ordinary framing');
        output.push(item)
@@ -105,6 +118,7 @@ try{
    return output
  });
  assert.equal(info.plates.length,44);
+ assert.deepEqual(info.plates.filter(q=>q.reverse).map(q=>q.id).sort(),['service','westgate','woodstair']);
  for(const v of info.plates){
    const marks=book.find(q=>q.id===v.id).marks;
    assert.equal(v.points,marks.length);assert.equal(v.held,marks.filter(a=>a.hold).length);

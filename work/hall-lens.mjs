@@ -27,10 +27,11 @@ function solve(columns,residual,lambda){
   }
   return rows.map(r=>r.at(-1))
 }
-function fit(start,points,allowed){
+function fit(start,points,allowed,wide=false){
   // With a single front wall, focal length and range are underdetermined.
   // Constrain changes to a small neighbourhood, with a soft human eye height.
   const sigma=[.69,.24,1.13,.17,.119,.172],prior=start.slice();prior[1]=1.482;
+  if(wide)prior[5]=108*rad;
   const penalty=v=>abs(v)<=15?v:Math.sign(v)*sqrt(30*abs(v)-225);
   function error(p){
     const e=p.map((v,j)=>5.6*(v-prior[j])/sigma[j]);
@@ -47,7 +48,7 @@ function fit(start,points,allowed){
     });
     const step=solve(columns,e,mu),next=step.map((d,i)=>p[i]+d);
     next[1]=Math.max(1.155,Math.min(1.862,next[1]));
-    next[5]=Math.max(48*rad,Math.min(99*rad,next[5]));
+    next[5]=Math.max(48*rad,Math.min((wide?115:99)*rad,next[5]));
     const r=error(next);
     if(cost(r)+1e-7<cost(e)&&allowed(next)){
       p=next;e=r;mu=Math.max(1e-5,mu*.4);
@@ -78,7 +79,7 @@ export function matchCameras(plan){
       return true
     }
     const local=points.map(([[x,y,z],uv,h])=>[[x,y-plan.levels[q.f],z],uv,h]);
-    const p=fit(start,local,valid);
+    const p=fit(start,local,valid,q.id==='westgate');
     const out=([x,y,z,yaw,pitch,v])=>({x:quant(x),y:quant(y+plan.levels[q.f]),z:quant(z-433),yaw:quant(yaw),pitch:quant(pitch),fov:quant(v/rad)});
     assert(valid(p),q.id+' fitted camera not on floor');
     const marks=local.map(([a,b,hold],i)=>{

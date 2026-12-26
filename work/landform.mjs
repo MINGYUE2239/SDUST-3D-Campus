@@ -7,17 +7,20 @@ import {group,face,batches,instances,tone,hypot,sin,cos} from './mesh.mjs';
 // intervals elsewhere are wasteful and risk clipping a path at a crest.
 const axis=(a,b,step)=>Array.from({length:Math.round((b-a)/step)+1},(_,i)=>a+(b-a)*i/Math.round((b-a)/step));
 const ordered=(a)=>[...new Set(a)].sort((a,b)=>a-b);
-export function buildTerrain(areaTexture){
+export function buildTerrain(areaTexture,lake){
  group('地形／西区与笔架山');
  const xs=ordered([-1830,-1580,-1298,-1286,-1261,-1229,-1217,-1210,-1159,-1148,-1092,-1090,-1079,-1021,-1010,-953,-947,-940,-878,-875,-864,-802,-788,...axis(-1200,-748,3.25),-746,-687,-679,-637,-615,-607,-606,-584,-568,-553,-515,-498,-483,-468,-446,-435,1220]);
  const zs=ordered([-1024,-721,-645,-637,-627,-620,-606,-592,-576,-553,...axis(-553,-523,3),-495,-482,...axis(-482,78,3.23),96,127,360,400]);
  // Cut only the flat triangles below the court. Preserve the original terrain
  // outside them and its UV registration with the surrounding orthophoto.
  const well=excavation();
+ const cuts=[{p:well,x:b5.x,z:b5.z,w:20,d:11}];
+ if(lake)cuts.push({p:lake,x:-276,z:-737,w:89,d:90});
  function clipCourt(tri){
-   if(tri.some(p=>Math.abs(p[1]+.029)>.0001)||
-     [-1,1].some(s=>tri.every(p=>s*(p[0]-b5.x)>20)||tri.every(p=>s*(p[2]-b5.z)>11)))return [tri];
-   const shapes=polygonClipping.difference([tri.map(([x,,z])=>[x,z])],[well]);
+   if(tri.some(p=>Math.abs(p[1]+.029)>.0001))return [tri];
+   const holes=cuts.filter(({x,z,w,d})=>![-1,1].some(s=>tri.every(p=>s*(p[0]-x)>w)||tri.every(p=>s*(p[2]-z)>d)));
+   if(!holes.length)return [tri];
+   const shapes=polygonClipping.difference([tri.map(([x,,z])=>[x,z])],...holes.map(v=>[v.p]));
    const result=[];
    for(let q of shapes){
      const rings=q.map(v=>v.slice(0,-1)),vertices=rings.flat();

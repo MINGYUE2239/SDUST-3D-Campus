@@ -1,30 +1,38 @@
 # 山东科技大学青岛校区 · 3D 校园漫游
 
-**[进入校园](https://mingyue2239.github.io/SDUST-3D-Campus/)**　｜　**[图书馆导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)**　｜　[校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)　｜　[实拍对照](https://mingyue2239.github.io/SDUST-3D-Campus/compare.html)　｜　[下载离线版与模型](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/latest)
+**[进入校园](https://mingyue2239.github.io/SDUST-3D-Campus/)**　｜　**[砚湖导览](https://mingyue2239.github.io/SDUST-3D-Campus/lake.html)**　｜　**[图书馆导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)**　｜　[校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)　｜　[实拍对照](https://mingyue2239.github.io/SDUST-3D-Campus/compare.html)　｜　[离线版与模型](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/latest)
 
-走进山东科技大学青岛校区，在浏览器里沿中轴步行、从空中俯瞰校园，或沿楼梯进入图书馆的阅览区。无需安装插件。手机或慢速网络可以先打开图书馆导览或校园图册，选好地点后再加载 3D 漫游。
+在浏览器里沿中轴步行，从空中俯瞰校园，或走进图书馆的阅览区。手机和慢速网络可先打开导览页，选好出发点再加载 3D 模型。
 
-## v1.2.0 · 图书馆室内与校园精修
+## v1.3.0 · 图书馆与砚湖
+
+[![从砚湖上空看红亭，点击沿汀步走入亭内](media/yan-pavilion.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=19)
+
+**[踏石入红亭](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=19)**　从东岸自动走进红亭，按 `Esc` 随时接管。试试绕石桌走半圈，透过朱柱看湖中三塔。按 `F` 切换到航拍。[砚湖导览](https://mingyue2239.github.io/SDUST-3D-Campus/lake.html)收录 9 个地面视角、3 个航拍视角和 5 组[实景核对](YAN-LAKE.md)。
+
+| [站在东岸](https://mingyue2239.github.io/SDUST-3D-Campus/?place=185) | [亭内看湖](https://mingyue2239.github.io/SDUST-3D-Campus/?place=186) | [紫藤廊](https://mingyue2239.github.io/SDUST-3D-Campus/?place=189) | [北汊全景](https://mingyue2239.github.io/SDUST-3D-Campus/?flight=46) |
+|:--:|:--:|:--:|:--:|
+| [南岸木道](https://mingyue2239.github.io/SDUST-3D-Campus/?place=190) | [三座石塔](https://mingyue2239.github.io/SDUST-3D-Campus/?place=4) | [北汊小桥](https://mingyue2239.github.io/SDUST-3D-Campus/?place=188) | [西北弧堰](https://mingyue2239.github.io/SDUST-3D-Campus/?place=191) |
 
 [![图书信息中心二层中庭，点击进入三维漫游](media/library-atrium.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)
 
-**[从二层中庭开始](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)**　按 `M` 或点左上角的楼层图，选择房间。点“步行”会沿通道和楼梯前往，点房间名称可直接到达。按 `F` 切换到空中看全校。
+**[从二层中庭开始](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)**　按 `M` 或点左上角的楼层图选择房间。点“步行”会沿通道和楼梯前往，点房间名称可直接到达。二层新增 6 处室内视角，包括[绿幕区](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r203)、[放映室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r204)和[手作长桌](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r209)。
 
 | 一层 | 二层 | 四层 | 八层 |
 | --- | --- | --- | --- |
 | [千人报告厅](https://mingyue2239.github.io/SDUST-3D-Campus/?room=auditorium) | [中庭悬梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=stairs) | [山科书院](https://mingyue2239.github.io/SDUST-3D-Campus/?room=academy) | [冥想空间](https://mingyue2239.github.io/SDUST-3D-Campus/?room=quiet) |
 
-- [馆内导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)提供 1 至 8 层的位置图和 50 个室内视角。44 处参照[美丽科大云浏览](https://yyl.sdust.edu.cn/)同名实景制作，可查看照片标记和模型投影，或叠加自己的照片。参见[楼层说明和精度范围](LIBRARY.md)。
-- [校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)可筛选 185 个步行视角和 44 个航拍视角。本次细化了 B1 和 B5、学苑餐厅、学者餐厅、钟楼广场、高地操场、校医院、大学生活动中心与广场。
+- [馆内导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)提供 1 至 8 层的位置图和 56 个室内视角。44 处参照[美丽科大云浏览](https://yyl.sdust.edu.cn/)同名实景制作，可查看照片标记和模型投影，或叠加自己的照片。参见[楼层说明](LIBRARY.md)和[逐区核对记录](LIBRARY-FIELD.md)。
+- [校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)可筛选 192 个步行视角和 47 个航拍视角。可按地名、楼号检索。
 - [室外实拍对照](https://mingyue2239.github.io/SDUST-3D-Campus/compare.html)包含 21 组取景和 420 个标记。点击载入实拍后可拖动分界线查看差异。外部照片需联网，也可使用本机图片。
 
 ## 下载与分享
 
-在线漫游约 98 MiB，首次加载需解压模型并编译材质。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
+在线漫游分片加载，未压缩约 111 MiB，首次加载需解压模型并编译材质。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
 
-- [离线漫游包](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.2.0/SDUST-Offline.zip)包含四个互相链接的网页和资料说明。完整解压后打开 `图书馆导览.html` 或 `打开校园漫游.html`。
-- [单文件漫游](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.2.0/SDUST-Campus.html)可下载后双击打开。
-- [全校和独立图书馆的 Blender、GLB 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.2.0)附文件校验值。独立图书馆工程在第 12 帧打开，前 50 帧为室内机位，后 10 帧为室外机位。
+- [离线漫游包](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.3.0/SDUST-Offline.zip)包含五个互相链接的网页和资料说明。完整解压后打开 `砚湖导览.html`、`图书馆导览.html` 或 `打开校园漫游.html`。
+- [单文件漫游](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.3.0/SDUST-Campus.html)可下载后双击打开。
+- [全校和独立图书馆的 Blender、GLB 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.3.0)附文件校验值。独立图书馆工程在第 12 帧打开，前 56 帧为室内机位，后 10 帧为室外机位。
 
 ## 推荐路线
 
@@ -38,7 +46,7 @@
 | **夜间照明** | **时间与天气面板** |
 | ![夜景](media/night.jpg) | ![漫游界面](media/controls.jpg) |
 
-进入校园会站在图书信息中心南广场。按 `M` 打开地图。选一处目的地步行前往，或从 19 条路线中选一条自动漫游。按 `Esc` 随时接管。
+进入校园会站在图书信息中心南广场。按 `M` 打开地图。选一处目的地步行前往，或从 20 条路线中选一条自动漫游。按 `Esc` 随时接管。
 
 ## 漫游操作
 
@@ -65,7 +73,7 @@ npm.cmd run build
 npm.cmd run pages
 ~~~
 
-`build` 生成 GLB、视角清单与离线漫游，`pages` 将已有成品复制到 `docs`。重新生成图册、实拍对照、Blender 工程及运行测试的步骤见[建模说明](MODELING.md)。
+`build` 生成 GLB、视角清单与离线漫游，`pages` 将网页资源分片到 `docs/assets` 并更新 `docs` 下的入口和已有导览页。重新生成图册、实拍对照、Blender 工程及运行测试的步骤见[建模说明](MODELING.md)。
 
 ## 资料与范围
 

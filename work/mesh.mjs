@@ -138,7 +138,7 @@ export function stoneFacet(p,c,shades,scale=2.384,flip=false){
 }
 export function rock(x,y,z,rx,ry,rz,c,irreg=.08,detail=0){
   const natural=irreg>.22&&rx>.241;
-  const g=natural&&rx>1.6?ico2:detail?ico1:ico,vs=new Map();
+  const g=(natural&&rx>1.6)||detail===2?ico2:detail?ico1:ico,vs=new Map();
   let sd=Math.abs(Math.round(x*1251+y*772+z*3877))|1;
   const crag=()=>((sd=Math.imul(sd,1664525)+1013904223>>>0)/4294967296);
   for(let i=0;i<g.length;i+=3){

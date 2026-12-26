@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {U,skyGLSL} from './atmosphere.js';
 import {grade} from './terrain.js';
+import {winterTwigs,twigs,winterTint} from './winter-leaf.js';
 const groundShade={value:null},heightMap={value:null};
 export function makeGroundShade(data){
  // A low-frequency physical terrain channel keeps contact darkening and
@@ -22,7 +23,10 @@ export function makeGroundShade(data){
    g.beginPath();for(let p of [b.p,...b.holes]){
      g.moveTo(...p[0]);for(let j=1;j<p.length;j++)g.lineTo(...p[j]);g.closePath()
    }
-   for(let [w,k] of [[21,.045],[14,.061],[9,.072],[5.9,.11],[3.6,.115],[1.9,.2]]){
+   // Short rails, slender pavilion posts, the bench and table do not
+   // cast the same 21 m contact shade as an entire residence block.
+   const small=b.personRadius||b.p.every(([x,z])=>x< -188&&x> -213&&z< -722&&z> -744);
+   for(let [w,k] of (small?[[2.19,.036],[1.28,.058],[.77,.12]]:[[21,.045],[14,.061],[9,.072],[5.9,.11],[3.6,.115],[1.9,.2]])){
      g.strokeStyle='rgba(12,18,22,'+k+')';g.lineWidth=w;g.stroke()
    }
    g.fillStyle='#b3b3b3';g.fill('evenodd');
@@ -34,6 +38,7 @@ export function makeGroundShade(data){
  }
  const shade=canopy(6.6,.37),sm=canopy(1.8,.51),herb=canopy(.552,.106);
  for(let [name,x,,z,s] of data.instances){
+  if(name.startsWith('proto_yan'))continue;
   if(name.startsWith('proto_tree'))shade(x,z,s);
   if(name.startsWith('proto_flower'))herb(x,z,s);
   else if(!name.startsWith('proto_edge'))sm(x,z,s)
@@ -78,6 +83,10 @@ const stamp=`
 const ground=`
  vec2 shadeUV=(wP.xz*1.33+vec2(2460.,1420.))/vec2(4096.,2048.);
  float shadow=texture2D(shadeMap,shadeUV).r;
+ if(wP.x> -365.&&wP.x< -184.&&wP.z> -822.&&wP.z< -638.){
+   // Preserve diffuse skylight between the reed clusters and rail feet.
+   shadow=.355+.645*shadow;
+ }
  outgoingLight*=mix(shadow,1.,smoothstep(.04,3.5,localY()));
  float pool=texture2D(pools,(wP.xz+vec2(1845.,1065.))*.665/vec2(2048.,1024.)).r;
  outgoingLight+=night*pool*diffuseColor.rgb*vec3(1.21,.69,.27);
@@ -154,11 +163,35 @@ const lakes=`
    vec2 st=.5+.5*ndc.xy/max(ndc.w,.001);
    float edge=min(min(st.x,st.y),min(1.-st.x,1.-st.y));
    vec2 duv=vec2(delta.x*.112,delta.y*.342)*(1.08-.72*smoothstep(.02,.41,-rd.y));
+   if(snow>.01)duv*=vec2(.251,.498);
    vec3 real=texture2D(lakeTex,st+duv).rgb;
    reflected=mix(reflected,real*vec3(.83,.883,.885),smoothstep(.0,.041,edge));
  }
  vec3 body=mix(vec3(.053,.112,.101),vec3(.081,.116,.077),.33+.39*nn(uv*.078));
  vec3 scatter=body*(.079+.91*daylight)*(.831+.245*W);
+ // The green-blue lake is much darker looking down than it is at
+ // grazing incidence. Keep the reflected sky and buildings independent.
+ bool yan=wP.x< -187.&&wP.x> -365.&&wP.z< -646.&&wP.z> -824.;
+ if(yan){
+   vec3 deep=mix(vec3(.005,.021,.027),vec3(.023,.049,.016),.31+.62*nn(uv*.035));
+   float warm=pow(max(0.,dot(r,sunDir)),9.)*dusk;
+   scatter=deep*(.05+.86*daylight)*(.923+.124*W);
+   // Preserve the red columns in the reflection at grazing incidence.
+   // Interleaved capillary ripples break glints without replacing the
+   // reflected facade, including the winter view from across the lake.
+   float micro=nn(uv*vec2(3.6,28.7)+vec2(.491,1.298)*uTime);
+   vec3 wave=normalize(vec3(delta.x+.025*(B-micro),1.,delta.y+.038*(micro-A)));
+   vec3 bounce=reflect(rd,wave);
+   float glint=pow(max(0.,dot(bounce,sunDir)),146.);
+   float cool=smoothstep(.08,.21,-rd.y);
+   reflected=mix(reflected,reflected*vec3(1.32,.794,.422),.93*dusk);
+   reflected+=vec3(.29,.131,.016)*warm;
+   reflected+=vec3(1.,.69,.27)*glint*dusk*(.31+1.176*micro);
+   reflected*=mix(1.03,.72,cool);
+   if(snow>.01)reflected=pow(max(reflected,vec3(.0)),vec3(1.457))*.836;
+   fres=clamp(fres+.073*(1.-cool)-.081*cool,.033,.942);
+   outgoingLight*=.25;
+ }
  outgoingLight=mix(outgoingLight*.225+scatter*.765,reflected,fres);
  outgoingLight+=pow(max(0.,dot(r,sunDir)),530.)*.75*daylight*(1.-clouds);
 `;
@@ -175,6 +208,23 @@ const castMetal=`
  outgoingLight*=.63+.37*smoothstep(.13,1.32,wP.y);
  outgoingLight+=vec3(.67,.65,.59)*(.025+.074*edge)*outdoor(r);
  outgoingLight+=vec3(1.,.865,.641)*pow(max(dot(r,sunDir),0.),26.)*.077*daylight*(1.-clouds);
+`;
+const sheen=steel=>`
+ vec3 v=normalize(wP-cameraPosition);
+ vec3 n=normalize(inverseTransformDirection(normal,viewMatrix));
+ vec3 refl=reflect(v,n);
+ float m=nn((wP.xy+wP.z*vec2(.43,.969))*vec2(76.,6.));
+ float glaze=pow(1.-abs(dot(v,n)),4.);
+ vec3 r=outdoor(refl);
+ float shine=pow(max(dot(refl,sunDir),0.),${steel?'111.':'41.'})*daylight*(1.-clouds);
+ ${steel?`
+   r=mix(vec3(.104,.122,.099)*(.158+.86*daylight),r,smoothstep(-.21,.215,refl.y));
+   float band=smoothstep(.126,.199,abs(refl.y+.041));
+   outgoingLight=.397*outgoingLight+(.23+.55*band)*r*(.77+.18*m)+.36*glaze*r;
+   outgoingLight+=vec3(1.,.907,.771)*shine*1.25;`:`
+   outgoingLight*=.889+.149*m;
+   outgoingLight+=r*(.013+.074*glaze)+vec3(1.,.881,.739)*shine*.157;
+   outgoingLight+=diffuseColor.rgb*.042*daylight*smoothstep(.37,1.,wP.y);`}
 `;
 const neutral=`
  vec3 n=abs(inverseTransformDirection(normal,viewMatrix));
@@ -285,6 +335,26 @@ const dust=`
    vec3 nrm=inverseTransformDirection(normal,viewMatrix);
    float cap=smoothstep(.44,.9,nrm.y)*(.73+.27*nn(wP.xz*.59));
    outgoingLight=mix(outgoingLight,vec3(.8,.88,.99)*(.064+.8*daylight)*(.77+min(outgoingLight.g,.44)),cap*.83);
+   if(wP.x< -187.&&wP.x> -365.&&wP.z< -646.&&wP.z> -824.){
+     float rim=smoothstep(.03,.36,nrm.y+.11*nn(wP.xz*5.1));
+     float snowline=smoothstep(-.461,.23,wP.y+.31*nn(wP.xz*1.436));
+     outgoingLight=mix(outgoingLight,vec3(.906,.941,.98)*(.052+daylight*.83),rim*.89*snowline);
+   }
+ }
+`;
+// A continuous snow load across the tiles leaves the ridge animals, tips
+// and curled lip exposed, as photographed at Yan Lake after snowfall.
+const tileSnow=`
+ if(snow>.01){
+   vec3 f=inverseTransformDirection(normal,viewMatrix);
+   float y=wP.y-.625;
+   float a=length(wP.xz-vec2(-203.04,-731.08));
+   float ridge=abs(sin(3.*(atan(wP.z+731.08,wP.x+203.04)+.0048)));
+   float lip=smoothstep(.0,.086,y-3.694);
+   float inside=smoothstep(.032,.116,ridge)*smoothstep(.113,.231,a);
+   float frost=smoothstep(-.26,.52,f.y+.215*nn(wP.xz*19.));
+   float layer=inside*lip*frost;
+   outgoingLight=mix(outgoingLight,vec3(.899,.958,1.)*(.068+daylight*(.725+.134*max(0.,f.y))),.992*layer);
  }
 `;
 // The dense part of the aerosol layer is over the flat district. Preserve
@@ -298,6 +368,7 @@ const extinction=`
    float clearAir=(1.-smoothstep(.00059,.00119,fogDensity))*daylight*(1.-clouds);
    float layer=1.+fdist*(.000286+.000092*above);
    float optical=fdist*fogDensity*mix(1.,1./layer,clearAir);
+   if(snow>.01)optical*=mix(.543,1.,smoothstep(90.,615.,fdist));
    float fogFactor=1.-exp(-optical*optical);
    vec3 aerial=mix(fogColor,fogColor*vec3(.778,.886,.967),
         clearAir*smoothstep(1150.,4780.,fdist)*(.43+.57*above));
@@ -321,12 +392,17 @@ export function finishMaterial(original,map,obj){
  const herb=plant.startsWith('proto_flower')?plant:'';
  const phenologyKey=plant.startsWith('proto_lilyBloom')?'waterFlower':plant.startsWith('proto_lilyPads')?'pads':
     tex==='红苋花毯'||plant==='proto_carpet'?'carpet':'';
- mat.customProgramCacheKey=()=>category+extra+herb+phenologyKey;
+ const enamel=tex==='砚湖 · 不锈钢'?'steel':tex==='砚湖 · 琉璃瓦'?'roof':tex==='砚湖 · 朱漆'?'glaze':'';
+ mat.customProgramCacheKey=()=>category+extra+herb+phenologyKey+enamel;
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,U,{shadeMap:groundShade,heightMap});
    shader.vertexShader='varying vec3 wP;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',stamp);
    const extraLeaf=extra?(extra==='bloom'?'\n#define SDUST_BLOOM\n':'')+phenology:'';
    shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',extinction);
+   if(category==='leaf'){
+     shader.uniforms.twigMap={value:winterTwigs()};
+     shader.fragmentShader='uniform sampler2D twigMap;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+twigs);
+   }
    const bloom=herb.endsWith('Hydrangea')?'season>.5&&season<1.5':herb.endsWith('Iris')?'season<.5':'season<2.5';
    const flowerTint=herb?`
      if(diffuseColor.b>diffuseColor.g*1.075||diffuseColor.r>diffuseColor.g*1.132){
@@ -338,13 +414,13 @@ export function finishMaterial(original,map,obj){
    const seasonTint=phenologyKey==='waterFlower'?'if(season>1.5)discard;':
      phenologyKey==='pads'?'if(season>2.5)discard;if(season>1.5)outgoingLight*=vec3(.86,.655,.378);':
      phenologyKey==='carpet'?'if(season>1.5&&season<2.5&&abs(wP.x)<13.&&abs(wP.z+93.64)<13.)outgoingLight=dot(outgoingLight,vec3(.4,.53,.07))*vec3(.397,.886,.281);':'';
-   const custom={canopy:`
+   const custom=enamel?sheen(enamel==='steel')+(enamel==='roof'?tileSnow:dust):{canopy:`
       vec3 v=normalize(wP-cameraPosition), n=normalize(inverseTransformDirection(normal,viewMatrix));
       float edge=pow(1.-abs(dot(v,n)),3.);
       outgoingLight=outgoingLight*.41+outdoor(reflect(v,n))*vec3(.39,.56,.59)*(.6+edge);
       diffuseColor.a+=.41*edge;`,bronze:castMetal+dust,glass:glazing,window:windowGlass,water:lakes,leaf:leaf+extraLeaf+dust,grass:ground+garden+dust,valley:ground+valley+dust,paving:ground+wet+dust,solid:neutral+entryLights+flowerTint+dust,
      lamp:'outgoingLight+=night*vec3(1.8,1.32,.82);',sign:'outgoingLight+=night*diffuseColor.rgb*.89;',shrub:ground+dust}[category];
-   shader.fragmentShader=head+reflectedFacade+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(wP.y<lakeCut || (streetClip>.5 && dot(vec4(wP,1.),streetWall)<.093))discard;').replace('#include <opaque_fragment>',custom+seasonTint+'\n#include <opaque_fragment>');
+   shader.fragmentShader=head+reflectedFacade+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(wP.y<lakeCut || (streetClip>.5 && dot(vec4(wP,1.),streetWall)<.093))discard;').replace('#include <opaque_fragment>',custom+seasonTint+(category==='leaf'?winterTint:'')+'\n#include <opaque_fragment>');
  };
  return mat;
 }

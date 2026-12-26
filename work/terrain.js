@@ -132,6 +132,18 @@ export function trailLevel(data,x,z,h){
  return best
 }
 export function levelAt(data,x,z){
+ // A 40 cm paving raster cannot resolve the 32 cm stepping stones.
+ // Keep their own top level over the short joints, then ease into the
+ // abutment at either end. Water exclusion stays in the collision map.
+ if(data.yan?.trace&&x< -190&&x> -200&&z< -723&&z> -730){
+   const C=data.yan.trace;
+   for(let j=1;j<C.length;j++){
+     const [a,b]=C[j-1],[u,v]=C[j],dx=u-a,dz=v-b,k=dx*dx+dz*dz;
+     const t=((x-a)*dx+(z-b)*dz)/k;
+     if(t<-.017||t>1.017||abs((x-a)*dz-(z-b)*dx)>.708*Math.sqrt(k))continue;
+     return data.yan.stoneTop??.024
+   }
+ }
  const shop=data.shopSteps;
  if(shop&&abs(x-shop.x)<11&&abs(z-shop.z)<5){
    const ex=x-shop.x,ez=z-shop.z,c=cos(shop.a),s=sin(shop.a);

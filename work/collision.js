@@ -49,7 +49,9 @@ export function createCollision(data){
      }else if(type==='wall'){
        const p=item.p;
        if(inside(x,z,p)&&!(item.holes||none).some(h=>inside(x,z,h)))return 'building';
-       const r=.46+pad;
+       // Compact furniture has an explicit body radius. Keep the
+       // larger clearance at walls and along all untagged roadways.
+       const r=(item.personRadius??.46)+pad;
        for(let j=p.length-1,i=0;i<p.length;j=i++)if(segmentDistance2(x,z,p[j],p[i])<r*r)return 'wall';
      }else if(type==='crossing'){
        if(segmentDistance2(x,z,item[0],item[1])<(item[2]-pad)**2)bridge=true;

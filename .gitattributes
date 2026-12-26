@@ -3,6 +3,8 @@
 *.png binary
 *.webp binary
 /docs/index.html -text -diff linguist-generated=true
+/docs/assets/*.js -text -diff linguist-generated=true
+/docs/lake.html -text -diff linguist-generated=true
 /docs/compare.html -text -diff linguist-generated=true
 /docs/catalog.html -text -diff linguist-generated=true
 /docs/library.html -text -diff linguist-generated=true

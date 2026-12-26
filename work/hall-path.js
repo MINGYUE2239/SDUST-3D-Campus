@@ -7,8 +7,7 @@ const point=i=>[(i%W)*step-X,Math.floor(i/W)*step-Z];
 const key=([x,z])=>round((x+X)/step)+round((z+Z)/step)*W;
 const delta=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
 const R=.235;
-import {westWell} from './hall-section.js';
-const flights=f=>f===1?[[westWell.start-.87,westWell.axis],[westWell.end+.79,westWell.axis]]:[[-14.10,9.48],[-14.10,-1.50],[-12.695,-1.50],[-12.695,-12.43]];
+import {stairPath as flights} from './hall-section.js';
 export function pathfinder(walker){
   const {plan,test}=walker,levels=plan.levels;
   const maps=[],memo=new Map();

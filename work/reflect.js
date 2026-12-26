@@ -87,10 +87,10 @@ export function fixtureGlows(data,scene){
 export function lakeProbe(scene,renderer,sky,particles,camera,data){
  // The navigation index keeps its bounds private. Compute the probe's own
  // envelopes so moving collision data never silently disables reflections.
- const regions=data.waters.map(({id,p})=>{
+ const regions=data.waters.map(({id,p,level})=>{
     const xs=p.map(a=>a[0]),zs=p.map(a=>a[1]),r=38;
     const l=Math.min(...xs)-r,u=Math.max(...xs)+r,t=Math.min(...zs)-r,b=Math.max(...zs)+r;
-    return {id,hit:(x,z)=>x>l&&x<u&&z>t&&z<b&&(inside(x,z,p)||p.some((a,i)=>segmentDistance2(x,z,a,p[(i+1)%p.length])<r*r))}
+    return {id,level,hit:(x,z)=>x>l&&x<u&&z>t&&z<b&&(inside(x,z,p)||p.some((a,i)=>segmentDistance2(x,z,a,p[(i+1)%p.length])<r*r))}
  });
  const target=new T.WebGLRenderTarget(896,512,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  const cam=new T.PerspectiveCamera(74,1.75,.16,9350),eye=new T.Vector3(),aim=new T.Vector3();
@@ -100,7 +100,7 @@ export function lakeProbe(scene,renderer,sky,particles,camera,data){
    const {x,y,z}=camera.position;
    const q=quality>1&&y<54&&regions.find(b=>b.hit(x,z));
    if(!q){U.lakeOn.value=0;return}
-   const h=q.id===1318447722?12.368:.048;
+   const h=q.level??(q.id===1318447722?12.368:.048);
    camera.getWorldDirection(aim);aim.y=-aim.y;
    const changed=U.lakeOn.value===0||last.distanceToSquared(camera.position)>.337||view.dot(aim)<.993||
       Math.abs(lastFov-camera.fov)>3||Math.abs(lastAspect-camera.aspect)>.021||Math.abs(previousLight-clock)>3;

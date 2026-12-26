@@ -44,7 +44,7 @@ function hallCamera(id){
  const next=library.spotAt(q);if(!next)return false;
  closeSheet();closeSettings();stopTour();clearInput();
  indoors=next;mode='walk';selected=-1;flightIndex=-1;walkFov=q.fov;
- if(matchLibrary)indoorPlate=q.plate?{...q.plate,id:q.id}:null;
+ if(matchLibrary)indoorPlate=studyFrame?studyViews[q.id]||null:q.plate?{...q.plate,id:q.id}:null;
  walkingEase=jump=vy=overviewLens=airLens=0;
  Object.assign(p,{x:q.x,y:next.y+1.77,z:q.z-433,yaw:q.yaw,pitch:q.pitch});
  updateUI();lastMap=-1e5;need=true;
@@ -201,9 +201,12 @@ const solar=U.sunDir.value;
 import {lenses,fitPlate} from './survey-lens.js';
 const track=location.hash==='#profile'?(window.campusStats={frames:0}):null;
 const proof=track&&location.search==='?reproject';
-// 4:3 plate export only. Interactive controls and offline deep links use
-// the normal 1.77 m camera and never borrow another room's photograph pose.
+// Explicit photo checks only. Normal interactive views retain the walking lens.
+import {studyViews} from './hall-study-views.js';
+import {cameras as lakePoses,lakePhotos} from './yan-lens.js';
+const matchYan=track&&new URLSearchParams(location.search).has('yanStudy');
 const matchLibrary=track&&new URLSearchParams(location.search).has('libraryPlate');
+const studyFrame=matchLibrary&&new URLSearchParams(location.search).has('structure');
 let indoorPlate=null;
 const settings=$('weatherPanel');
 const timeString=()=>[Math.floor(env.minutes/60),Math.floor(env.minutes)%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -712,11 +715,22 @@ function frame(now){
  }
  if(matchLibrary&&indoorPlate&&indoors){
    const v=indoorPlate;
-   camera.position.set(v.x,v.y,v.z);camera.rotation.set(v.pitch,-v.yaw,0,'YXZ');
+   camera.position.set(v.x,v.y,v.z);camera.rotation.set(v.pitch,-v.yaw,-(v.roll||0),'YXZ');
    camera.fov=v.fov;camera.updateProjectionMatrix();track.libraryPlate=v.id
  }
+ if(matchYan){
+   const id=mode==='fly'?'flight='+flightIndex:'place='+selected;
+   const i=lakePhotos.findIndex(a=>a.id===id);
+   if(i>=0){
+     const [,cy,x,y,z,azimuth,pitch,roll,focal]=lakePoses[i];
+     camera.position.set(x,y,z);camera.rotation.set(pitch,-azimuth,roll,'YXZ');
+     camera.fov=360/Math.PI*Math.atan(cy/focal);
+     camera.updateProjectionMatrix();
+   }
+   track.yanPlate=i
+ }
  camera.updateMatrixWorld();sky.position.copy(camera.position);
- if(proof||matchLibrary)track.worldToClip=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).toArray();
+ if(proof||matchLibrary||matchYan)track.worldToClip=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).toArray();
  // Haze is concentrated near the ground. A uniform full-height layer
  // buried the campus under a white veil even on clear aerial views.
  const high=T.MathUtils.smoothstep(p.y,105,1660);
@@ -758,10 +772,11 @@ async function startScene(){
     const id=params.get(key);
     return /^(0|[1-9][0-9]{0,3})$/.test(id)&&Number(id)<size?Number(id):-1
  }
- const placeId=viewParam('place',data.places.length),shotId=viewParam('flight',views.length);
+ const placeId=viewParam('place',data.places.length),shotId=viewParam('flight',views.length),journeyId=viewParam('walk',journeys.length);
  if(params.has('room')&&hallCamera(params.get('room'))){}
  else if(placeId>=0)go(placeId);
  else if(shotId>=0)viewAt(shotId);
+ else if(journeyId>=0)startTrip(journeys[journeyId]);
  else landing();
  document.body.dataset.ready='yes';
  frame(performance.now());$('loading').style.opacity=0;$('loading').style.pointerEvents='none';setTimeout(()=>$('loading').hidden=true,600);

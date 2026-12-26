@@ -59,7 +59,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  await key('m');await click('[data-floor="1"]');await click('#toLift');await delay(340);
  check('一层电梯厅',(await stats()).hall?.f===1);
  await enter(1,'foyer');await travel(1,'auditorium');await travel(1,'audrear');
- check('报告厅坐席坡度',(await stats()).position[1]>6.14);
+ const {auditorium,rowBase}=await import('./hall-section.js');
+ // The rear aisle is level with row 24. Verify the eye height and the
+ // climb from the seating camera, rather than a previous layout's lower bound.
+ const rear=await stats(),rearY=.6+1.77+rowBase(auditorium.rows-1);
+ check('报告厅坐席坡度',rear.hall.room==='报告厅后排'&&Math.abs(rear.position[1]-rearY)<.03&&
+   rear.position[1]>report.trips.at(-2).position[1]+1.5);
  await travel(1,'rostrum');
  check('舞台侧面阶梯',Math.abs((await stats()).position[1]-3.362)<.17);
  await enter(1,'woodstair');

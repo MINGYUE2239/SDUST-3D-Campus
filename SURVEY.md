@@ -1,18 +1,18 @@
 # 青岛校区校园与图书馆核对记录
 
-从网页按 H 可以查看当前地点依据，也可以选择其他地点。以下按建筑或相邻景观归组，共有 185 个步行视角和 44 个航拍视角。表内去重后有 153 个资料链接，一部分为同一来源的不同页面。外部网站可能更新、下线或要求登录。
+从网页按 H 可以查看当前地点依据，也可以选择其他地点。以下按建筑或相邻景观归组，共有 192 个步行视角和 47 个航拍视角。表内去重后有 157 个资料链接，一部分为同一来源的不同页面。外部网站可能更新、下线或要求登录。
 
 ## 图书馆室内
 
-在[美丽科大云浏览](https://yyl.sdust.edu.cn/)里选择“场景 → 图书馆室内”，再按楼层找同名空间。模型中有 44 个对应视角。二层中庭另设 3 个取景点，参照[基建处实景](https://jijian.sdust.edu.cn/info/1151/2529.htm)与[学校报道](https://www.sdust.edu.cn/info/1415/24659.htm)。一层千人报告厅另设 3 个取景点，参照[舞台](https://gc.sdust.edu.cn/info/1053/3824.htm)、[侧面](https://news.sdust.edu.cn/info/1122/81804.htm)和[后排](https://jijian.sdust.edu.cn/info/1151/2236.htm)。这 6 个补充机位不计入全景点位。
+在[美丽科大云浏览](https://yyl.sdust.edu.cn/)里选择“场景 → 图书馆室内”，再按楼层找同名空间。模型中有 44 个对应视角。二层中庭另设 3 个取景点，参照[基建处实景](https://jijian.sdust.edu.cn/info/1151/2529.htm)与[学校报道](https://www.sdust.edu.cn/info/1415/24659.htm)。一层千人报告厅另设 3 个取景点，参照[舞台](https://gc.sdust.edu.cn/info/1053/3824.htm)、[侧面](https://news.sdust.edu.cn/info/1122/81804.htm)和[后排](https://jijian.sdust.edu.cn/info/1151/2236.htm)。另设二层 203、204、206、207、209、210 六间活动空间的内部观察机位。以上 12 个补充视角不计入云浏览点位。
 
 楼层间距依照[项目文件第 7 页](https://www.governbond.org.cn/uploadFiles/37/attachFiles/202503/46bc9354-2985-4aab-816f-ddde340eb178.pdf#page=7)。按校园模型统一基准，一至八层的楼面 Y 依次为 0.6、6、12、17、22、27、32、37 米。台阶和舞台的相机高度会随地面变化。九至十三层只建中庭可见部分，地下层不开放。
 
-在[图书馆导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)选择“比对 → 显示核对点”。以 432 × 324 为基准，手工标出 369 个窗角、门套、柱脚、桌沿等位置。用 248 个点估计透视机位，另 121 个点未用于拟合。全部标记的中位偏差为 5.79 像素，后者为 6.78 像素，最大偏差为 28.15 像素。所有点都来自建模参考图，不能当作独立测量。
+在[图书馆导览](docs/library.html)选择“比对 → 显示核对点”。以 432 × 324 为基准，手工标出 373 个窗角、门套、柱脚、桌沿等位置。用 250 个点估计透视机位，另 123 个点未用于拟合。全部标记的中位偏差为 4.73 像素，后者为 6.03 像素，最大偏差为 28.15 像素。所有点都来自建模参考图，不能当作独立测量。
 
 “馆内照片投影.csv”逐行列出参考图坐标、模型点及投影位置，“馆内取景核对.json”按场景记录相机和偏差。图像的原点在左上角。照片取景是推算值，人物漫游的视线高度另设为 1.77 米。
 
-本地“几何核对/馆内核对.csv”给出全部 50 个机位、云浏览场景标识、模型坐标和每个房间的核对项。X 向东、Y 向上、Z 向南，以米计。机位是建模后的观察位置，不能当作实拍相机坐标。家具与展陈没有逐件实测。详见[楼层与资料说明](LIBRARY.md)。
+本地“几何核对/馆内核对.csv”给出全部 56 个机位、云浏览场景标识、模型坐标和每个房间的核对项。X 向东、Y 向上、Z 向南，以米计。机位是建模后的观察位置，不能当作实拍相机坐标。家具与展陈没有逐件实测。详见[逐区实景核对](LIBRARY-FIELD.md)和[楼层与资料说明](LIBRARY.md)。
 
 ## 比例和误差
 
@@ -77,7 +77,7 @@
 | 泰山广场、广场西侧花径 | 按六根龙柱、思源双鼎、惟真求新石和花坛环路布置中轴。广场西侧另有开花树列。 | 盘龙细节、铭文笔画、树种分布与花坛季相为近似表现。 | [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) · [校史与景观](https://www.sdust.edu.cn/info/1038/23802.htm) · [学校云游览](https://yyl.sdust.edu.cn/) · [学院航拍](https://cose.sdust.edu.cn/images/banner1.jpg) · [校园春色](https://www.sdust.edu.cn/info/1124/9969.htm) |
 | J1 公共教学楼、J1 西翼、泰山广场看 J1 | J1 两翼沿河折转。每翼三组浅色窗框，每组内三排、每排四个开间，双塔旁局部加高一层。西端楼梯间可见竖窗和绕过转角的浅色横带。 | 中间净宽约 28.6 米，依据航拍估计。首层遮挡处及东端楼梯间依相邻立面推估。西翼秋景摄于图书信息中心建成前。 | [从泰山广场看 J1](https://huagong.sdust.edu.cn/info/1066/6641.htm) · [学院航拍](https://cose.sdust.edu.cn/images/banner1.jpg) · [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) · [J1 西翼与银杏实景](https://news.qingdaonews.com/wap/2015-11/22/content_11366260.htm) · [中轴秋景](https://www.sdust.edu.cn/info/1125/25945.htm) · [中轴实景](https://commons.wikimedia.org/wiki/File:SDUST_campus.jpg) · [校内活动实拍](https://news.sdust.edu.cn/info/1170/114569.htm) |
 | 图书信息中心、图书馆南门廊 | 基建资料列主楼 13 层、高 70 米，裙房 3 层。实拍可见竖向遮阳片、红色格栅、南门楣及楼顶三组设备。南入口按现场照片核对两层门框、横梁、门廊玻璃与电子屏。南面两组各 13 片遮阳板，中部 13 列红格，广场按 2026 年航拍分色铺地、留出中轴并设置成排树池。 | 楼层带按项目设计布置，二层入口标高按设计推定。设备进深、踏步数量、花池、广场树位均为推估，电子屏按交流照片复原。 | [设计尺度](https://jijian.sdust.edu.cn/info/1168/1854.htm) · [楼层数据 · 第 7 页](https://www.governbond.org.cn/uploadFiles/37/attachFiles/202503/46bc9354-2985-4aab-816f-ddde340eb178.pdf#page=7) · [迎新航拍](https://www.sdust.edu.cn/info/1034/26449.htm) · [姜旭摄影](https://www.sdust.edu.cn/info/1415/24659.htm) · [基建处实拍](https://jijian.sdust.edu.cn/info/1151/2529.htm) · [南入口实拍](https://library.qust.edu.cn/info/1042/3274.htm) · [学院航拍](https://cose.sdust.edu.cn/images/banner1.jpg) |
-| 砚湖、砚湖题名石 | 依砚湖全景布置岸壁、水中三座小石塔、题名石、弧形台阶和花架。 | 岸线依据公开地图与照片调整。池底、准确水位和树木坐标未测。 | [学校云游览](https://yyl.sdust.edu.cn/) · [校史与景观](https://www.sdust.edu.cn/info/1038/23802.htm) · [学院航拍](https://cose.sdust.edu.cn/images/banner1.jpg) |
+| 砚湖、砚湖题名石、砚湖北汊小桥、砚湖紫藤廊、砚湖南岸木道 | 按两向航拍、南岸实景和云游览核对三座石塔、题名石、扇形台阶、紫藤廊、北汊小桥及南岸台地。 | 岸线和石塔位置用照片与球场轮廓估算。水位、铺地分格、台阶级数和木道起止点未现场测定。 | [山科金秋](https://houqin.sdust.edu.cn/info/1097/2445.htm) · [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) · [与你话山科](https://news.sdust.edu.cn/info/1009/84541.htm) · [情系砚湖](https://news.sdust.edu.cn/info/1009/6433.htm) · [学校云游览](https://yyl.sdust.edu.cn/) |
 | 若水园、若水园木栈道、若水园东广场 | 若水园西侧木栈道连接岛岸，中间有石拱桥，东侧为圆形铺地与花架。 | 桥拱曲率、栏杆节距、荷叶与垂柳按照片估计。 | [若水园建设](https://www.sdust.edu.cn/info/1034/12015.htm) · [学校云游览](https://yyl.sdust.edu.cn/) |
 | 风雨操场、风雨操场西看台、风雨操场北篮球场、风雨操场北排球场、风雨操场跳远区 | 从上方辨认出北侧 7 片篮球场、10 片排球场。看台有蓝黄绿座席和四跨白色篷顶，操场东侧有两条错位的跳远助跑道。 | 环道按 400 米标准曲线拟合。蓝色器材采用校方全景时的摆法。训练球门、网柱、座位排数、篷顶高度为估算。 | [山科金秋](https://houqin.sdust.edu.cn/info/1097/2445.htm) · [学校云游览](https://yyl.sdust.edu.cn/) · [运动会实景](https://news.sdust.edu.cn/info/1170/31711.htm) |
 | 太和钟楼、山科大购物广场 | 太和钟楼参照云浏览「钟楼」「钟楼地面」的四面无数字时标、外挑玻璃窗和广场红叶石楠。购物广场含西侧圆角、三排横窗、蓝绿色招牌、咖啡店及空调外机。连接两楼的过街连廊保留单排横窗和架空车道。 | 钟面、柱距、铺装宽度和店招位置按拍摄时场景估计。指针随模拟时间转动。店铺现状可能变化。 | [学校云游览](https://yyl.sdust.edu.cn/) · [餐厅资料](https://houqin.sdust.edu.cn/info/1008/3860.htm) · [校方总平面图](https://jijian.sdust.edu.cn/info/1169/2279.htm) |
@@ -150,6 +150,8 @@
 | 墨水河睡莲 | 后勤管理处的航拍能数出两排共十二簇水生植物。近照可见圆叶和水面上的红、粉、白色睡莲。 | 按照片投影近似定位，花簇密度和叶色按季节表现，未逐株定位。 | [墨水荷香](https://houqin.sdust.edu.cn/info/1097/2446.htm) · [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) · [学校云游览](https://yyl.sdust.edu.cn/) |
 | J3 外国语学院西门 | 西门实拍可见四扇玻璃门、上亮窗、两侧玻璃、门把手、电子屏和白色挑梁。屏幕选用 2026 年学院双选会的文字。 | 玻璃门按关闭状态展示。外侧雨篷进深、支点与接缝以两张近照的可见部分推算。未还原门厅内部和临时展架。 | [双选会西门正照](https://waiyu.sdust.edu.cn/info/1038/10324.htm) · [西门雨篷与窗](https://waiyu.sdust.edu.cn/info/1042/10349.htm) · [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) |
 | J1 北面连廊、J1 北广场 | 北面连廊可见两层长窗和下方玻璃带，两端有竖窗。两塔在航拍中各分前后两段，北面楼号靠西，东塔有屋面设备。 | 北侧阶梯教室、楼梯间和翼楼边界按旧航拍推算。靠近广场的树木、地铺、低矮设施与底层窗户受遮挡，数量和尺寸有待补拍。 | [化工学院活动现场](https://huagong.sdust.edu.cn/info/1037/6840.htm) · [迎新现场的塔楼](https://news.sdust.edu.cn/info/1166/84495.htm) · [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) |
+| 砚湖红亭、红亭内看砚湖、砚湖汀步 | 红亭位于砚湖东北岸，实景可见六柱、翘角瓦顶、彩枋、石础、台阶、三列汀步、临水金属扶栏与芦苇。 | 柱距和高度按照片比例估算。汀步纵向排数、梁枋纹样、亭内石桌和背面构件尚待实测。 | [夕阳下的汀步](https://houqin.sdust.edu.cn/info/1097/2448.htm) · [红亭雪景侧照](https://houqin.sdust.edu.cn/info/1097/2451.htm) · [山科金秋](https://houqin.sdust.edu.cn/info/1097/2445.htm) · [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) · [校方位置描述](https://news.sdust.edu.cn/info/1009/84541.htm) |
+| 砚湖西北弧堰 | 西北道路桥外有一条低矮的弧形石堰。桥面两侧为浅色石栏。 | 弧线由俯拍照片反推，砌块分缝、桥台尺寸和堰顶与水面高差待核。 | [后勤航拍秋景](https://houqin.sdust.edu.cn/info/1097/2450.htm) · [山科金秋](https://houqin.sdust.edu.cn/info/1097/2445.htm) |
 
 ## 学生公寓楼号
 

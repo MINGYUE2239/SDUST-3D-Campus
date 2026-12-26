@@ -21,8 +21,9 @@ export function encode(viewer,cameras,hall=null){
   function material(tex,kind){
     const bronze=kind.startsWith('proto_bronze');
     const shelter=kind.endsWith('／点支玻璃雨篷');
+    const enamel=kind==='proto_yanHips'?'砚湖 · 琉璃瓦':kind==='proto_yanPosts'?'砚湖 · 朱漆':kind.endsWith('汀步 · 不锈钢扶手')?'砚湖 · 不锈钢':null;
     const inside=kind.startsWith('图书馆室内／')?kind.split('／').at(-1):hall?.components[kind]?.[0];
-    const glazing=kind.includes('镀膜玻璃'),key=inside?'室内 · '+inside+(tex?' · '+tex:''):shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':tex;
+    const glazing=kind.includes('镀膜玻璃'),key=inside?'室内 · '+inside+(tex?' · '+tex:''):shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':enamel||tex;
     if(materials.has(key))return materials.get(key);
     let mat={name:tex||'建筑与景观',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:tex==='湖水'?.32:.87}};
     if(tex){
@@ -42,6 +43,10 @@ export function encode(viewer,cameras,hall=null){
       mat.extras={inside};
       const p=mat.pbrMetallicRoughness;
       if(inside==='清玻璃'){mat.alphaMode='BLEND';Object.assign(p,{baseColorFactor:[1,1,1,.19],roughnessFactor:.09,metallicFactor:.16})}
+      if(inside==='磨砂隔板'||inside==='茶色玻璃'){
+        const opal=inside==='磨砂隔板';
+        mat.alphaMode='BLEND';Object.assign(p,{baseColorFactor:[1,1,1,opal?.82:.46],roughnessFactor:opal?.66:.12,metallicFactor:.08})
+      }
       if(inside==='照明'){
         mat.emissiveFactor=p.baseColorTexture?[.29,.29,.29]:[.73,.72,.68];
         if(p.baseColorTexture)mat.emissiveTexture={index:p.baseColorTexture.index};
@@ -50,10 +55,19 @@ export function encode(viewer,cameras,hall=null){
       if(inside==='窗景'){mat.emissiveFactor=[.28,.36,.42]}
       if(inside==='木皮'||inside==='木地板')p.roughnessFactor=.48;
       if(inside==='抛光砖'||inside==='米黄石材')p.roughnessFactor=.247;
+      if(inside==='黑镜钢')Object.assign(p,{metallicFactor:.69,roughnessFactor:.135});
+      if(inside==='深啡洞石')p.roughnessFactor=.264;
+      if(inside==='电梯门钢')Object.assign(p,{metallicFactor:.732,roughnessFactor:.217});
+      if(inside==='红木漆'||inside==='栗木端板')p.roughnessFactor=inside==='红木漆'?.254:.412;
       if(inside==='拉丝钢'){p.metallicFactor=.53;p.roughnessFactor=.319}
     }
     if(shelter){mat.name=key;mat.alphaMode='BLEND';Object.assign(mat.pbrMetallicRoughness,{baseColorFactor:[1,1,1,.396],metallicFactor:.162,roughnessFactor:.168})}
     if(bronze){mat.name=key;mat.pbrMetallicRoughness.metallicFactor=.56;mat.pbrMetallicRoughness.roughnessFactor=.522}
+    if(enamel){
+      const steel=enamel.endsWith('不锈钢');
+      mat.name=enamel;
+      Object.assign(mat.pbrMetallicRoughness,{metallicFactor:steel?.83:.031,roughnessFactor:steel?.234:.386})
+    }
     if(glazing){mat.name='镀膜玻璃';mat.pbrMetallicRoughness.metallicFactor=.48;mat.pbrMetallicRoughness.roughnessFactor=.17}
     const i=gl.materials.push(mat)-1;materials.set(key,i);return i;
   }

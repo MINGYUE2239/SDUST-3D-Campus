@@ -92,6 +92,21 @@ export function planner(d,test){
    return clearLine(a,b,test,.091,.16)
  }
  function approach(p,other){
+   // The curved three-row path over the lake is narrower than one cell.
+   // Join it from either direction at the actual centre of the treads.
+   if(d.yan?.walk&&p[0]< -189&&p[0]> -205&&p[1]< -722&&p[1]> -733){
+     const guide=d.yan.walk;
+     let j=-1,m=1.116;
+     for(let i=0;i<guide.length;i++){
+       const dist=hypot(guide[i][0]-p[0],guide[i][1]-p[1]);
+       if(dist<m&&clearLine(guide[i],p,test,.004,.046)){m=dist;j=i}
+     }
+     if(j>0){
+       const near=guide.slice(0,j+1);
+       if(m<.002)near.pop();
+       return [...near,p]
+     }
+   }
    // The two stage stairs are narrower than a navigation cell. Resolve
    // the end of a trip with the same portals used by geometry tests.
    // Never step through the continuous raised apron on the south side.
@@ -133,7 +148,11 @@ export function planner(d,test){
    if(length<1.785)return null;
    if(length<22&&clearLine(origin,dest,test,.013,.13))return [origin,dest];
    const head=approach(origin,dest).reverse(),tail=approach(dest,origin),a=head.at(-1),b=tail[0];
-   if(a===b)return [...head,...tail.slice(1)];
+   if(a===b){
+     let start=head.length-1,stop=0;
+     while(start>0&&stop+1<tail.length&&head[start-1]===tail[stop+1]){start--;stop++}
+     return [...head.slice(0,start+1),...tail.slice(stop+1)]
+   }
    const first=near(a),last=near(b);
    if(first<0||last<0)return null;
 

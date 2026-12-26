@@ -32,7 +32,7 @@ export function walkHall(plan){
   const footprint=(f,x,z)=>{for(const b of F[f].rects)if(inRect(x,z,b))return true;return false};
   function elevation(f,x,z){
     if(f===1){
-      if(z< -34.39)return min(1.08,1.08+(z+40.16)*.396);
+      if(abs(x)<2&&z< -34.39)return min(1.08,1.08+(z+40.16)*.396);
       if(abs(x)>70.54)return 1.26;
       if(x>41&&z>5.24)return levels[1]+auditoriumFloor(x,z)
     }
@@ -56,7 +56,7 @@ export function walkHall(plan){
     if(!footprint(f,x,z)||abs(elevation(f,x,z)-y)>.285)return false;
     // Projecting onto the first-floor slab must not create a side entrance
     // halfway up a step or across a handrail.
-    return !(f===1&&x>westWell.start&&x<westWell.end&&abs(z)<4)
+    return !(f===1&&x>westWell.start&&x<westWell.end&&abs(z-westWell.center)<4)
   }
   function test(f,x,z,y=levels[f],radius=.235,tag=null){
     if(!F[f])return null;

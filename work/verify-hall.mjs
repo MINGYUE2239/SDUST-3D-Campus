@@ -5,6 +5,9 @@ import {walkTests} from './hall-check.mjs';
 import assert from 'node:assert/strict';
 const plan=makeHall(),walker=walkHall(plan),nav=pathfinder(walker);
 assert.deepEqual(walkTests(plan,true),[]);
+// The north threshold must not lift the floor in either study wing.
+for(const x of [-61,-48,48,61])for(let z=-36.6;z<-34;z+=.084)
+  assert.equal(walker.elevation(1,x,z),plan.levels[1]);
 let failures=[],total=0,samples=0;
 const lift=f=>({f,x:18.731,z:-1.5,id:'lift'+f});
 const origin=plan.spots.find(q=>q.id==='main');

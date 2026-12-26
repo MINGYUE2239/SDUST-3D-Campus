@@ -4,8 +4,9 @@ import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
  pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards,label,print} from './hall-kit.mjs';
 import {rail,clear,beam} from './hall-shell.mjs';
-import {westWell} from './hall-section.js';
+import {westWell,stairLayout,span} from './hall-section.js';
 import {directory} from './hall-prints.mjs';
+import {stairReturn} from './hall-west.mjs';
 export const liftX=20.18,liftZ=-1.5;
 function guard(x,u,h,k,z,glassSides=true){
   if(glassSides){
@@ -22,18 +23,18 @@ function guard(x,u,h,k,z,glassSides=true){
 function run(f,tag,x,z,dir,width,h,k,full,n,landStart,landEnd){
   frame(x,z,dir,()=>{
     const w=width/2,rise=k-h,end=full-landEnd,dx=(end-landStart)/n;
-    const c='#b87b52';
+    const c='#bd895f';
     for(const [a,b,lo,hi] of [[0,landStart,h,h],[landStart,end,h,k],[end,full,k,k]]){
       if(b-a<.001)continue;
       ramp(tag,[a,0],[b,0],width,f,f+1,lo,hi);
-      face([[a,lo-.33,-w],[b,hi-.33,-w],[b,hi-.33,w],[a,lo-.33,w]],c,wood);
+      face([[a,lo-.529,-w],[b,hi-.529,-w],[b,hi-.529,w],[a,lo-.529,w]],'#ac7751',wood);
       for(const s of sides){
         const zz=s*w;
-        face([[a,lo-.33,zz],[b,hi-.33,zz],[b,hi+.52,zz],[a,lo+.52,zz]],c,wood);
-        face([[a,lo+.52,zz],[b,hi+.52,zz],[b,hi+.52,zz-s*.105],[a,lo+.52,zz-s*.105]],'#dfac7b',wood);
-        face([[a,lo+.52,zz-s*.105],[b,hi+.52,zz-s*.105],[b,hi-.13,zz-s*.105],[a,lo-.13,zz-s*.105]],c,wood);
+        face([[a,lo-.53,zz],[b,hi-.53,zz],[b,hi+.816,zz],[a,lo+.816,zz]],c,wood);
+        face([[a,lo+.816,zz],[b,hi+.816,zz],[b,hi+.816,zz-s*.105],[a,lo+.816,zz-s*.105]],'#dfad80',wood);
+        face([[a,lo+.816,zz-s*.105],[b,hi+.816,zz-s*.105],[b,hi-.13,zz-s*.105],[a,lo-.13,zz-s*.105]],c,wood);
         guard(a,b,lo,hi,zz-s*.081);
-        for(const d of [.152,.222])pipe([a,lo-.327,zz-s*d],[b,hi-.327,zz-s*d],.011,'#733f2d',wood,4)
+        for(const d of [.182,.257])pipe([a,lo-.537,zz-s*d],[b,hi-.537,zz-s*d],.012,'#593421',wood,5)
       }
     }
     box(landStart/2,h-.16,0,landStart,.32,width-.19,'#c0936d',wood);
@@ -46,32 +47,75 @@ function run(f,tag,x,z,dir,width,h,k,full,n,landStart,landEnd){
     }
   })
 }
+function landing(x1,x2,z1,z2,h,id,f){
+  if(z2<=z1||x2<=x1)throw new Error('Empty landing');
+  const x=(x1+x2)/2,z=(z1+z2)/2,w=x2-x1,d=z2-z1;
+  box(x,h-.262,z,w,.53,d,'#b68158',wood);
+  box(x,h-.019,z,w,.042,d,'#cb996c',wood);
+  box(x,h-.529,z,w-.031,.033,d-.046,'#a97751',wood);
+  for(let k of [.182,.258])for(let s of sides){
+    box(x+s*(w/2-k),h-.551,z,.018,.012,d-2*k,'#513522');
+    box(x,h-.551,z+s*(d/2-k),w-2*k,.012,.018,'#593223')
+  }
+  ramp(id,[x,z1],[x,z2],w,f,f+1,h,h)
+}
+function skirt(x1,z1,x2,z2,h){
+  const l=Math.hypot(x2-x1,z2-z1);
+  if(l<.03)return;
+  frame((x1+x2)*.5,(z1+z2)*.5,Math.atan2(z1-z2,x2-x1),()=>{
+    box(0,h+.419,0,l,.852,.126,'#bc8056',wood);
+    box(0,h+.848,0,l,.046,.151,'#c49770',wood);
+    for(let j=1;j<l/.892;j++)box(-l/2+j*.892,h+.178,0,.006,1.294,.134,'#9a6841');
+    quad(0,h+.995,0,l,.289,'#bcdbdd',pane);
+    box(0,h+1.14,0,l,.043,.052,'#7f5334',wood);
+    for(let j=0;j<=Math.ceil(l/1.21);j++)
+      box(l*(j/Math.ceil(l/1.21)-.5),h+.983,0,.026,.287,.031,steel,metal)
+  })
+}
 function zigzag(){
   for(let f=2;f<=7;f++){
     room(f,'中庭悬梯');
-    const rise=levels[f+1]-levels[f],mid=rise/2,id='atrium'+f;
-    if(f===2)block(-14.1,5.84,2.86,4.66);
-    // Two offset flights and a broad intermediate landing, up to the north.
-    const n=f===2?18:15;
-    run(f,id,-14.10,S,H,2.79,0,mid,8.35,n,1.42,1.18);
-    run(f,id,-12.695,-3.2,H,2.79,mid,rise,8.35,n,1.18,1.42);
-    box(-13.395,mid-.219,-1.5,4.20,.438,3.40,'#ba835d',wood);
-    for(const x of [-15.459,-11.342]){
-      box(x,mid+.21,-1.50,.119,.59,3.4,'#bc835c',wood);
-      rail(x,.20,x,-3.2,mid,'#825b40',false,1.067);
+    const rise=levels[f+1]-levels[f],midY=rise/2,id='atrium'+f,r=span/2;
+    const {start,end,mid,a,b,run:len}=stairLayout(f),n=f===2?18:16;
+    if(f===7){
+      // The upper return occupies the east bay only. A cross-flight
+      // through the clear span would be visible under the ceiling light.
+      const {edge}=stairLayout(7),l=edge-N;
+      run(f,id,start,N,-H,span,0,midY,l,n,1.027,0);
+      run(f,id,end,edge,H,span,midY,rise,l,n,0,1.027);
+      landing(end-r,start+r,edge,edge+span,midY,id,f);
+      skirt(start+r,edge,start+r,edge+span,midY);skirt(end-r,edge,end-r,edge+span,midY);
+      skirt(end-r,edge+span,start+r,edge+span,midY);skirt(end+r,edge,start-r,edge,midY);
+      mark('上楼',start,N-.703,'up');
+    }else{
+      // Each flight turns off the broad corridor. The underside follows
+      // the sloping treads across a stepped, offset intermediate landing.
+      landing(start-r,start+r,N,a+r,0,id,f);
+      landing(end-r,end+r,N,b+r,rise,id,f);
+      landing(mid-r,mid+r,b-r,a+r,midY,id,f);
+      run(f,id,start-r,a,PI,span,0,midY,len,n,0,0);
+      run(f,id,mid-r,b,PI,span,midY,rise,len,n,0,0);
+      skirt(start+r,N,start+r,a+r,0);skirt(start-r,N,start-r,a-r,0);
+      skirt(start-r,a+r,start+r,a+r,0);
+      skirt(end-r,N,end-r,b+r,rise);skirt(end+r,N,end+r,b-r,rise);skirt(end-r,b+r,end+r,b+r,rise);
+      skirt(mid-r,b-r,mid+r,b-r,midY);skirt(mid-r,a+r,mid+r,a+r,midY);
+      skirt(mid-r,b+r,mid-r,a+r,midY);skirt(mid+r,b-r,mid+r,a-r,midY);
+      mark('上楼',start,N-.703,'up');
+      if(f===2){
+        block(start,-8.743,span+.134,4.981);
+        block((mid+start)*.5+.364,a,5.49,span+.131)
+      }
     }
-    rail(-12.705,.2,-11.30,.2,mid,'#986748',false,1.067);
-    rail(-15.495,-3.2,-14.09,-3.2,mid,'#986748',false,1.067);
-    ramp(id,[-13.395,.2],[-13.395,-3.2],4.20,f,f+1,mid,mid);
-    mark('上楼',-14.08,S+.68,'up');
-    if(f>2)mark('下楼',-12.66,N-.68,'down');
-    for(const [x,z,j,txt] of [[-15.43,7.59,H,'↑   '+(f+1)+'F'],[-11.4,-10.65,-H,'↓   '+f+'F']]){
-      const y=z>0?0:rise;
-      box(x,y+.831,z,.047,.382,.733,'#20426d');
-      label(txt,x+Math.sign(j)*.029,y+.831,z,.70,.342,j)
+    for(const [x,z,s,txt] of [[start,N,1,'↑  '+(f+1)+'F'],[end,N,1,'↓  '+f+'F']]){
+      const y=x===start?0:rise;
+      const u=x+(x===start?1:-1)*(r-.078);
+      box(u,y+.78,z+s*.636,.121,.285,.571,'#203f81');
+      box(u,y+.779,z+s*.329,.112,.258,.014,blue);
+      // Flat plaque on the landing side of each return.
+      label(txt,u+(u<x?.071:-.071),y+.788,z+s*.636,.539,.262,u<x?H:-H)
     }
+    room(f+1,'中庭悬梯');mark('下楼',end,N-.684,'down')
   }
-  room(8,'中庭悬梯');mark('下楼',-12.66,N-.68,'down')
 }
 function west(){
   const {start,end}=westWell,mid=(start+end)*.5;
@@ -97,9 +141,12 @@ function west(){
       box(a+b*.5,h*.5,1.94,b,h,3.96,'#aa693f',wood);
       box(a+b*.5,h-.024,1.94,b+.014,.048,3.96,'#cc8b53',wood);
       box(a,h-.011,1.94,.015,.023,3.96,'#f4cb86',metal);
-      for(let k=0;k<4;k++)if((i*13+j*5+k*3)%7===0){
-        cylinder(a+.32,h+.033,.52+k*.83,.205,.066,(i+j)%2?'#455f87':'#23455f',20,textile);
-        cylinder(a+.32,h+.07,.52+k*.83,.197,.018,'#6091a9',20,textile)
+      const pads=j===0?[[2.904],[.695,1.561],[1.518,2.402],[.721,1.795,2.904]][i]:
+                     (i%2===0?[.817,2.679]:[1.722]);
+      for(const z of pads){
+        const shade=(i+j)%3===2?'#8b6656':'#525e78';
+        cylinder(a+.31,h+.025,z,.223,.049,'#474452',24,textile);
+        cylinder(a+.31,h+.054,z,.209,.031,shade,24,textile,.223)
       }
     }
     if(j<2){
@@ -111,10 +158,10 @@ function west(){
   for(const z of [.02,3.85])pipe([end,5.4,z],[end,6.31,z],.051,alum);
   box(end,6.19,1.94,.035,.17,3.82,blue);
   // Two directory plinths, a lateral fire-cabinet panel and a return wall.
-  beam(start,-8.105,start,-6.019,3.75,milk);
+  stairReturn(start);
   for(const z of [-7.54,-6.491]){
     box(start-.46,1.195,z,.144,2.39,.861,blue);
-    print(directory(1),start-.536,1.194,z,.788,2.299,-H);
+    print(directory(1,z< -7?'':'plans'),start-.536,1.194,z,.788,2.299,-H);
     block(start-.46,z,.22,.86);
     box(start-.47,.046,z,.367,.089,.912,'#193a83')
   }
@@ -126,7 +173,7 @@ function west(){
   block(start+.294,5.896,.177,2.263);
   box(start+.189,1.743,5.745,.044,1.082,1.137,'#785341',wood);
   print('poster3',start+.158,1.743,5.745,1.042,.973,-H);
-  label('西门  ↗',start-.155,2.901,-4.441,.772,.173,-H,'#fcfcf5','#283968');
+  label('← 西门',start-.155,2.787,-4.457,.468,.124,-H,'#fcfcf5','#283968');
   for(let i=0;i<4;i++)for(let k of sides){
     const xx=start+1.75+i*3.21;
     box(xx,3.694,k*3.794,1.29,.061,.149,'#f5e3d3');
@@ -204,4 +251,4 @@ function lifts(){
     zone('电梯厅',18.94,-1.5,3.14,7.08)
   }
 }
-export function links(){exits();west();zigzag();lifts()}
+export function links(){exits();frame(0,westWell.center,0,west);zigzag();lifts()}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {walkHall,hallDoors} from './hall-walk.js';
 import {levels} from './hall-kit.mjs';
-import {auditorium as hall,crossover,westWell} from './hall-section.js';
+import {auditorium as hall,crossover,westWell,stairPath} from './hall-section.js';
 export function walkTests(plan,verbose=false){
   const walker=walkHall(plan);let total=0;
   function track(state,path){
@@ -28,7 +28,7 @@ export function walkTests(plan,verbose=false){
     const r=track(s,points.reverse());assert.equal(r?.f,n);assert.equal(r?.y,levels[n])
   }
   both(1,[[westWell.start-.8,westWell.axis],[westWell.end+.8,westWell.axis]]);
-  for(let n=2;n<=7;n++)both(n,[[-14.1,9.5],[-14.1,-1.5],[-12.695,-1.5],[-12.695,-12.5]]);
+  for(let n=2;n<=7;n++)both(n,stairPath(n));
   // Verify the lecture hall by walking each side from the glass foyer,
   // then climb the stage, transverse aisle, and top landing in both directions.
   for(const s of [-1,1]){

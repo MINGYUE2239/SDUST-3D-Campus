@@ -2,9 +2,9 @@
 // as library.js. Areas not evidenced above level 8 are return galleries only.
 import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,face,cylinder,instance,mark,zone,spot,ramp,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
- pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards} from './hall-kit.mjs';
+ pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards,print} from './hall-kit.mjs';
 
-import {westWell as well} from './hall-section.js';
+import {westWell as well,stairLayout,span} from './hall-section.js';
 export const clear=f=>f===1?3.76:f===2?4.32:f===3?3.53:f===4?3.48:f<12?3.56:3.03;
 export function beam(x1,z1,x2,z2,height,colour=milk,w=.17,kind=flat,y=0){
   const x=(x1+x2)/2,z=(z1+z2)/2;
@@ -34,7 +34,7 @@ export function glassWall(x1,z1,x2,z2,h,divs=0,screen=false){
     }
   })
 }
-function bay(x,z,w,h,angle,opaque=false){
+function bay(x,z,w,h,angle,opaque=false,branded=false){
   frame(x,z,angle,()=>{
     // Tall roller shades and recessed mullions visible from the study carrels.
     const count=Math.ceil(w/1.68),b=w/count;
@@ -44,10 +44,14 @@ function bay(x,z,w,h,angle,opaque=false){
     quad(0,(h+.25)/2,0,w,h-1.02,'#cee1ef',windowMat);
     for(let i=0;i<=count;i++)box(i*b-w*.5,(h+.25)/2,.058,.06,h-.94,.119,'#6f7980',metal);
     for(let i=0;i<count;i++)if((i%3)!==2||opaque){
-      const fall=opaque?h-1-.02:(i%5===1?h*.34:h*.62);
+      const fall=branded?h-1.385:opaque?h-1-.02:(i%5===1?h*.34:h*.62);
       const x=(i+.5)*b-w/2,y=h-.369;
       quad(x,y-fall/2,.132,b-.038,fall,'#e0ded3',textile);
-      box(x,y-fall,.138,b-.043,.021,.026,'#8d9293',metal)
+      box(x,y-fall,.138,b-.043,.021,.026,'#8d9293',metal);
+      if(branded){
+        print('blind-emblem',x,2.092,.142,.221,1.607,0,white,textile);
+        box(x-b/2+.019,y-fall*.5,.151,.008,fall,.009,'#6d685f');
+      }
     }
   })
 }
@@ -130,11 +134,13 @@ function vent(x,y,z,a){
 function band(x1,z1,x2,z2,depth,inset,material=wood,vents=false){
   const w=Math.hypot(x2-x1,z2-z1),a=Math.atan2(z1-z2,x2-x1);
   frame((x1+x2)/2,(z1+z2)/2,a,()=>{
-    const c=material===wood?'#bd8962':'#e5d8c4';
-    box(0,-depth*.5+.06,-.02,w,depth+.12,.27,c,material);
+    const c=material===wood?'#b48460':'#e5d8c4';
+    // A fascia must terminate flush with a landing. Extending the usual
+    // kick-plate across the opening left a second riser over the last step.
+    box(0,-depth*.5-.003,-.02,w,depth-.006,.27,c,material);
     box(0,-depth+.044,-.02,w,.085,.291,'#d3c3aa',metal);
     box(0,-depth-.03,-.22,w,.108,.535,'#e4e3df');
-    box(0,.103,0,w,.042,.27,'#988674',metal);
+    box(0,-.036,0,w,.042,.274,'#988674',metal);
     if(vents)for(let i=-2;i<=2;i++)vent(i*Math.min(w/6,2.83),-.957,.127,0)
   });
   if(!inset)rail(x1,z1,x2,z2,0,'#9e7754',true,1.21);
@@ -153,11 +159,26 @@ function arcade(n){
   band(X,N,X,S,depth,true,wood,n===3||n===9);
   const right=bridge?8.5:0;
   if(lower){
-    // Landings stay open on the west end. No invisible emergency exits.
-    rail(n<8?-12.61:-X,S,bridge?-right:X,S);
-    rail(n>=3?-11.20:-X,N,bridge?-right:X,N);
+    // Leave only the landing throats and the centre bridge open.
+    for(let s of sides){
+      const z=s<0?N:S,holes=[];
+      if(bridge)holes.push([-right,right]);
+      if(s<0){
+        const end=stairLayout(n-1).end;
+        holes.push([end-span/2,end+span/2])
+      }
+      if(n<8&&s<0){
+        const x=stairLayout(n).start;
+        holes.push([x-span/2,x+span/2])
+      }
+      let left=-X;
+      for(let [x1,x2] of holes.sort((a,b)=>a[0]-b[0])){
+        if(x1>left)rail(left,z,x1,z);
+        left=Math.max(x2,left)
+      }
+      rail(left,z,X,z);
+    }
     if(bridge){
-      rail(right,S,X,S);rail(right,N,X,N);
       slab(-right,N,right,S,boards);
       for(const s of sides)rail(s*right,N,s*right,S);
       zone('冥想空间',0,-1.5,17,20.1)
@@ -165,8 +186,22 @@ function arcade(n){
   }
   for(const s of sides)rail(s*X,N,s*X,S);
   for(const x of [-7.98,7.98])for(const z of [N-1.33,S+1.33])pier(x,z,h,1.03,1.04);
-  for(const s of sides)for(const z of [-8.78,5.78])pier(s*16.77,z,h,1.08,1.08);
+  for(const s of sides)for(const z of [-5.78,2.78])pier(s*16.77,z,h,1.08,1.08);
   if(above){
+    // On 9F and above only the return galleries are visible from the
+    // meditation bridge. Opaque lower timber panels meet a clear glass rail.
+    for(const s of sides){
+      const z=s<0?N:S;
+      box(0,.356,z+.134*(-s),2*X,.714,.075,'#b48258',wood);
+      box(0,.728,z+.162*(-s),2*X,.043,.087,'#9c775e',wood);
+      box(s*X,.356,-1.5,.152,.714,S-N,'#ad805c',wood);
+      for(let i=-6;i<=6;i++){
+        const x=i*2.573;
+        box(x,1.43,z+s*4.021,2.539,2.81,.077,'#515b65','百叶');
+        for(let k of [-1,1])box(x+k*1.268,1.42,z+s*3.959,.048,2.817,.087,iron,metal);
+        box(x,2.873,z+s*4.022,2.578,.102,.166,'#cfc8bc');
+      }
+    }
     for(const s of sides){
       bay(0,s>0?rear:front,42,h,s>0?0:PI,true);
       bay(-s*21.2,-1.5,31.8,h,s*H,true)
@@ -182,6 +217,36 @@ function arcade(n){
     zone('中庭回廊',0,-1.5,40.5,31.1);
     mark('中庭',0,-1.5,'void')
   }
+}
+function westWindow(n){
+  // Across from the steps the two glazed walls are set back slightly
+  // behind the jambs. An opening sash interrupts the regular lower grid.
+  frame(-68.682,well.center,H,()=>{
+    const w=7.29,b=w/5,h=clear(n),top=h-.196;
+    const rows=n===1?[.142,1.064,1.952,2.764,top]:[.195,1.317,2.712,top];
+    const frameColor='#322e32';
+    block(0,0,8,.272);
+    for(const k of sides)box(k*3.865,h/2,0,.449,h,.43,cream,marble);
+    box(0,h-.062,0,w,.151,.491,cream,marble);
+    box(0,.061,0,w,.122,.521,'#c5b7a3',marble);
+    for(const y of rows)box(0,y,0,w,.089,.172,frameColor,metal);
+    for(let i=0;i<=5;i++){
+      const u=-w/2+i*b;
+      box(u,h/2,0,.084,h,.177,frameColor,metal);
+      if(i===5)break;
+      for(let j=1;j<rows.length;j++){
+        const l=rows[j-1]+.038,t=rows[j]-.038,x=u+b/2;
+        const p=(s,y)=>[x+s*(b/2-.036),y,n===1&&i===1&&j===2&&y===l?.18:.019];
+        face([p(-1,l),p(1,l),p(1,t),p(-1,t)],'#514844','茶色玻璃');
+        quad(x,(l+t)/2,-.045,b-.063,t-l,'#475364','百叶');
+        if(p(1,l)[2]>.1){
+          for(const s of sides)pipe(p(s,l),p(s,t),.026,frameColor,metal,6);
+          pipe(p(1,l),p(-1,l),.036,frameColor,metal,6)
+        }
+      }
+    }
+    for(const y of [.55,1.294])box(0,y,.134,w,.044,.041,'#4e525a',metal)
+  })
 }
 function outer(n){
   room(n,'外围护与幕墙内衬');
@@ -199,13 +264,19 @@ function outer(n){
     }
   }
   for(const s of sides){
-    if(n>=4)bay(-s*30.905,-1.5,61.8,h,s*H,true);
+    if(n>=4)bay(-s*30.905,-1.5,61.8,h,s*H,true,n===8);
     else{
       beam(31*s,-32.43,31*s,-29.59,h);beam(31*s,23.21,31*s,29.48,h);
       beam(31*s,-29.59,41*s,-29.59,h);beam(31*s,23.21,41*s,23.21,h);
       beam(41*s,23.21,41*s,36.78,h);beam(41*s,-36.78,41*s,-29.59,h);
       for(const k of sides)bay(s*54.93,k*36.55,27.81,h,k<0?0:PI,true);
-      if(n===1){
+      if(s<0&&n<3){
+        const north=n===1?-5.055:well.north;
+        bay(-68.73,(-36.52+north)/2,36.52+north,h,H,true);
+        bay(-68.73,(36.52+well.south)/2,36.52-well.south,h,H,true);
+        if(n===1)beam(-68.73,-.731,-68.73,well.north,h);
+        westWindow(n)
+      }else if(n===1){
         bay(s*68.73,-20.79,31.47,h,-s*H);
         bay(s*68.73,17.93,37.15,h,-s*H)
       }else bay(s*68.73,0,73.08,h,-s*H,true)
@@ -220,58 +291,71 @@ function wings(n){
     slab(lo,-29.59,hi,23.21,mat);
     ceiling(lo,-29.59,hi,23.21,h,'strip',3.08,true);
     const a=s===1?41:-68.94,b=s===1?68.94:-41;
-    slab(a,-36.78,b,-4,mat);
+    const offset=s<0?well.center:0;
+    slab(a,-36.78,b,offset-4,mat);
     if(n===2&&s===1){
       // The two-storey lecture hall fills the south-east podium. The only
       // open gallery is on the foyer side. A rail closes its three edges.
       band(41,-2.853,68.94,-2.853,1.528,false,marble);
       band(41,23.21,41,-2.853,1.484,false,marble);
       mark('报告厅上空',54.9,20,'void')
-    }else slab(a,4,b,36.78,mat);
+    }else slab(a,offset+4,b,36.78,mat);
     if(s===1){
       slab(a,-4,b,n===2?-2.853:4,mat);
       if(n!==1)ceiling(a,-4,b,4,h,'strip',3.05,true)
-    }else{
+    }else frame(0,offset,0,()=>{
       if(n===1)slab(a,-4,b,4,mat);
       else{
         slab(a,-4,well.rear,4,mat);slab(well.end,-4,b,4,mat);
         const depth=levels[n]-levels[n-1]-clear(n-1);
         for(const z of [-4,4])band(well.rear,z,well.end,z,depth,false,n===2?marble:wood,n===2);
-        band(well.rear,-4,well.rear,4,depth,false,marble);
+        band(well.rear,-4,well.rear,4,depth,true,marble);
+        block(well.rear,0,.161,8);
         band(well.end,4,well.end,-4,depth,n===2,marble)
       }
-      ceiling(a,-4,well.rear,4,h,'white',3);
+      box((a+well.rear)/2,h+.111,0,well.rear-a,.201,8.021,'#e9e8e5',soffit);
       ceiling(well.end,-4,b,4,h,'white',2.8);
       if(n===3){
         // Dark illuminated coffers spanning the two galleries, looking upward
         // from the wood stair. Their narrow light rows run across the void.
         const len=well.end-well.rear,mid=(well.rear+well.end)/2;
         box(mid,h+.125,0,len,.245,8.12,'#2a2421');
-        for(let j=0;j<=13;j++){
-          const x=well.rear+len*j/13;
+        for(let j=0;j<=20;j++){
+          const x=well.rear+len*j/20;
           box(x,h-.104,0,.173,.208,8.063,'#483128',wood);
           box(x,h-.212,0,.185,.016,8.064,'#896148',wood);
-          if(j%4===3)continue;
+          if(j%6===5)continue;
           for(let z of [-2.672,-.901,.901,2.672]){
-            cylinder(x,h-.248,z,.118,.062,'#716550',12,metal);
-            cylinder(x,h-.281,z,.083,.009,'#fffdf2',12,lamp)
+            cylinder(x,h-.248,z,.128,.062,'#716550',12,metal);
+            cylinder(x,h-.281,z,.114,.012,'#fffdf2',16,lamp);
+            cylinder(x,h-.3,z,.074,.03,'#ddecff',16,lamp,.099)
           }
         }
         for(let z of [-3.909,3.909])box(mid,h-.297,z,len,.174,.21,'#704a32',wood)
       }
+    });
+    if(s>0){
+      for(const z of [-4.79,4.79])for(const x of [43.81,52.78,61.75])
+        if(z<0||n===3)pier(x,z,h,1.04)
+    }else{
+      // Stop the piers short of the galleries' centre lines, leaving a
+      // continuous route on the far side of each upright.
+      for(const x of [-43.81,-52.78,-63.288])for(const k of sides){
+        if(n===1&&x===-63.288)continue;
+        pier(x,offset+k*4.742,h,1.014,1.014)
+      }
     }
-    for(const z of [-4.79,4.79])for(const x of [43.81,52.78,61.75])if((s<0||z<0||n===3)&&!(s<0&&x===61.75&&n===1))pier(s*x,z,h,1.04);
   }
 }
 function skylight(){
   room(13,'中庭采光顶');
   const y=4.055;
   box(0,y,-1.5,31.24,.22,S-N+.24,'#d6d8dc',soffit);
-  for(let i=-10;i<=10;i++){
-    box(i*1.46,y-.31,-1.5,.166,.516,20.1,alum,metal);
-    if(i%2===0)plane(i*1.46,y-.586,-1.5,1.14,19.99,'#fdfdff',lamp,true)
+  for(let i=-6;i<=6;i++){
+    box(0,y-.31,-1.5+i*1.519,31.14,.516,.166,alum,metal);
+    if(i%2===0)plane(0,y-.586,-1.5+i*1.519,31.14,1.518,'#fdfdff',lamp,true)
   }
-  for(let i=-3;i<=3;i++)box(0,y-.669,-1.5,31.29,.22,.123,'#adafb0',metal)
+  for(let i=-3;i<=3;i++)box(i*5.049,y-.669,-1.5,.123,.22,20.128,'#adafb0',metal)
 }
 export function shell(){
   for(let n=1;n<=13;n++){

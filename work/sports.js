@@ -204,14 +204,15 @@ export function buildSports(api, data, block) {
     const nx=centres?.length??Math.max(1,Math.round(cw/target[0])), nz=Math.max(1,Math.round(cd/target[1]));
     const dx=cw/nx, dz=cd/nz;
     api.group('运动场地／'+({table_tennis:'乒乓球',volleyball:'排球',tennis:'网球',basketball:'篮球',badminton:'羽毛球'}[sport]||'球场')+' '+area.id);
-    api.poly(area.p,.122,north?'#df5659':table?'#9cb7a6':sport==='basketball'||area.id===510567725?'#c26858':sport==='tennis'?'#62967f':'#71a69a',[],'塑胶颗粒',6.5);
+    const yanCourt=area.id===1330704290;
+    api.poly(area.p,.122,north||yanCourt?'#df5659':table?'#9cb7a6':sport==='basketball'||area.id===510567725?'#c26858':sport==='tennis'?'#62967f':'#71a69a',[],'塑胶颗粒',6.5);
     for(let col=0;col<nx;col++) for(let row=0;row<nz;row++) {
       const px=centres?256.702+centres[col]:x+(col-(nx-1)*.5)*dx;
       const pz=area.id===510567725?-799.286:z+(row-(nz-1)*.5)*dz;
       if(north)(data.northCourts??=[]).push({sport,x:px,z:pz});
       if(table) tables(px,pz);
       else if(sport==='basketball') basketball(px,pz,dx,dz,row+col,north);
-      else netCourt(px,pz,dx,dz,sport,row+col,north);
+      else netCourt(px,pz,dx,dz,sport,row+col,north||yanCourt);
     }
   }
   courtSurrounds(data,block)
