@@ -26,10 +26,23 @@ for q in poses:
     angle = 2*atan(cam.data.sensor_width/(2*cam.data.lens*p['aspectRatio']))
     assert abs(angle-p['yfov']) < .0001
 
+inside = [q for q in poses if q['kind'] == '馆内']
+floors = bpy.data.collections['11 · 图书馆室内'].children
+assert len(floors) == 13, [c.name for c in floors]
+assert {q['floor'] for q in inside} == set(range(1, 9))
+for p in inside:
+    o = cameras[p['name']]
+    assert o.get('楼层') == p['floor'] and o.get('室内点位') == p['room']
+for number in range(1, 9):
+    c = floors[f'{number:02d}F · 公共空间']
+    assert any(o.type == 'LIGHT' for o in c.all_objects)
+    assert any(o.type == 'MESH' and o.get('楼层') == number for o in c.all_objects)
 images = [i for i in bpy.data.images if i.source == 'FILE']
 missing = [i.name for i in images if not i.packed_file or not i.size[0] or not i.size[1]]
 assert not missing and images, missing
 assert any(i.name=='skylight.jpg' and i.size[0] == 4*i.size[1] for i in images)
+sky = bpy.data.images['skylight.jpg']
+assert sky.packed_files[0].filepath.replace(chr(92), '/') == '//textures/skylight.jpg'
 assert scene.view_layers[0].use_pass_z and scene.view_layers[0].use_pass_mist
 assert not bpy.data.libraries
 scatter = [o for o in scene.objects if o.get('原型')]
@@ -45,6 +58,7 @@ for row in deps.object_instances:
 print('INSTANCES', instances, 'EXPECTED', expected, flush=True)
 assert expected == instances
 report = {'cameras': len(cameras), 'packed': len(images), 'instances': instances,
+          'libraryViews': len(inside), 'libraryCollections': len(floors),
           'objects': len(scene.objects), 'prototypeGroups': len(scatter), 'version': bpy.app.version_string}
 print('CHECKED', report, flush=True)
 (base/'Blender检查.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')

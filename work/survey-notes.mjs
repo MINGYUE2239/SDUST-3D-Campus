@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {general,observations,evidence} from './evidence.js';
 import {views} from './airspace.js';
+import {libraryAudit} from './library-audit.mjs';
 const read=f=>JSON.parse(readFileSync(f,'utf8'));
 const root='../outputs/几何核对/',d=read('modeldata.json'),s=read(root+'核对统计.json'),a=read(root+'中轴相机.json');
 const place=d.places,ids=new Set(observations.flatMap(o=>o.ids));
@@ -38,8 +39,9 @@ function groundStats(key){
  return values.length+' 个点的像面差值中位数为 '+mid.toFixed(2)+' 像素，最大 '+values.at(-1).toFixed(2)+' 像素。'
 }
 const median=n.length%2?n[(n.length-1)/2]:(n[n.length/2-1]+n[n.length/2])/2;
-const list=['# 青岛校区室外模型核对记录','',
+const list=['# 青岛校区校园与图书馆核对记录','',
   '从网页按 H 可以查看当前地点依据，也可以选择其他地点。以下按建筑或相邻景观归组，共有 '+place.length+' 个步行视角和 '+views.length+' 个航拍视角。表内去重后有 '+all.size+' 个资料链接，一部分为同一来源的不同页面。外部网站可能更新、下线或要求登录。','',
+  ...libraryAudit(root),
   '## 比例和误差','',
   '以米为建模单位。优先使用校方公开的设计尺度，在校园总图和地图轮廓上定位。实拍用于识别立面、材料、楼号和邻接关系。设计、在建、建成照片可能来自不同年份。有些立面只能从斜向航拍观察。','',
   '- **平面轮廓**　'+s.note+s.rule+' 本版有 '+s.records+' 条校内模型登记轮廓，含连廊、分翼和附楼。对照 '+s.referenceRoofs+' 条 [CMAB 轮廓](https://doi.org/10.6084/m9.figshare.27992417)，其中 '+s.paired+' 对通过筛选，'+s.unpaired+' 条模型轮廓未配对。通过筛选的形心间距中位数为 '+s.medianCentroidGap+' 米，90 分位数为 '+s.p90CentroidGap+' 米，交并比中位数为 '+s.medianIoU+'。连体屋面、分翼、较新建筑与自动识别遗漏尤其容易造成偏差。没有自动平移楼体。',

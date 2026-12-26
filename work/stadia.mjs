@@ -5,6 +5,23 @@ import {frame,seeded,sides,glazing,doors,clad,marble,redBrick,rectangle,footprin
 import {white,ash,steel,concrete,bed,arc,parapet} from './streetscape.mjs';
 const R=seeded(35271),rails='#285b77',al='#b5bfc1',green='#285c52',riser='#b3b1a8',red='#9e5944',iron='#67747a';
 export function sportMaterials(){
+ const jitter=seeded(85771);
+ texture('高地木纹',384,384,(g,w,h)=>{
+   g.fillStyle='#f5ece4';g.fillRect(0,0,w,h);
+   for(let i=0;i<w;i++){
+     g.fillStyle='rgba(62,24,13,'+(jitter()*.131)+')';
+     g.fillRect(i,0,.251+jitter(),h)
+   }
+   for(let i=0;i<w;i+=32){g.fillStyle='#4b210e2e';g.fillRect(i,0,1,h)}
+ });
+ texture('高地风挡',384,256,(g,w,h)=>{
+   g.fillStyle='#f3f4e8';g.fillRect(0,0,w,h);
+   for(let x=0;x<w;x++){
+     let a=.029+.113*Math.sin(x/38)**2+.038*jitter();
+     g.fillStyle='rgba(12,15,17,'+a+')';g.fillRect(x,0,1,h)
+   }
+   for(let y=0;y<h;y+=2){g.fillStyle='#202e2533';g.fillRect(0,y,w,1)}
+ });
  for(const [n,turf] of [['塑胶颗粒',false],['运动草坪',true]]){
    texture(n,512,512,(g,w,h)=>{
      g.fillStyle='#ededed';g.fillRect(0,0,w,h);
@@ -357,25 +374,113 @@ export function grandstand(data,block,x,z,west,east,name){
      else keepClear(data,[[x-59,z,25,129]]);
      return
   }
-  // The high field has a low masonry terrace with a green perimeter net.
-  for(let s of sides){
-    const B=F.sub(s*34.018,0);
-    B.b(0,.739,-2.485,60.627,1.418,4.973,'#937264');
-    B.plane(0,.792,.064,60.671,1.398,'灰石砌体','#d0c7bd',18.701,.584);
-    B.b(0,1.483,-2.431,60.852,.123,5.167,'#a59787');
-    B.block(0,-2.492,60.661,4.962);
-    fence(B,0,-4.667,60.701,3.589,1.544);
-    railing(B,0,-.23,60.774,1.526,1.156,al,21);
-    for(let k=0;k<6;k++)B.b(0,1.644+k*.199,-1.836-k*.425,60.663,.207,.457,riser);
-    F.b(s*3.541,.715,-2.066,.348,1.521,4.383,concrete);
-    F.link([s*3.541,1.118,.216],[s*3.541,2.604,-4.378],.048,al,6)
+  highTerrace(data,F)
+}
+// The west edge is the low terrace visible behind the 2026 autumn games,
+// with dark mesh behind the rostrum. Temporary banners are omitted.
+function highTerrace(data,F){
+  const front=.483,depth=5.338,back=front-depth,top=1.659,half=7.309,end=9.391;
+  const span=64.659,run=3.25,steps=9,base=.132;
+  const walnut='#a66043',deck='#ac7656',sil='#c5c9c6';
+  data.highStand={center:F.xz(0,0),front,back,top,half,end,run,steps,base};
+  const width=half*2;
+  // Stainless tubing including the intermediate return beside both stairs.
+  function tube(x1,x2,z,y,H,n){
+    for(let j=0;j<=n;j++){
+      const x=x1+(x2-x1)*j/n;
+      F.disc(x,y+H*.5,z,.028,.031,H,sil,8);
+      F.disc(x,y+.023,z,.061,.061,.047,steel,10)
+    }
+    for(let h of [.192,H*.601,H])F.link([x1,y+h,z],[x2,y+h,z],h===H?.037:.021,sil,9)
   }
-  for(let j=0;j<10;j++)F.b(0,.153+j*.072,-.409*j,6.89,.151+j*.144,.422,concrete);
-  F.paving(0,-4.741,6.739,1.809,1.555,'#c7c1b9','石板',2.273);
-  (data.platforms??=[]).push([...F.xz(0,-4.671),6.772,1.762,1.547,3.969,F.a,1]);
-  // Steps rising from the lower track on both sides of the walkway opening.
-  for(let j=0;j<8;j++)F.b(0,.155+j*.083,-8.472+j*.381,6.86,.189+j*.162,.382,concrete);
-  data.platforms.push([...F.xz(0,-5.384),6.812,.44,1.522,3.241,F.a,-1]);
+  function screens(A,w,cloth=true){
+    const z=back+.246,green='#385548';
+    const count=Math.ceil(w/3.102);
+    fence(A,0,z,w,3.956,top+.026,0,'#213d36');
+    for(let i=0;i<count;i++){
+      const x=w*((i+.5)/count-.5),m=w/count;
+      if(cloth){
+        A.plane(x,top+1.023,z+.053,m-.057,1.897,'高地风挡',i%2?'#456757':'#3b5b52',1.3,.813);
+        A.b(x,top+1.957,z+.064,m-.023,.043,.043,green)
+      }
+      for(let k of sides)A.b(x+k*(m/2-.087),top+1.982,z+.017,.024,3.955,.041,green)
+    }
+  }
+  // Timber-clad centre. One low rail across the front and taller handrails
+  // to either side. The top surface is a real walking terrace.
+  F.b(0,(top+.079)*.5,(front+back)*.5,width,top-.079,depth,walnut);
+  F.paving(0,(front+back)*.5,width,depth,top+.011,deck,'高地木纹',3.164);
+  F.plane(0,(top+.104)*.5,front+.013,width,top-.109,'高地木纹','#b06d50',5.87,.67);
+  for(let h of [.186,top-.02])F.b(0,h,front+.019,width+.044,.057,.069,h<.3?'#704735':sil);
+  for(let j=-7;j<=7;j++)F.b(j*.979,.906,front+.021,.007,1.407,.013,'#89533c');
+  tube(-half+.038,half-.038,front-.087,top,.708,12);
+  F.block(0,front-.079,width,.129);
+  for(let s of sides){
+    const x=s*(half+end)*.5,w=end-half;
+    // Two flights parallel to the sightline from the playing field.
+    let nose=front-run;
+    for(let i=0;i<steps;i++){
+      let y=base+(top-base)*(i+1)/steps,d=run/steps,z=front-d*(i+.5);
+      F.b(x,y*.5,z,w,y,d+.004,walnut);
+      F.paving(x,z,w,d+.006,y+.008,'#ba7352','高地木纹',2.53);
+      F.b(x,y-.009,z+d*.5-.006,w+.017,.033,.032,sil)
+    }
+    F.b(x,top*.5,(back+nose)*.5,w,top,nose-back,deck);
+    F.paving(x,(back+nose)*.5,w,nose-back,top+.011,deck,'高地木纹',3.164);
+    for(let m of [half+.021,end-.042]){
+      const u=s*m;
+      for(let j=0;j<=3;j++){
+        const z=front-(j+.05)*run/3.08,y=base+(top-base)*j/3;
+        F.disc(u,y+.519,z,.029,.033,1.044,sil,10);
+      }
+      for(let dy of [.234,.632,1.033])F.link([u,base+dy,front],[u,top+dy,nose],dy>.99?.037:.021,sil,9);
+      F.block(u,front-run*.5,.096,run+.103)
+    }
+    const side=s*(end-.039);
+    F.link([side,top+1.026,nose],[side,top+1.026,back+.146],.036,sil,9);
+    F.disc(side,top+.526,back+.187,.031,.035,1.067,sil,9);
+    F.block(side,(back+nose)*.5,.119,nose-back+.13);
+    const A=F.sub(s*(span+end)*.5,0),l=span-end;
+    // Stone risers with capped treads, visible mortar and vertical joints.
+    for(let j=0;j<4;j++){
+      const rise=(top-base)/4,tread=.927,y=base+rise*(j+1),edge=front-.621-j*tread;
+      const z=(edge+back)*.5;
+      A.b(0,y*.5,z,l,y,edge-back,'#8c8176');
+      A.plane(0,y-rise*.5,edge+.012,l,rise-.008,'灰石砌体',j%2?'#c1b39e':'#b4afa6',l/1.837,.263);
+      A.b(0,y-.029,edge-.451,l+.016,.089,1.042,'#afa89a');
+      A.paving(0,edge-.456,l,tread,y+.022,'#beb7a8','青白石',2.274);
+      for(let k=-16;k<=16;k++)A.b(k*1.63,y+.024,edge-.45,.013,.008,.923,'#877c6f');
+    }
+    A.block(0,(back+front-.566)*.5,l,depth-.549);
+    screens(A,l);
+    // Thin field-side lights with lower reverse-facing fixtures.
+    for(let j=0;j<2;j++)highLight(F,s*(24.669+j*28.86),back+1.11,top,9.13,s*.16);
+    screens(F.sub(s*(end+1.273)*.5,0),end-1.273);
+  }
+  // A visibly framed swing gate on the tennis court side, kept closed.
+  const v=back+.253;
+  screens(F,2.544,false);
+  for(let k of sides){
+    const x=k*.607;
+    F.plane(x,top+1.003,v+.106,1.094,1.798,'高地风挡','#304942');
+    for(let j of sides){
+      F.b(x+j*.573,top+1.031,v+.111,.052,1.987,.063,'#1c3d34');
+      F.b(x,top+1.039+j*.965,v+.111,1.163,.051,.056,'#1c3d34')
+    }
+    F.b(k*.125,top+1.102,v+.163,.048,.284,.046,al)
+  }
+  highLight(F,3.665,back+.746,top,10.845,0);
+  F.block(3.665,back+.746,.45,.455);
+}
+function highLight(F,x,z,base,h,a){
+ const B=F.sub(x,z,a);
+ B.disc(0,base+h*.5,0,.077,.156,h,'#d8d6ce',11);
+ B.disc(0,base+.101,0,.211,.238,.206,steel,11);
+ for(let [y,s] of [[h-.713,-1],[h-.162,1]]){
+   B.link([0,base+y-.136,0],[0,base+y,.246*s],.041,al,7);
+   B.b(0,base+y,s*.238,.34,.327,.103,'#8b9495');
+   B.b(0,base+y,s*.297,.278,.284,.031,'#edeede')
+ }
 }
 // Long oblique view from the west stand. Two rows of four, a narrower
 // pair above them, open frame and a maintenance platform behind the bank.

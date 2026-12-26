@@ -36,6 +36,7 @@ import {paints} from './paint.mjs';
 import {encode} from './glb.mjs';
 import {viewpoints} from './viewpoints.mjs';
 import {buildSports} from './sports.js';
+import {scholarPlaza} from './scholar.mjs';
 import {clockSquare} from './clock-square.mjs';
 import {hospital,xueyuan} from './service.mjs';
 import {northCampus,northIds} from './north.mjs';
@@ -68,7 +69,8 @@ paints();finishing();localFinishes();api.mineral();pavingFinish();
 group('地形／校区地面');
 downstream(data);data.crossRiver=true;
 const surroundings=district(data);
-poly(data.boundary,-.015,'#8da363',[],'草甸',13);
+import {excavation} from './b-dimensions.js';
+poly(data.boundary,-.015,'#8da363',[excavation()],'草甸',13);
 buildTerrain(surroundings);
 group('园林／绿地');
 for(let g of data.greens){
@@ -142,7 +144,7 @@ housing(data,block);
 exchange(data,blocks);
 landmarks();administration(block,data);
 towers(data,block);
-clockSquare(data,block);
+clockSquare(data,block);scholarPlaza(data,block);
 southAxis(data,block);riverside(data,block);pondFlowers(data);
 northCampus(data,block);academic(data,block);
 eastHousing(data,block);
@@ -318,15 +320,16 @@ buildHike(data,block);
 morning(data,block);gardenBorder(data);
 eastPlanting(api.instances);
 data.places=[
- ['南大门',0,52,0,.114,'校门'],['泰山广场',0,-61,0,.081,'广场'],['J1 公共教学楼',-1.19,-211.338,.014,.169,'教学'],['图书信息中心',0,-330,0,.365,'图书馆'],['砚湖',-226.18,-646.49,-.362,-.029,'湖畔'],['若水园',545.46,-413.21,.079,.022,'湖畔'],['风雨操场',229,-583,.37,.008,'运动'],['太和钟楼',-402,-555,.614,.301,'广场'],['学苑餐厅',-.55,-553,0,.284,'生活'],['J14 公共教学楼',-333.82,-314.24,3.112,.254,'教学'],['学者餐厅',-462,-534,0,.187,'生活'],['学海餐厅',509,-532,0,.209,'生活'],['高地操场',-618,-342,0,.02,'运动'],['东门体育运动场',604,-184,0,.03,'运动'],['北大门',.5,-933,PI,.045,'校门'],['工程实训中心',-1524,-254,0,.14,'教学'],['科技创新中心',871,-268,0,.2,'教学'],['笔架山乾惕亭',-864.644,-181.491,1.686,.183,'山景'],['行政楼',-90.237,3.205,-.792,.356,'教学'],['学生公寓',-84,-547,-.68,.14,'生活']
+ ['南大门',0,52,0,.114,'校门'],['泰山广场',0,-61,0,.081,'广场'],['J1 公共教学楼',-1.19,-211.338,.014,.169,'教学'],['图书信息中心',0,-330,0,.365,'图书馆'],['砚湖',-226.18,-646.49,-.362,-.029,'湖畔'],['若水园',545.46,-413.21,.079,.022,'湖畔'],['风雨操场',229,-583,.37,.008,'运动'],['太和钟楼',-402,-555,.614,.301,'广场'],['学苑餐厅',-.55,-553,0,.273,'生活'],['J14 公共教学楼',-333.82,-314.24,3.112,.254,'教学'],['学者餐厅',-422.734,-553.248,-.831,.237,'生活'],['学海餐厅',509,-532,0,.209,'生活'],['高地操场',-618,-342,0,.02,'运动'],['东门体育运动场',604,-184,0,.03,'运动'],['北大门',.5,-933,PI,.045,'校门'],['工程实训中心',-1524,-254,0,.14,'教学'],['科技创新中心',871,-268,0,.2,'教学'],['笔架山乾惕亭',-864.644,-181.491,1.686,.183,'山景'],['行政楼',-90.237,3.205,-.792,.356,'教学'],['学生公寓',-84,-547,-.68,.14,'生活']
 ].map(([name,x,z,yaw,pitch,type])=>({name,x,z,yaw,pitch,type}));
-Object.assign(data.places[15],{x:-1584.38,z:-308.94,yaw:.786,pitch:.516});
+data.places[10].fov=55.19;
+Object.assign(data.places[15],{x:-1584.38,z:-309.67,yaw:.798,pitch:.516});
 data.places.push(
  {name:'东大门',x:1144,z:-446.22,yaw:-PI/2+.033,pitch:.07,type:'校门'},
  {name:'智能无人系统创新研究院',x:1038.68,z:-511.8,yaw:0,pitch:.392,type:'科研'},
  {name:'尤洛卡广场',x:1.53,z:-867.4,yaw:-3.074,pitch:.037,type:'广场'},
  {name:'繁星广场',x:-1.3,z:-658.7,yaw:.01,pitch:.136,type:'广场'},
- {name:'大学生活动中心',x:22.42,z:-770.48,yaw:-2.44,pitch:.242,type:'文体'},
+ {name:'大学生活动中心',x:18.022,z:-772.988,yaw:-2.603,pitch:.242,type:'文体'},
  {name:'校医院',x:-467.24,z:-442.42,yaw:-1.52,pitch:.153,type:'服务'},
  {name:'励志坊',x:262.731,z:-402.58,yaw:-.029,pitch:.147,type:'园林'},
  {name:'笔架山登山道',x:-1060.058,z:-34.196,yaw:.745,pitch:.18,type:'山景'},
@@ -354,7 +357,7 @@ data.places.push(
  {name:'陈子荫纪念像',x:406.53,z:-188.322,yaw:.002,pitch:.032,type:'广场'},
  {name:'风雨操场西看台',x:278.385,z:-649.172,yaw:-1.484,pitch:.052,type:'运动'},
  {name:'科创园运动场西看台',x:614.332,z:-256.474,yaw:-1.571,pitch:.052,fov:47,type:'运动'},
- {name:'高地操场西侧',x:-629.327,z:-386.726,yaw:-1.188,pitch:.031,type:'运动'},
+ {name:'高地操场西侧',x:-649.472,z:-391.391,yaw:-.934,pitch:.043,fov:56,type:'运动'},
  {name:'砚湖畔篮球场',x:-273.233,z:-586.177,yaw:-.428,pitch:.021,type:'运动'},
  {name:'国家大学科技园',x:-1521.237,z:-227.571,yaw:-.112,pitch:.328,type:'科研'},
  {name:'西大门',x:-1748.833,z:-210.281,yaw:1.533,pitch:.085,type:'校门'},
@@ -399,7 +402,7 @@ data.places.push({name:'泰山广场升旗台',x:.659,z:-161.245,yaw:-.012,pitch
  {name:'J1 西翼',x:-75.62,z:-248.971,yaw:.327,pitch:.238,type:'教学',alias:'公共教学楼 海天路'});
 data.places.push({name:'数智广场',x:-547.328,z:-831.421,yaw:1.544,pitch:.086,type:'广场',alias:'C12 C14 GC12 GC14 数学学院 U+空间 一站式学生社区 智慧e站'});
 data.places.push({name:'测绘楼南侧连廊',x:-253.445,z:-100.996,yaw:-2.623,pitch:.269,type:'教学',alias:'S2 北立面 实验楼 J6 跨街连廊'},
- {name:'前湾港路候车区',x:88.145,z:19.388,yaw:1.028,pitch:.035,type:'街景',alias:'南门 公交站 候车亭'});
+ {name:'前湾港路候车区',x:91.81,z:15.857,yaw:1.208,pitch:.035,type:'街景',alias:'南门 公交站 候车亭'});
 data.places.push({name:'郭守敬像',x:-172.39,z:-177.658,yaw:.118,pitch:.015,type:'园林',alias:'J6 测绘学院 石雕 郭守敬'});
 data.places.push({name:'学海东侧路口',x:529.4,z:-556.15,yaw:.976,pitch:.177,type:'街景',alias:'B区东院 学海餐厅东 B1 B3 致远路'},
  {name:'学海西侧路口',x:488.6,z:-556.15,yaw:-.976,pitch:.177,type:'街景',alias:'B区西院 学海餐厅西 B2 B4 致远路'});
@@ -456,6 +459,8 @@ data.testPaths.push({label:'试车场南口至研究院西环路',path:[[896,-48
 data.testPaths.push({label:'乾坤两仪前横向通道',path:[[-19.429,-258.603],[19.4,-258.603]]});
 data.testPaths.push({label:'逸夫教学楼门前至讲堂',path:[[194.782,-88.731],[213.351,-87.902],[221.641,-87.958]]});
 data.testPaths.push({label:'J7西廊中段',path:[[195.196,-201.019],[214.851,-202.533],[219.721,-202.533]]});
+data.testPaths.push({label:'学苑餐厅正门踏步',path:[[-.31,-546],[-.35,-570],[-.36,-575.65]]});
+for(let s of [-1,1])data.testPaths.push({label:'学苑餐厅'+(s>0?'东':'西')+'坡道',path:[[-.35+4.968*s,-562],[-.35+4.968*s,-575.34]]});
 data.testPaths.push({label:'学海正门三级台阶',path:[[509,-532],[509,-557.91]]});
 for(let k of [-1,1])data.testPaths.push({label:'学海餐厅'+(k>0?'东':'西')+'侧门廊',path:[[509+20.4*k,-556.15],[509+29.63*k,-559.2],[509+36.75*k,-565.8],[509+36.76*k,-589.11]]});
 delete data.noTrees;
@@ -483,7 +488,19 @@ data.instances=api.instances;
 southGrove(data);riversideTrees(data);
 buildForecourt(api,data);
 clearPlanting(data);
+// Preserve the modelled path and the tree bases. Turn the long overhanging
+// branches toward the planting strip, clear of the walking camera.
+for(const [type,x,z,turn] of [
+  ['Willow',566.99,-472.64,-1.932],['Bloom0',-258,-465.01,1.428],
+  ['Willow',-63.04,-225.35,-2.268],['Willow',-68.19,-230.09,.756]
+]){
+ const tree=api.instances.find(t=>t[0]==='proto_tree'+type&&hypot(t[1]-x,t[3]-z)<.027);
+ if(!tree)throw Error('Missing tree beside path '+x+' '+z);
+ tree[5]+=turn
+}
 drape();
+import {bakePaving} from './bake-paving.mjs';
+data.paving=bakePaving(api.batches.values());
 data.roofs=roofs();
 data.treeTops={};
 for(const {name,p} of api.batches.values())if(name.startsWith('proto_tree')){
@@ -493,10 +510,37 @@ for(const {name,p} of api.batches.values())if(name.startsWith('proto_tree')){
 }
 data.route=[[0,52],[0,-23],[0,-37],[4.01,-46],[4.09,-51.5],[3.85,-55],[0,-63],[3,-72],[12,-79],[16,-86],[16.74,-94],[14,-102],[7,-109],[1,-115],[0,-144],[0,-179],[0,-192],[-2,-198],[-9,-201.39],[-19,-201.51],[-29,-201.52],[-43,-201.53],[-50,-202.819],[-54.57,-211],[-54.42,-229],[-54.23,-247],[-50,-255],[-38,-255.89],[-20,-254.17],[-7,-253.82],[-1,-258],[0,-270],[0,-300],[0,-318],[0,-340],[0,-356]];
 visits(data);
+// Append after the residence list so existing links retain their numbers.
+data.places.push({name:'山科大购物广场',x:-398.55,z:-577.49,yaw:.376,pitch:.189,fov:46,type:'生活',alias:'山科大购物广场 购物中心 钟楼南广场 C区连廊'});
+for(const q of data.scholar.portals){
+ const {x,z,heading,r}=data.scholar;
+ for(const k of [-1,1]){
+   const a=(q.a+4.8*k)*PI/180+heading;
+   data.testPaths.push({label:'学者餐厅 '+q.a+'° '+k,path:[r+q.d+2.67,r+.921].map(l=>[x+sin(a)*l,z+cos(a)*l])})
+ }
+}
+{
+ const q=data.shopSteps;
+ data.testPaths.push({label:'购物广场蓝牌入口',path:
+   [[-3.283,19.774],[-3.283,8.172],[-2.314,6.576],[0,5.102],[0,.978]].map(([u,v])=>
+    [q.x+cos(q.a)*u+sin(q.a)*v,q.z-sin(q.a)*u+cos(q.a)*v])});
+}
+data.places.push({name:'校医院南翼',x:-513.78,z:-391.747,yaw:-.194,pitch:.102,fov:39,type:'服务',alias:'校医院南门 南翼 格栅 玻璃挑篷'});
+for(let q of data.clinicDoors)data.testPaths.push({label:'校医院 '+q.name,path:[q.out,q.p]});
+for(let [k,path] of data.stagePaths.entries())data.testPaths.push({label:'繁星广场'+(k?'东':'西')+'侧台阶',path});
+data.places.push({name:'繁星广场舞台',x:-.376,z:-694.12,yaw:3.134,pitch:-.116,fov:58,type:'广场',alias:'大活 舞台 两侧踏步'});
+// The C6 viewpoint used to stand on the 218 mm kerb. Start it on the
+// pavement parallel to the road instead, clear of the door approach.
+const c6=data.places.find(q=>q.name==='GC6');
+c6.x-=.639;
 data.navigation=bakeWalks(data);
 console.log('trees',trees.length,'blocks',blocks.length,'prototypes',api.instances.length);
 writeFileSync('modeldata.json',JSON.stringify(data));
-const cameras=viewpoints(data);
-writeFileSync('../outputs/视角.json',JSON.stringify(cameras,null,2));
-writeFileSync('../outputs/山东科技大学青岛校区.glb',encode(false,cameras));
+// The interior is loaded as a second GLB by pack.mjs. The modelling file
+// contains both layers in the original campus coordinates.
 writeFileSync('view.gz',gzipSync(encode(true),{level:6}));
+import {makeHall} from './hall.mjs';
+const hall=makeHall();
+const cameras=viewpoints(data,16/9,hall);
+writeFileSync('../outputs/视角.json',JSON.stringify(cameras,null,2));
+writeFileSync('../outputs/山东科技大学青岛校区.glb',encode(false,cameras,hall));

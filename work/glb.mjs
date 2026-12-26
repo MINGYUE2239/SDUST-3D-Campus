@@ -1,9 +1,9 @@
 import {batches,bytes,instances} from './mesh.mjs';
 import {addViews} from './viewpoints.mjs';
 const pad=n=>(n+3)&~3;
-export function encode(viewer,cameras){
+export function encode(viewer,cameras,hall=null){
   const gl={asset:{version:'2.0',generator:'SDUST Qingdao · Campus Walk',copyright:'Map features © OpenStreetMap contributors (ODbL 1.0) · https://www.openstreetmap.org/copyright · Mapzen Terrain Tiles · global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey · CMAB (Zhang, Zhao & Long, 2025) doi:10.6084/m9.figshare.27992417, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · cropped, reprojected and simplified for context'},scene:0,scenes:[{name:'山东科技大学 · 青岛校区',nodes:[]}],nodes:[],meshes:[],materials:[],bufferViews:[],accessors:[],images:[],textures:[],samplers:[{wrapS:10497,wrapT:10497,magFilter:9729,minFilter:9987}],buffers:[]};
-  let chunks=[],off=0,materials=new Map(),trees=new Map(),groupNodes=new Map();
+  let chunks=[],off=0,materials=new Map(),images=new Map(),trees=new Map(),groupNodes=new Map();
   function view(array,target){
     const buf=Buffer.from(array.buffer,array.byteOffset,array.byteLength),idx=gl.bufferViews.length;
     gl.bufferViews.push({buffer:0,byteOffset:off,byteLength:buf.length,target});
@@ -21,14 +21,36 @@ export function encode(viewer,cameras){
   function material(tex,kind){
     const bronze=kind.startsWith('proto_bronze');
     const shelter=kind.endsWith('／点支玻璃雨篷');
-    const glazing=kind.includes('镀膜玻璃'),key=shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':tex;
+    const inside=kind.startsWith('图书馆室内／')?kind.split('／').at(-1):hall?.components[kind]?.[0];
+    const glazing=kind.includes('镀膜玻璃'),key=inside?'室内 · '+inside+(tex?' · '+tex:''):shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':tex;
     if(materials.has(key))return materials.get(key);
     let mat={name:tex||'建筑与景观',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:tex==='湖水'?.32:.87}};
     if(tex){
       if(!bytes.has(tex))throw new Error('Missing material “'+tex+'” in '+kind);
-      const {data,mask}=bytes.get(tex),img=gl.images.push({name:tex,mimeType:'image/png',bufferView:view(data)})-1;
-      mat.pbrMetallicRoughness.baseColorTexture={index:gl.textures.push({source:img,sampler:0})-1};
+      const {data,mask}=bytes.get(tex);
+      // A single identical atlas may feed unlit signs, LED walls and books.
+      // Its pixels should be stored and decoded only once per export.
+      if(!images.has(tex)){
+        const img=gl.images.push({name:tex,mimeType:'image/png',bufferView:view(data)})-1;
+        images.set(tex,gl.textures.push({source:img,sampler:0})-1);
+      }
+      mat.pbrMetallicRoughness.baseColorTexture={index:images.get(tex)};
       if(mask){mat.alphaMode='MASK';mat.alphaCutoff=.38}
+    }
+    if(inside){
+      mat.name=key;
+      mat.extras={inside};
+      const p=mat.pbrMetallicRoughness;
+      if(inside==='清玻璃'){mat.alphaMode='BLEND';Object.assign(p,{baseColorFactor:[1,1,1,.19],roughnessFactor:.09,metallicFactor:.16})}
+      if(inside==='照明'){
+        mat.emissiveFactor=p.baseColorTexture?[.29,.29,.29]:[.73,.72,.68];
+        if(p.baseColorTexture)mat.emissiveTexture={index:p.baseColorTexture.index};
+        p.roughnessFactor=p.baseColorTexture?.84:.34
+      }
+      if(inside==='窗景'){mat.emissiveFactor=[.28,.36,.42]}
+      if(inside==='木皮'||inside==='木地板')p.roughnessFactor=.48;
+      if(inside==='抛光砖'||inside==='米黄石材')p.roughnessFactor=.247;
+      if(inside==='拉丝钢'){p.metallicFactor=.53;p.roughnessFactor=.319}
     }
     if(shelter){mat.name=key;mat.alphaMode='BLEND';Object.assign(mat.pbrMetallicRoughness,{baseColorFactor:[1,1,1,.396],metallicFactor:.162,roughnessFactor:.168})}
     if(bronze){mat.name=key;mat.pbrMetallicRoughness.metallicFactor=.56;mat.pbrMetallicRoughness.roughnessFactor=.522}
@@ -56,9 +78,16 @@ export function encode(viewer,cameras){
   if(!viewer){
     addViews(gl,cameras);
     const forest={name:'绿化与设施',children:[]};gl.scenes[0].nodes.push(gl.nodes.push(forest)-1);
+    let part=0;
     for(const [name,x,y,z,s,a,sy] of instances){
       if(!trees.has(name))throw Error('no mesh '+name);
-      forest.children.push(gl.nodes.push({mesh:trees.get(name),translation:[x,y,z],rotation:[0,Math.sin(a/2),0,Math.cos(a/2)],scale:[s,sy,s]})-1);
+      const node={mesh:trees.get(name),translation:[x,y,z],rotation:[0,Math.sin(a/2),0,Math.cos(a/2)],scale:[s,sy,s]};
+      if(hall&&name.startsWith("proto_lib")){
+        const [floor,id]=hall.fittings[part++];
+        if(name!==id)throw Error("Interior placement mismatch");
+        node.extras={floor};
+      }
+      forest.children.push(gl.nodes.push(node)-1);
     }
   }
   gl.buffers.push({byteLength:off});

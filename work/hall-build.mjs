@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {gzipSync} from 'node:zlib';
+import {encode} from './glb.mjs';
+import {matchCameras} from './hall-lens.mjs';
+import {makeHall} from './hall.mjs';
+import {walkTests} from './hall-check.mjs';
+import assert from 'node:assert/strict';
+const p=makeHall();
+assert.deepEqual(walkTests(p,true),[]);
+assert.equal(new Set(p.spots.filter(v=>v.ref).map(v=>v.ref)).size,44);
+fs.mkdirSync('.cache',{recursive:true});
+const fit=matchCameras(p);
+fs.writeFileSync('.cache/plates.json',JSON.stringify(fit));
+const bin=encode(true,null,p);
+const layer=gzipSync(bin,{level:8}),nav=gzipSync(JSON.stringify(p),{level:8});
+fs.writeFileSync('.cache/hall.gz',layer);
+fs.writeFileSync('.cache/plan.gz',nav);
+console.log('Library in KiB',Math.round(layer.length/1024),Math.round(nav.length/1024),'navigation');

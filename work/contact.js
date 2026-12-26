@@ -5,12 +5,13 @@ import * as T from 'three';
 export function contactPass(renderer,camera){
  const size=new T.Vector2();
  const scene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
- const u={image:{value:null},depth:{value:null},px:{value:new T.Vector2()},span:{value:new T.Vector2()},logFar:{value:Math.log2(camera.far+1)}};
+ const u={contactsOn:{value:true},image:{value:null},depth:{value:null},px:{value:new T.Vector2()},span:{value:new T.Vector2()},logFar:{value:Math.log2(camera.far+1)}};
  const mat=new T.ShaderMaterial({
   depthWrite:false,depthTest:false,uniforms:u,
   vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragmentShader:`
    varying vec2 st;
+   uniform bool contactsOn;
    uniform vec2 px,span;
    uniform float logFar;
    uniform sampler2D image, depth;
@@ -48,9 +49,11 @@ export function contactPass(renderer,camera){
    }
    void main(){
      vec3 c=texture2D(image,st).rgb;
-     float shade=contacts();
-     c*=mix(vec3(.956,.972,1.),vec3(1.),shade)*shade;
-     c*=1.023-.104*dot(st-.5,st-.5);
+     if(contactsOn){
+       float shade=contacts();
+       c*=mix(vec3(.956,.972,1.),vec3(1.),shade)*shade;
+       c*=1.023-.104*dot(st-.5,st-.5);
+     }
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
    }`
@@ -58,10 +61,10 @@ export function contactPass(renderer,camera){
  scene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));
  let target=null;
  return (world,enable)=>{
-   if(!enable){
-    if(target){target.dispose();target=null}
-    renderer.render(world,camera);return;
-   }
+   // Keep the same linear-light shader programs on all presets. Rendering
+   // directly into the canvas on low settings used to recompile the entire
+   // outdoor material set when changing quality in the library atrium.
+   u.contactsOn.value=enable;
    renderer.getDrawingBufferSize(size);
    const w=size.x,h=size.y;
    if(!target||target.width!==w||target.height!==h){

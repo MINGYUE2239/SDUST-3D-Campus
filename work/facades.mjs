@@ -5,6 +5,7 @@
  * The materials are drawn from scratch. Vary opening patterns by building type.
  */
 import * as m from './mesh.mjs';
+import {scholarDining} from './scholar.mjs';
 import {xuehai} from './xuehai.mjs';
 const {texture,box,cyl,face,group,inside,PI,poly,rect,sign,rod,sin,cos,hypot,clamp}=m;
 const glass=(...p)=>(m.glass||box)(...p);
@@ -180,137 +181,6 @@ function portal(F,h,name,dorm,modern){
 }
 
 
-function dining(item,blocks,roofTone){
- const name='学者餐厅';
- const x=-461.8,z=-588.7,R=29.75;
- const mainH=11.52,n=32;
- const pos=(t,r,y)=>[x+r*sin(t),y,z+r*cos(t)];
- const arc=(r,i0=-16,i1=16)=>Array.from({length:i1-i0+1},(_,i)=>{let [X,y,Z]=pos((i0+i)*PI/n,r,0);return [X,Z]});
- const rear=[[-491.55,-606],[-484,-611],[-484,-618],[-476,-618],[-477,-628],[-427,-626],[-427,-606],[-432.05,-606]];
- const shape=[...arc(R),...rear.slice().reverse()];
- item.p=shape;item.holes=[];blocks.push({p:shape,holes:[]});
- group('餐厅／'+name);
- // A fan-shaped paved apron, joining the stair edges to the pedestrian path.
- const depth=17.46,cz=z+R;
- const apron=[[x-21,cz-9],[x+21,cz-9],[x+17,cz+depth],[x-17,cz+depth]];
- poly(apron,.078,'#e1ded9',[],'石板',7.7);
- for (const s of [-1,1]){
-   for(const u of [10.48,10.87,16.48])rect(x+s*u,cz+depth/2-.7,.16,depth+1.35,.082,'#988e83');
-   for(let i=0;i<2;i++){
-     const a=s*(.273+i*.115),r=R+2.53;
-     cyl(...pos(a,r,.42),.41,.28,.68,'#8a7360',16);
-     cyl(...pos(a,r,.735),.439,.436,.105,'#ad8e72',16);
-     const [X,,Z]=pos(a,r,0);
-     m.instantiate('proto_bush'+(i+1),X,.766,Z,.48,a, .68)
-   }
- }
- const piece=(theta,r,y,w,h,d,c,g=false)=>(g?glass:box)(...pos(theta,r,y),w,h,d,c,theta);
- function band(r,lo,hi,c,start=-16,stop=16,depth=0){
-   for(let i=start;i<stop;i++){
-     let a=i*PI/n,b=(i+1)*PI/n;
-     let A=pos(a,r,lo),B=pos(b,r,lo),C=pos(b,r,hi),D=pos(a,r,hi);
-     face([A,B,C,D],c,null,null,false,[.87,.87,1,1]);
-     if(depth){
-       face([D,C,pos(b,r-depth,hi),pos(a,r-depth,hi)],c);
-       face([pos(a,r-depth,lo),pos(b,r-depth,lo),B,A],c,null,null,false,[.68,.68,.85,.85])
-     }
-   }
- }
- // Behind the curved hall is a rectangular catering block with smaller service windows.
- const footprint=[...rear,[x+R,z],[x-R,z]];
- for(let i=0;i<footprint.length;i++){
-   const [x1,z1]=footprint[i],[x2,z2]=footprint[(i+1)%footprint.length],dx=x2-x1,dz=z2-z1,len=hypot(dx,dz);
-   if(len<.08)continue;
-   const a=-Math.atan2(-dz,-dx),F=facade((x1+x2)/2,(z1+z2)/2,a,len);
-   const sameLine=Math.abs(z1-z)<.05&&Math.abs(z2-z)<.05&&len>R*1.85;
-   if(!sameLine){
-     F.panel(0,0,0,len,mainH,clay,Math.max(1,Math.round(len/4))/4,1);
-     F.part(0,mainH+.08,0,len+.06,.54,.67,cap);
-     for(let j=1;j<3;j++)F.course(0,mainH*j/3,0,len,.21,.36,stone);
-   }else{
-     F.part(0,mainH*.5,0,len,mainH,.13,'#514844')
-   }
- }
- poly(footprint,mainH,roofTone,[],membrane,13);
- poly(arc(R-.27),mainH,roofTone,[],membrane,13);
- // Terrace, broad continuous flight of steps and a semicircular entrance awning.
- const doors=2;
- for(let k=0;k<4;k++){
-   const r=R+3.52-k*.37;
-   band(r,k*.164,.164*(k+1),k%2?'#99958d':'#898681',-doors-1,doors+1,4.1);
- }
- band(R+.36,0,.87,'#b6b0a5',-16,16,.45);
- const glassRows=[[.63,4.53],[5.48,8.69]];
- for(const [j,[lo,hi]] of glassRows.entries()){
-   const H=hi-lo,Y=(lo+hi)*.5;
-   for(let i=-16;i<16;i++){
-     const a=(i+.5)*PI/n,w=2*(R-.09)*Math.tan(PI/(2*n));
-     const entrance=j===0&&i>=-doors&&i<doors;
-     const c=entrance?'#27363f':['#435461','#5b6c77','#657485','#445769','#556572'][(i+16+j*2)%5];
-     piece(a,R-.185,Y,w+.039,H,.237,c,true);
-     piece(a,R+.039,hi-H*.279,w+.05,.08,.136,anodized);
-     if(!entrance)piece(a,R+.014,Y,.065,H,.141,anodized);
-     if(entrance){
-       piece(a,R+.024,3.12,w,.105,.17,'#959da0');
-       for(const s of [-1,1]){
-         const t=a+s*.024;
-         piece(t,R+.108,2.29,.59,.32,.037,'#356181');
-         piece(t,R+.132,2.29,.41,.071,.023,'#d1e4e9');
-         piece(t,R+.107,1.12,.67,.64,.034,'#3e5056');
-       }
-       piece(a,R+.019,1.93,.06,2.6,.089,cap);
-       piece(a,R+.093,2.18,w-.16,.098,.08,'#bbbdbb');
-       for(let s of [-1,1]){
-         const nudge=s*.178/R;
-         piece(a+nudge,R+.097,1.99,.05,.98,.12,'#b4b7b7');
-       }
-     }
-   }
-   for(let i=-16;i<=16;i++){
-     const t=i*PI/n;
-     piece(t,R-.02,Y,.098,H,.245,anodized);
-   }
-   band(R+.159,hi-.02,hi+.135,cap,-16,16,.31);
-   {
-     const last=j===glassRows.length-1;
-     let high=last?10.19:glassRows[j+1][0];
-     band(R+.038,hi+.135,high,'#96553e',-16,16,.34);
-     band(R+.137,high-.116,high+.048,cap,-16,16,.22);
-     for(let y=hi+.22;y<high-.12;y+=.099)band(R+.047,y,y+.012,'#ab7259')
-   }
- }
- {
-   band(R-3.26,10.19,11.73,'#4d565a',-16,16,.52);
-   band(R-2.99,11.73,12.4,'#e1ded5',-16,16,.65);
-   for(let i=-16;i<=16;i++)piece(i*PI/n,R-3,11,.13,1.6,.13,'#d1cdc3');
-   band(R-.18,10.19,10.28,'#b6b1a7',-16,16,3.3);
- }
- for(let i=-16;i<=16;i+=2){
-   const t=i*PI/n,hh=12.15;
-   piece(t,R+.11,hh*.5,.46,hh,.87,'#e5e0d5');
- }
- {
-   // Open concentric steel halo of the western dining hall.
-   for(let j=0;j<5;j++)band(R-3.83+j*1.46,12.76,12.94,'#e4e0d5',-16,16,.17);
-   for(let i=-16;i<=16;i+=2){
-     let a=i*PI/n;piece(a,R-1.06,12.76,.161,.16,6.65,'#e3ded3');
-     piece(a,R+.01,12.38,.25,.8,.42,'#ded7c9')
-   }
-   for(let y of [10.6,10.94])band(R+.09,y,y+.056,anodized,-16,16,.056)
- }
- [...name].forEach((ch,j)=>{
-   const a=(j-1.5)*.08;
-   const r=R+.67,H=9.54;
-   for(const s of [-1,1])piece(a+s*.01,r-.12,H-.29,.041,.65,.095,'#5b4e39');
-   sign(ch,...pos(a,r,H),1.54,1.31,'#c0a169','transparent',a)
- });
- for(let s of [-1,1]){
-   box(x+s*15,mainH+1.12,z-19,7.2,2.25,5.47,red);box(x+s*15,mainH+2.31,z-19,7.75,.21,5.86,cap);
-   for(let i=0;i<4;i++)box(x+s*(9.75+i*3),mainH+.72,z-8,2.4,1.4,1.91,'#a5aaa7');
- }
-}
-
-
 /** Primary entrance and edge-led massing, with detailed public fronts and quieter side/rear walls. */
 export function drawBuilding(item,approx,name,blocks,bounds){
  materials();
@@ -319,7 +189,7 @@ export function drawBuilding(item,approx,name,blocks,bounds){
  const [l,f,r,b]=bounds(p),w=r-l,d=b-f,holes=item.holes;
  let roofTone=pick(['#dddcd9','#eeeae5','#d5d4d0','#dedad5','#ebe9e5']);
  if(id===1005579016)return xuehai(item,roofTone);
- if(id===1330813497)return dining(item,blocks,roofTone);
+ if(id===1330813497)return scholarDining(item,blocks,roofTone,membrane);
  const canteen=/餐厅/.test(name),modern=id===1561659451||X<-1300&&!approx&&t.building!=='residential';
  const dorm=!!(t.building==='residential'||/^G[ABC]/.test(name)||Z<-545&&!/餐厅|中心|后勤|商场|菜鸟驿站/.test(name)&&X<457||approx);
  const teach=/^J\d+/.test(name),primary=teach||canteen||id===510567637;

@@ -112,7 +112,7 @@ export function electricalEntrance(A,data){
   A.b(0,h/2,land*.5,12.06,h,land,concrete);
   A.paving(0,land*.5,12.06,land,h+.002,'#c8c5bf','石板',4.21);
   entranceSteps(A,0,land,11.736,3,.098,.178,run);
-  (data.platforms??=[]).push([...A.xz(0,land*.5),12.051,land,h,3*run,A.a,1]);
+  (data.platforms??=[]).push([...A.xz(0,land*.5),12.051,land,h,3*run,A.a,1,.098,'J11',3]);
   for(const s of sides){
     const M=A.sub(s*6.109,0);
     M.b(0,.361,2.185,.332,.724,4.37,ash);

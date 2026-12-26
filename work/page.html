@@ -109,6 +109,40 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 #refBox a{font-size:12px;text-underline-offset:3px}
 #refLinks a:after{content:" ↗";font-size:10px}
 @media(max-width:490px){#refBox{padding:11px 12px}#refBox p{font-size:12px}#refPick{font-size:12px;max-width:66%}}
+#hallSheet{position:relative;display:flex;flex-direction:column;width:min(1030px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#fafbf7}
+#hallSheet header{align-items:flex-start;padding:23px 26px 15px;border:0}
+#hallSheet h2{font-size:21px;font-weight:650;letter-spacing:.6px}
+#hallSheet h2 span{padding-left:12px;font-size:12px;color:#648378;font-weight:500}
+#hallSheet header p{color:#5f766c;margin:6px 0 0}
+#hallFloor{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;padding:0 26px 17px}
+#hallFloor button,#hallBar button{justify-content:center;padding:0 11px;height:34px;font-size:13px;background:#eaf0e7;color:#325147;border:1px solid #28432d14;border-radius:9px}
+#hallFloor button{font:600 15px Arial,sans-serif;gap:4px}
+#hallFloor button.current::after{content:'';width:6px;height:6px;background:#98c344;border-radius:100%}
+#hallFloor button:hover,#hallBar button:hover,#hallList button:hover{background:#ddebd9}
+#hallFloor button[aria-pressed=true]{color:white;background:#184638}
+#hallBody{display:grid;grid-template-columns:1fr 300px;min-height:min(380px,49vh);margin:0 26px;gap:16px}
+#hallFloorbox{position:relative;min-width:0;border-radius:16px;overflow:hidden;background:#e5eae0}
+#hallMap{width:100%;height:100%;position:absolute;inset:0;cursor:pointer}
+#hallList{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:min(418px,52vh);padding-right:3px;scrollbar-width:thin}
+#hallList div{display:flex;align-items:center;background:white;border:1px solid #273d3021;border-radius:11px;min-height:43px;overflow:hidden}
+#hallList div:hover{border-color:#508571}
+#hallList button{display:flex;justify-content:flex-start;align-items:center;gap:9px;flex:1;color:#19382e;font:500 13px 'Microsoft YaHei',sans-serif;height:100%;padding:8px 10px;text-align:left;white-space:nowrap;border-radius:0}
+#hallList b{font:600 11px Arial,sans-serif;display:grid;place-items:center;border-radius:50%;width:22px;height:22px;background:#2b6253;color:white}
+#hallList .toStop{flex:0 0 auto;gap:3px;min-width:60px;padding:6px 10px;color:#2b6d55;font-size:12px;border-left:1px solid #afc7bb55}
+#hallList .toStop svg{width:15px;height:15px}
+#hallBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 26px 21px}
+#hallBar div{display:flex;align-items:center;gap:6px}
+#hallBar p{font:12px/1.6 'Microsoft YaHei',sans-serif;margin:0;color:#667c72}
+#hallBar a{text-decoration:underline;text-underline-offset:3px;color:#25634b}
+#hallBar button{white-space:nowrap;font-size:12px}
+#hallBar #toLift{background:#184638;color:#fff}
+#dock [data-idx="505"]{background:#dff0bf;color:#173c33}
+.inside #dock [data-idx="505"]{background:#dff0bf}
+#dock [data-idx="505"]:hover{background:#f0ffd1}
+@media(min-width:851px) and (max-width:1410px){#dock button{padding:0 10px}#dock button svg{display:none}.tripControls{flex-wrap:wrap;max-width:167px;justify-content:flex-end}}
+@media(max-width:820px){#hallSheet header{padding:15px 16px 12px}#hallSheet h2{font-size:18px}#hallBody{margin:0 14px;gap:10px;min-height:255px;grid-template-columns:1fr 211px}#hallBar{padding:12px 15px}#hallList button{gap:5px;padding:6px;font-size:12px}#hallList .toStop{min-width:53px;padding:5px}#hallFloor{padding:0 14px 12px;gap:5px}#hallFloor button{padding:0 4px;font-size:13px}#hallBar button{padding:0 6px}#hallBar p{font-size:11px}}
+@media(max-width:630px){#hallBody{display:flex;flex-direction:column;min-height:0}#hallFloorbox{min-height:190px;height:31vh;flex-shrink:1}#hallList{display:grid;grid-template-columns:1fr 1fr;min-height:95px;max-height:28vh;gap:4px;flex-shrink:1}#hallList div{min-height:37px}#hallList button{font-size:11px}#hallList b{width:17px;height:17px;font-size:10px;flex-shrink:0}#hallList .toStop{min-width:31px;font-size:0}#hallList .toStop svg{width:17px;height:17px}#hallBar{flex-direction:column-reverse;gap:7px}#hallBar div{width:100%}#hallBar button{flex:1}#hallBar p{align-self:flex-start}#hallSheet header p{font-size:11px}#hallSheet h2 span{font-size:10px;padding-left:8px}.inside #dock button{padding:0 5px}#dock button{padding:0 6px}}
+@media(max-width:385px){#hallList{grid-template-columns:1fr}#hallList .toStop{font-size:12px}#dock button{padding:0 4px}}
 </style></head>
 <body>
 <canvas id="view" tabindex="0" aria-label="可自由移动的山东科技大学青岛校区三维模型"></canvas>
@@ -116,7 +150,7 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 <div class="brand glass hud"><svg viewBox="0 0 42 42"><path d="M3 36h36M6 32V17l9-4v19m12 0V13l9 4v15M15 32V7l6-3 6 3v25M18.5 11h5m-5 4h5m-5 4h5m-5 4h5M10 20v9m22-9v9M19 36v-8h4v8"/></svg><div><b>山东科技大学</b><small>青岛校区<i></i><span id="location">图书信息中心</span></small></div></div>
 <nav id="modes" class="hud bar glass" aria-label="视角"><button id="fly" aria-pressed="true" title="鸟瞰 · F" data-ico="fly">鸟瞰</button><button id="walk" aria-pressed="false" title="步行 · F" data-ico="walk">步行</button></nav>
 <div class="tools hud bar glass"><button id="home" class="icon" title="回到图书信息中心 · Home" aria-label="回到图书信息中心" data-ico="home"></button><button class="icon on" id="toggleTags" data-ico="pin" title="地标名称 · L" aria-label="切换地标名称"></button><button class="icon" id="light" data-ico="sun" title="光影与天气 · T" aria-label="光影与天气" aria-controls="weatherPanel" aria-expanded="false"></button><div class="vline"></div><button id="fullscreen" class="icon" data-ico="expand" title="全屏" aria-label="全屏"></button><button class="icon" id="how" data-ico="help" title="操作与说明 · H" aria-label="操作与说明"></button></div>
-<button class="hud glass" id="miniWrap" title="打开校园地图 · M" aria-label="打开校园地图"><canvas id="mini"></canvas><span class="miniFoot"><span data-ico="map"></span>校园地图<span class="key">M</span></span></button>
+<button class="hud glass" id="miniWrap" title="打开校园地图 · M" aria-label="打开校园地图"><canvas id="mini"></canvas><span class="miniFoot"><span data-ico="map"></span><span id="mapTitle">校园地图</span><span class="key">M</span></span></button>
 <nav id="dock" class="hud bar glass" aria-label="地标快选"></nav>
 <div id="tip"></div>
 <aside hidden id="weatherPanel" class="glass hud" aria-label="光影与天气">
@@ -127,6 +161,14 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 <footer><span>自动模式下 4 分钟走过一天</span><button id="resetEnv">重置环境</button></footer></aside>
 <div class="tourWrap hud"><div id="tourProgress"><span></span></div><div class="tripControls"><button id="tourPick" class="glass" title="选择步行路线" aria-label="选择步行路线" data-ico="map">选路线</button><select id="pace" hidden aria-label="自动行走速度"><option value=".55">慢行</option><option value="1" selected>常速</option><option value="2">2 倍速</option><option value="4">4 倍速</option></select><button id="tour" data-ico="play">自动漫游</button></div></div>
 <div id="stick" class="stick hud"><i></i></div><div id="lift" class="hud"><button aria-label="升高" data-ico="up"></button><button aria-label="降低" data-ico="down"></button></div>
+<div id="hallModal" class="modal" hidden>
+<section class="sheet" id="hallSheet" role="dialog" aria-modal="true" aria-label="图书馆楼层导览">
+<header><div><h2>图书馆<span id="hallHere"></span></h2><p>点地点直接参观，选步行可沿通道和楼梯前往。</p></div><button class="close" data-ico="close" aria-label="关闭楼层导览"></button></header>
+<nav id="hallFloor" aria-label="选择楼层"></nav>
+<div id="hallBody"><div id="hallFloorbox"><canvas id="hallMap" aria-label="楼层示意图"></canvas></div><div id="hallList"></div></div>
+<footer id="hallBar"><p>依据<a href="https://yyl.sdust.edu.cn/" target="_blank" rel="noopener">山科云游览</a>和校方照片复原，房间位置和尺寸有估算。仅供漫游。</p>
+<div><button id="toLift">电梯到本层</button><button id="backToCampus">校园地图</button><button id="leaveHall">出馆</button></div></footer>
+</section></div>
 <div id="mapModal" class="modal" hidden>
 <section class="sheet" id="atlas" role="dialog" aria-modal="true" aria-label="校园地图">
  <header><div><h2>校园地图</h2><p id="atlasGuide">点击地图可落地，或从右侧选择地标。</p></div>
@@ -160,19 +202,19 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 <p id="refSeen"></p><p id="refGap"></p><p id="refLinks" class="refs" aria-label="联网查看参考来源"></p>
 </article>
 <div>步行和加速<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>　<kbd>Shift</kbd></span></div>
-<div>跳跃与环境<span><kbd>空格</kbd> 跳跃　<kbd>T</kbd> 光影</span></div><div>快速视角<span><kbd>1</kbd> 楼前　<kbd>2</kbd> 台阶　<kbd>3</kbd> 门廊</span></div><div>空中视角<span><kbd>4</kbd> 航拍　<kbd>5</kbd> 全校</span></div><div>转动视角<span>鼠标拖动　<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span></div>
+<div>图书馆<span><kbd>6</kbd> 入馆　<kbd>M</kbd> 楼层导览　<kbd>E</kbd> 换层　<kbd>F</kbd> 出馆航拍</span></div><div>跳跃与环境<span><kbd>空格</kbd> 跳跃　<kbd>T</kbd> 光影</span></div><div>快速视角<span><kbd>1</kbd> 楼前　<kbd>2</kbd> 台阶　<kbd>3</kbd> 门廊</span></div><div>空中视角<span><kbd>4</kbd> 航拍　<kbd>5</kbd> 全校</span></div><div>转动视角<span>鼠标拖动　<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span></div>
 <div>鸟瞰升降与拉近<span><kbd>Q</kbd> 降　<kbd>E</kbd> 升　滚轮</span></div>
 <div>步行时放大建筑细节<span>滚轮　或双指缩放</span></div>
 <div>切换视角与地图<span><kbd>F</kbd> 视角　<kbd>M</kbd> 地图</span></div>
 <div>显示地标与界面<span><kbd>L</kbd> 地标　<kbd>U</kbd> 界面</span></div>
 <div>回到初始视角<span><kbd>Home</kbd>　或点右上角房屋</span></div>
 <p>手机上用左下摇杆移动，拖动画面转向。打开地图可选地标、楼号、航拍和路线。自动漫游时可调速，移动或再次点按即可停止。</p>
-<p>以米为单位重建校园室外空间。校方资料和实景照片用于校准可见立面与地标，部分窗数、楼号、背立面、植被、位置和高程仍为推估。部分在建区域按设计表现，未制作室内。仅供虚拟漫游。</p>
+<p>以米为单位重建校区及图书馆一至八层的公共区域。室内参考山科云游览和校方实拍，部分房间的位置与进深、家具数量、窗数、楼号、背立面、植被和高程仍为估算。仅供虚拟漫游。</p>
 <p>本项目为非官方作品。地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，依照 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 使用。地形参考 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey。部分校外楼体取自 <a href="https://doi.org/10.6084/m9.figshare.27992417" target="_blank" rel="noopener">CMAB</a>（Zhang、Zhao、Long，2025，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>），已裁切、转投影、简化及估高。天空来自 <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a>（CC0）。</p>
 <p class="refs"><a href="https://jijian.sdust.edu.cn/info/1169/2279.htm" target="_blank" rel="noopener">校方总平面图</a><a href="https://jijian.sdust.edu.cn/info/1151/2529.htm" target="_blank" rel="noopener">图书馆竣工实拍</a><a href="https://www.sdust.edu.cn/info/1034/6759.htm" target="_blank" rel="noopener">图书信息中心资料</a><a href="https://zs.sdust.edu.cn/info/1049/4496.htm" target="_blank" rel="noopener">学校官方云游览</a></p>
 <p class="refs"><a href="https://news.sdust.edu.cn/info/1132/78446.htm" target="_blank" rel="noopener">南门与中轴</a><a href="https://www.guanhai.com.cn/p/97057.html" target="_blank" rel="noopener">校园航拍</a><a href="https://library.qust.edu.cn/info/1042/3274.htm" target="_blank" rel="noopener">图书馆入口</a><a href="https://news.sdust.edu.cn/info/1137/57676.htm" target="_blank" rel="noopener">餐厅实拍</a><a href="https://jijian.sdust.edu.cn/info/1167/2362.htm" target="_blank" rel="noopener">学生公寓</a></p>
 </div></section></div>
 <div id="loading"><h2>山东科技大学</h2><p>青岛校区 · 正在载入校园实景模型</p><div class="track"></div><div hidden id="userError"></div></div>
-<script>window.__sky="__SKY_PAYLOAD__";window.__campus="__MODEL_PAYLOAD__";window.__mapdata="__DATA_PAYLOAD__";</script>
+<script>window.__hall="__HALL_PAYLOAD__";window.__hallplan="__HALL_PLAN__";window.__sky="__SKY_PAYLOAD__";window.__campus="__MODEL_PAYLOAD__";window.__mapdata="__DATA_PAYLOAD__";</script>
 <script>__VIEWER_BUNDLE__</script>
 </body></html>

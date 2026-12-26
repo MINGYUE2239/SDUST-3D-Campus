@@ -91,7 +91,27 @@ export function planner(d,test){
    }
    return clearLine(a,b,test,.091,.16)
  }
- function approach(p){
+ function approach(p,other){
+   // The two stage stairs are narrower than a navigation cell. Resolve
+   // the end of a trip with the same portals used by geometry tests.
+   // Never step through the continuous raised apron on the south side.
+   if(d.stagePaths?.length){
+     const [west,east]=d.stagePaths,xc=west.at(-1)[0],rear=west[1][1]-2.73;
+     const dx=p[0]-xc,v=p[1]-rear,half=east[0][0]-xc;
+     if(Math.abs(dx)<half+.69&&v>=0&&v<=10.13){
+       const exits=[west,east].sort((a,b)=>{
+          const score=q=>hypot(other[0]-q[0][0],other[1]-q[0][1])+.59*hypot(p[0]-q[1][0],p[1]-q[1][1]);
+          return score(a)-score(b)
+       });
+       for(const q of exits){
+         const col=q[0][0],outer=[col,q[0][1]+4.82];
+         if(Math.abs(p[0]-col)<.69&&v>2.68&&clearLine(outer,p,test,.009,.067))return [outer,p];
+         for(let j=1;j<q.length;j++){
+           if(clearLine(q[j],p,test,.011,.063))return [outer,...q.slice(1,j+1),p]
+         }
+       }
+     }
+   }
    // Pin the last metres of a narrow entrance to its walkable axis. This
    // is symmetric, so a route starting inside can use the same entrance.
    for(const q of d.walks){
@@ -112,7 +132,7 @@ export function planner(d,test){
    const length=hypot(origin[0]-dest[0],origin[1]-dest[1]);
    if(length<1.785)return null;
    if(length<22&&clearLine(origin,dest,test,.013,.13))return [origin,dest];
-   const head=approach(origin).reverse(),tail=approach(dest),a=head.at(-1),b=tail[0];
+   const head=approach(origin,dest).reverse(),tail=approach(dest,origin),a=head.at(-1),b=tail[0];
    if(a===b)return [...head,...tail.slice(1)];
    const first=near(a),last=near(b);
    if(first<0||last<0)return null;

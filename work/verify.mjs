@@ -1,3 +1,5 @@
+import {auditoriumFloor} from './hall-section.js';
+import {b5,b1Height,b5Level} from './b-dimensions.js';
 import {deckSurface,grade,levelAt} from './terrain.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -30,7 +32,11 @@ const distance2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 for(let i=0;i<4;i++)assert(Math.abs(distance2(section[i],section[(i+1)%4])-[48.22,19.2][i%2])<.02,'S2 study section dimension');
 const viewsFile=JSON.parse(readFileSync('../outputs/视角.json'));
 const cameraNodes=gl.nodes.filter(n=>n.camera!==undefined);
-assert.equal(viewsFile.length,d.places.length+views.length+3);
+import {gunzipSync} from 'node:zlib';
+const hall=JSON.parse(gunzipSync(readFileSync('.cache/plan.gz')));
+assert.equal(viewsFile.length,d.places.length+views.length+3+hall.spots.length);
+assert.equal(gl.nodes.filter(n=>n.mesh!==undefined&&n.extras?.floor).length,hall.fittings.length);
+assert.equal(viewsFile.filter(v=>v.kind==='馆内').length,hall.spots.length);
 assert.equal(gl.cameras.length,viewsFile.length);
 assert.equal(cameraNodes.length,viewsFile.length);
 assert.equal(new Set(cameraNodes.map(n=>n.name)).size,cameraNodes.length);
@@ -40,6 +46,14 @@ for(let n of cameraNodes){
   assert(Math.abs(r.length()-1)<1e-6);
   assert.deepEqual(n.translation,q.position);assert.deepEqual(v.perspective,q.perspective);
   assert(q.position.every(Number.isFinite)&&q.perspective.yfov>0&&q.perspective.yfov<Math.PI);
+  if(q.kind==='馆内'){
+    const p=hall.spots[q.index-1],{yaw,pitch}=p;
+    assert.equal(q.room,p.id);assert.equal(n.extras.floor,p.f);
+    assert.equal(n.extras.reference,p.ref);
+    const f=new THREE.Vector3(0,0,-1).applyQuaternion(r);
+    assert(f.distanceTo(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)))<1e-6);
+    assert.deepEqual(n.translation,[p.x,hall.levels[p.f]+1.77+(p.f===1?auditoriumFloor(p.x,p.z):0),p.z-433]);
+  }
   if(q.kind==='步行'||q.kind==='楼号'){
     const {yaw,pitch,x,z}=d.places[q.index];
     const f=new THREE.Vector3(0,0,-1).applyQuaternion(r);
@@ -96,11 +110,29 @@ function trace(name,path,step=.2,limit=.31){
   walkLength+=length;lines++;
   return length
 }
+const stand=d.highStand;
+const fieldPt=(u,v)=>[stand.center[0]+v,stand.center[1]-u];
+for(let s of [-1,1]){
+ const u=s*(stand.half+stand.end)/2,z=stand.front-stand.run-.571;
+ trace('高地操场主席台 '+s,[fieldPt(u,9.13),fieldPt(u,z),fieldPt(0,z),fieldPt(0,-.52)],.069,.2);
+ assert(blocked(...fieldPt(s*3.2,stand.front-.08)));
+ assert(blocked(...fieldPt(s*stand.half,-1)));
+}
 for(let v of [...d.roads,...d.walks,...d.pathLinks])trace(v.id||v.kind||'path',v.p);
 for(let {label,path} of d.testPaths)trace(label,path,.16,.22);
 assert(Math.abs(levelAt(d,509,-557.91)-.661)<.01&&levelAt(d,509,-553)<.18,'Xuehai entrance stairs');
 assert.equal(levelAt(d,0,-398),6);
-for(const [z,h] of [[-380,0],[-385.64,2],[-390.74,4],[-396.171,6]]){
+// The paving has a 101 mm field and a slightly higher central inlay.
+for(const x of [0,-12,12]){
+  const h=levelAt(d,x,-380);
+  assert(h>=.099&&h<=.125&&free(x,-380),'Library forecourt '+x);
+  for(let j=1,prev=h;j<=70;j++){
+    const cur=levelAt(d,x,-380-.027*j);
+    assert(cur>=prev-.009&&Math.abs(cur-prev)<.027,'Stair foot '+x+' '+j);
+    prev=cur
+  }
+}
+for(const [z,h] of [[-385.64,2],[-390.74,4],[-396.171,6]]){
   for(const x of [0,-12,12])assert(Math.abs(levelAt(d,x,z)-h)<.001&&free(x,z),'Library terrace '+x+' '+z)
 }
 assert(d.libraryRows.length>=28&&new Set(d.libraryRows.map(q=>q[1])).size===3);
@@ -156,6 +188,13 @@ for(let z=-976;z<361;z+=5.137)for(let x=-1810;x<1189;x+=3.617){
 }
 const peak=(part)=>Math.max(...gl.meshes.filter(m=>m.name.startsWith(part)).map(m=>gl.accessors[m.primitives[0].attributes.POSITION].max[1]));
 assert.equal(peak('图书信息中心／主楼与裙楼'),70);
+const changes=['学生生活区／B1东段与两层连廊','学生生活区／B5北塔楼','学生生活区／B5南楼'];
+for(const [i,h] of [.297+6*b1Height,b5Level(12),b5Level(6)].entries()){
+  const roof=peak(changes[i]);assert(roof>h-.08&&roof<h+5.8,changes[i]+' '+roof)
+}
+assert.equal(hall.stats['报告厅座席'],1000);
+assert(Math.abs(levelAt(d,b5.x,b5.z)-(b5.patio-b5.drop))<.007);
+console.log({highPoints:changes.map(peak),hall:hall.stats,libraryViews:hall.spots.length});
 // Physical checks on the exported ridge, not just values carried by tags.
 function verticesOf(mesh){
  const attr=gl.accessors[mesh.primitives[0].attributes.POSITION],v=gl.bufferViews[attr.bufferView];

@@ -31,7 +31,10 @@ try{
    assert.equal(loc.search,(ground?'?place=':'?flight=')+n);
    assert.equal(label,(ground?places:views)[n].name);result.links++
  }
- assert(existsSync(fileURLToPath(await one('#compare').evaluate(a=>a.href))));
+ for(const id of ['#compare','#lowerCompare','#library']){
+   const address=await one(id).evaluate(a=>a.href);
+   assert(address&&existsSync(fileURLToPath(address)),id+' points to missing file');
+ }
  await p.screenshot({path:'../outputs/图册预览.jpg',quality:92,type:'jpeg'});
  for(const [width,height] of [[360,780],[390,844],[810,444],[1152,810],[1488,977]]){
     await p.setViewportSize({width,height});

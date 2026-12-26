@@ -76,13 +76,20 @@ export function buildLibrary(api) {
   }
 
   // Tower. Recessing the bulkhead allows a continuous parapet and a real roof well.
-  b(0,34.05,-1.5,63,68.1,63,deep);
+  // A shell is needed for the walk-through. Leave the upper plant room intact.
+  b(0,66.75,-1.5,63,2.7,63,deep);
+  b(0,.22,-1.5,63,.44,63,deep);
   b(0,68.18,-1.5,64.9,.46,64.9,edge);
   b(0,68.48,-1.5,63.6,.18,63.6,'#a6aea8');
   for(const s of mirror) {
     // 65.6 m outer frame, tall narrow limestone fins, and the central lattice.
     const f=face('z',s,31.5-1.5*s);
-    f(0,34.45,.15,64.8,68.9,.35,glass,true);
+    // Match the openings in every layer of the curtain wall, including the
+    // back pan. Entrances are on different floors on either side of the tower.
+    const opening=s===1?8.55:1.95,head=s===1?9.21:4.91;
+    for(const side of mirror)f(side*(32.4+opening)/2,34.45,.15,32.4-opening,68.9,.35,glass,true);
+    f(0,(68.9+head)/2,.15,opening*2,68.9-head,.35,glass,true);
+    if(s===1)f(0,3,.15,opening*2,6,.35,glass,true);
     // The southern screens are measured independently from the north.
     // Two ground views resolve 13 red openings. The aerial shows 13 fins
     // and 14 gaps per stone bay, and three glazed bays beside the screen.
@@ -166,17 +173,22 @@ export function buildLibrary(api) {
     if(s===1)continue;
     // North lobby.
     const sill=1.08;
-    glazing(f,0,sill,13.45,27.16,14,.85,'#72929c',steel,.135);
+    glazing(f,0,4.91,13.45,27.16,14,.85,'#72929c',steel,.135);
+    for(const k of mirror)glazing(f,k*7.77,sill,4.91,11.63,6,.85,'#72929c',steel,.135);
     f(0,9.3,1.01,27.00,.17,.20,frame);
     f(0,12.22,1.00,27.0,.12,.2,frame);
     for(let j=-5;j<=5;j++){
-      const x = j*2.12;
+      if(!j)continue;
+      const x = j*2.12+(j>0?.89:-.89);
       f(x,sill+1.98,1.13,2.04,3.86,.25,Math.abs(j)===5?warm:'#89a6aa');
       f(x-.975,sill+1.97,1.30,.08,3.94,.13,steel);
       if(Math.abs(j)<5)f(x+.75,sill+1.38,1.39,.065,1.30,.10,ivory);
     }
     f(0,sill+4.01,1.25,23.56,.22,.41,steel);
-    f(0,sill+2.16,1.36,23.5,.16,.09,'#afbcaf');
+    for(const k of mirror){
+      f(k*7.07,sill+2.16,1.36,10.2,.16,.09,'#afbcaf');
+      f(k*1.94,sill+1.92,1.4,.105,3.84,.12,steel);
+    }
     const portalColor=red, portalTop=15.0;
     border(f,0,sill,portalTop,33.48,3.15,3.10,4.64,portalColor,false);
     border(f,0,sill,portalTop-.12,33.0,.28,5.44,.18,copper,false);
@@ -242,9 +254,12 @@ export function buildLibrary(api) {
     for(let j=0;j<6;j++){
       const c=Math.abs(i)===9 || j===5 ?
         '#35464f' : i%6===0&&j%3===1?'#749fae':['#345b76','#3c627f','#3c657f','#436783'][hash(i+25,j+47,4)];
-      pane(x,6.74+j*1.429,31.115,pitch-.018,1.422,.126,c);
+      if(j<2&&Math.abs(i)<7)continue;
+      if(j===2&&Math.abs(i)<7)pane(x,9.777,31.115,pitch-.018,1.057,.126,c);
+      else pane(x,6.74+j*1.429,31.115,pitch-.018,1.422,.126,c);
     }
-    b(x-pitch*.5,10.31,31.238,.074,8.69,.19,anthracite);
+    if(Math.abs(i-.5)<6.5)b(x-pitch*.5,11.95,31.238,.074,5.406,.19,anthracite);
+    else b(x-pitch*.5,10.31,31.238,.074,8.69,.19,anthracite);
     if(Math.abs(i)!==6){
       b(x,13.36,31.21,pitch-.078,.121,.038,'#202c2f');
       if(i%3===0)b(x,13.16,31.22,.62,.041,.034,'#c8ced1');
@@ -252,7 +267,11 @@ export function buildLibrary(api) {
     }
   }
   b(12.54,10.31,31.238,.074,8.69,.19,anthracite);
-  for(let j=0;j<=6;j++) b(0,6.025+j*1.429,31.24,25.1,.079,.19,anthracite);
+  for(let j=0;j<=6;j++){
+    if(j===1||j===2)for(const k of mirror)b(k*10.58,6.025+j*1.429,31.24,3.93,.079,.19,anthracite);
+    else b(0,6.025+j*1.429,31.24,25.1,.079,.19,anthracite);
+  }
+  for(const k of mirror)pane(k*2.92,7.61,31.13,.54,3.22,.102,'#345b76');
   // Sets of sliding glass doors with bronze handles and frosted safety strips.
   for(let i=-1;i<=1;i++){
     const x=i*5.84;
@@ -260,17 +279,17 @@ export function buildLibrary(api) {
     b(x,9.49,31.52,5.7,.092,.96,'#748185');
     b(x,6.056,31.52,5.47,.106,.84,'#899294');
     for(let k of mirror){
-      pane(x+k*1.32,7.62,31.43,2.59,3.15,.097,'#375666');
-      pane(x+k*.636,7.627,31.62,1.27,3.093,.094,'#4e6e80');
+      pane(x+k*1.97,7.62,31.43,1.36,3.15,.097,'#375666');
+      pane(x+k*1.91,7.627,31.62,1.27,3.093,.094,'#4e6e80');
       b(x+k*2.637,7.659,31.63,.113,3.27,.24,anthracite);
       b(x+k*1.292,7.624,31.692,.067,3.104,.084,anthracite);
-      b(x+k*.038,7.61,31.70,.066,3.12,.09,'#263135');
-      b(x+k*.636,6.192,31.68,1.235,.149,.065,aluminum);
-      b(x+k*.204,7.415,31.805,.049,1.04,.071,'#cdbc98');
-      for(let n of mirror)b(x+k*.204,7.415+n*.42,31.731,.051,.055,.165,'#ae9c75');
+      b(x+k*2.55,7.61,31.70,.066,3.12,.09,'#263135');
+      b(x+k*1.91,6.192,31.68,1.235,.149,.065,aluminum);
+      b(x+k*1.455,7.415,31.805,.049,1.04,.071,'#cdbc98');
+      for(let n of mirror)b(x+k*1.455,7.415+n*.42,31.731,.051,.055,.165,'#ae9c75');
+      b(x+k*1.94,7.345,31.757,1.29,.106,.017,'#a7b6bb');
+      b(x+k*1.94,7.48,31.756,1.29,.026,.017,'#b3c7ce');
     }
-    b(x,7.345,31.757,5.21,.106,.017,'#a7b6bb');
-    b(x,7.48,31.756,5.21,.026,.017,'#b3c7ce');
   }
   b(0,10.913,31.503,11.36,.962,.302,'#181d21');
   b(0,10.913,31.66,11.19,.835,.041,'#262d33');
@@ -330,15 +349,18 @@ export function buildLibrary(api) {
   const ends=[[left,38.43,11.22,33.91,15],[-38.43,right,-33.67,-17.592,10]];
   // Three-storey east and west annexes. Freestanding podium above transparent ground floor.
   for(const s of mirror){
-    pane(s*50.6,8.48,-3.38,34.7,16.96,54.42,glass);
+    for(const k of mirror)pane(s*36.76,8.48,-3.38+k*27.21,7.55,16.96,.22,glass);
     // Opaque roof flashing over the low glazed connector.
     b(s*36.76,17.006,-3.38,7.55,.088,54.58,'#cdc9c0');
     for(let j=0;j<12;j++)b(s*36.76,17.064,-30.46+j*4.925,7.53,.028,.06,'#979791');
     b(s*33.25,17.15,-3.38,.28,.28,54.64,edge);
     // Stop the opaque mass at the inner face of the glazed return.
     // The central canopy is open underneath and its glass is set back.
-    pane(s*55.06,2.04,0,28.86,4.08,74.85,'#476575');
-    b(s*55.354,10.32,0,28.482,12.2,74.93,limestone);
+    for(const k of mirror){
+      pane(s*55.06,2.04,k*37.33,28.86,4.08,.18,'#476575');
+      b(s*55.354,10.32,k*37.345,28.482,12.2,.23,limestone);
+      b(s*40.71,8.41,k*34.13,.33,16.82,6.68,limestone);
+    }
     b(s*52.132,16.62,-.06,35.90,.42,76.1,ivory);
     b(s*55.16,16.92,-.13,30.738,.18,74.05,'#d5d2c8');
     for(const [lo,hi] of ends){
@@ -446,8 +468,12 @@ export function buildLibrary(api) {
       side(mid,2.816,-1.5,hi-lo-.575,.103,.251,'#2f393f')
     }
     for(const u of [left-.08,right+.08])side(u,10.35,-2.525,.188,12.991,5.022,limestone);
-    glazing(side,center,1.2,15.69,left-right-.172,15,-4.91,glass,steel,.113);
-    for(let j=0;j<=5;j++)side(center,2.26+j*2.483,-4.584,left-right-.18,.113,.187,steel);
+    glazing(side,center,4.72,15.69,left-right-.172,15,-4.91,glass,steel,.113);
+    for(const k of mirror){
+      glazing(side,center+k*7.302,1.2,4.72,10.63,6,-4.91,glass,steel,.113);
+      side(center+k*7.302,2.26,-4.584,10.64,.113,.187,steel);
+    }
+    for(let j=1;j<=5;j++)side(center,2.26+j*2.483,-4.584,left-right-.18,.113,.187,steel);
     for(const k of mirror){
       side(center+k*4.779,8.448,-4.476,.673,14.265,.668,'#adb6a9');
       side(center+k*6.731,3.732,-4.272,.157,5.033,.442,steel)
@@ -460,7 +486,7 @@ export function buildLibrary(api) {
     for(let j=0;j<17;j++)side(center-11.714+j*1.444,10.124,.719,.019,1.423,.041,'#b7a591');
     for(let j=0;j<7;j++)side(0,(7-j)*.09,j*.37+.14,18.79,(7-j)*.18,.40,stairs);
     side(0,.627,-2.469,18.802,1.222,5.024,stairs);
-    for(let i=-2;i<=2;i++)side(i*3.234,3.274,-4.021,.102,4.103,.199,frame);
+    for(let i=-2;i<=2;i++)if(i!==-1)side(i*3.234,3.274,-4.021,.102,4.103,.199,frame);
     side(0,5.346,-4.015,13.044,.151,.253,frame);
     b(s*55.72,17.28,0,28.3,.33,10.37,'#b2ada7');
     for(const k of mirror){

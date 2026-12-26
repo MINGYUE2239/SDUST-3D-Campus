@@ -82,7 +82,7 @@ function shopping(data,block){
   G.b(0,1.958,.032,w+.016,3.933,.191,'#38505a');
   for(let y of [2.08,6.19,10.59])glazing(G,0,y,.142,w,2.708,Math.max(1,Math.round(w/2.792)),graphite,'天光窗',.085);
   for(let y of [4.37,8.612,13.315])G.b(0,y,.217,w+.07,.163,.663,'#cecabe');
-  if(w>10)for(let j=-w/2+2.11;j<w/2;j+=5.273){
+  if(w>10&&w<40)for(let j=-w/2+2.11;j<w/2;j+=5.273){
    G.disc(j,2.14,.561,.22,.252,4.28,ivory,12);
    if(j<11)aircon(G,j,.39,8.16);
   }
@@ -93,22 +93,71 @@ function shopping(data,block){
  for(let i=-4;i<=4;i++)for(let s of sides)F.b(i*5,14.596,s*8.72,.337,2.666,.324,ivory);
  for(let j=-4;j<=4;j++)F.b(j*5,15.783,0,.47,.514,17.91,ivory);
  for(let i=-2;i<=2;i++)F.b(0,15.791,i*4.35,40.66,.464,.412,ivory);
+ group('钟楼广场／购物广场南廊');
  const G=F.sub(-10,10.59);
- doors(G,0,0,9.18,3.15,8,.37,'#6c7476');
- for(let j=0;j<3;j++)G.b(0,.149+j*.139,1.401-j*.413,13.64,.182,1.566-.148*j,'#b2b1a8');
- G.b(0,4.094,.374,13.98,1.431,.37,'#24516a');
- G.sign('山科大购物广场',0,4.11,.58,12.19,1.39,'#efeee5');
+ G.paving(6.25,2.87,46.883,9.263,.119,'#d7d6cf','石板',6.75);
+ G.paving(6.47,4.16,46.972,4.854,.13,'#c6c3b9','石板',5.233);
+ G.b(0,1.952,.181,7.295,3.14,.524,'#252933');
+ doors(G,0,.446,4.062,2.777,4,.984,'#4a5157');
+ // Bluish green shop name above the entrance, white columns flank the doors.
+ for(let j=0;j<6;j++)G.b(0,.193+j*.148,1.987-j*.177,20.418,.159,3.442-.354*j,'#898a88');
+ const top=.193+.148*5+.0795;
+ const pos=G.xz(0,0);
+ data.shopSteps={x:pos[0],z:pos[1],a:F.a,h:top,w:20.418,steps:6,front:3.708,tread:.354};
+ for(let k of [-1,1])G.block(k*10.193,1.086,.118,2.367);
+ for(let u of [-10.125,-3.838,3.838,11.274,18.79,26.299,33.813]){
+   G.b(u,2.147,.598,.466,4.313,.565,ivory);
+   G.b(u,.784,.602,.492,1.518,.586,'#aaa391');
+   G.block(u,.598,.477,.56)
+ }
+ G.b(0,3.781,.784,7.642,1.132,.549,'#265b70');
+ G.sign('山科大购物广场',0,3.791,1.077,7.289,1.072,'#f3f2ef','#265b70');
+ G.b(7.569,2.055,.089,6.603,1.438,.361,'#38435f');
+ G.sign('luckin coffee',7.051,2.067,.293,5.345,1.031,'#f6f7f8','#353f59');
+ G.sign('瑞幸',10.125,2.342,.294,.887,.514,'#e7e9ee','#353f59');
+ G.sign('咖啡',10.125,1.79,.294,.887,.523,'#e7e9ee','#353f59');
+ G.b(-3.81,6.197,-.16,20.491,2.643,.16,'#84717b');
+ // Curtains and glazing visible in the southwest bay, including the AC units.
+ for(let h of [6.21,10.596]){
+   for(let i=-5;i<11;i++){
+     const u=-.698+2.205*i,w=2.178,shade=h<7?'#977c82':'#867c63';
+     const k=(i+5)%7;
+     if(i<0||k>=4){
+        let H=h<7?2.164:(.382+k*.217);
+        G.b(u,h+1.302-H*.5,-.133,w-.047,H,.029,shade);
+        for(let j=-3;j<=3;j++)G.b(u+j*.299,h+1.302-H*.5,-.103,.038,H,.03,h<7?'#755e68':'#695849')
+     }
+     G.b(u-1.093,h,-.089,.054,2.576,.088,'#2a303d');
+     G.b(u,h+.549,-.054,w+.077,.045,.082,'#2a303d')
+   }
+ }
+ for(let [u,y] of [[-11.26,8.999],[-2.224,8.978],[-.455,9.046],[.576,9.098],[8.617,9.065],[3.901,4.807],[5.123,4.783],[9.56,4.761],[12.227,4.796],[14.075,4.749],[-4.69,1.456]])aircon(G,u,.255,y);
+ for(let u of [-6.144,4.723,13.241])G.b(u,10.765,.102,.061,4.844,.066,'#b59346');
+ for(let u of [-3.38,3.38]){
+    const P=[[-.35,2.067],[0,2.403],[.35,2.067],[0,1.731]];
+    face(P.map(([x,y])=>G.p(x+u,y,.259)),'#a9372a')
+ }
  // Northwest C dining room and the shop meet above the service drive.
  group('钟楼广场／架空过街连廊');
  const L=frame(-414.62,-617.32,.019,block),w=26.68,d=11.45;
- L.b(0,9.107,0,w,8.206,d,brick);L.b(0,4.956,0,w+.06,.38,d+.25,ivory);
+ // Single band of glazing over an open driveway. The three-storey section
+ // continues into a short solid return at the west end.
+ L.b(0,10.012,0,w,6.537,d,brick);L.b(0,6.665,0,w+.06,.292,d+.25,ivory);
  L.b(0,13.29,0,w+.06,.25,d+.26,ivory);
+ L.paving(0,0,w-.26,d-.256,13.426,'#bfbcb9','石板',5.77);
  for(let j of sides){
   let G=L.sub(0,j*d/2,j===1?0:PI);
-  for(let y of [6.794,10.817])glazing(G,0,y,.024,w-.18,2.391,10,'#2b393f','天光窗');
-  G.b(0,8.771,.015,w,.136,.442,'#c7c1b9');
+  G.plane(0,10.058,.013,w,6.452,redBrick,'#efe4d9',w/4.608,1.48);
+  glazing(G,0,10.58,.048,w-.14,2.86,11,'#383b42','天光窗');
+  for(let k=-5;k<=5;k++){
+    const u=k*(w-.14)/11,drop=k%2?.77:1.578;
+    G.b(u,12.014-drop*.5,.096,2.258,drop,.023,k%2?'#aa9973':'#84857f');
+    G.b(u,11.125,.132,2.316,.063,.079,'#363941')
+  }
+  for(let u of [-11.037,-6.179,8.992,11.274])aircon(G,u,.413,8.701);
+  for(let y of [6.936,12.027])G.b(0,y,.06,w,.136,.442,'#c7c1b9');
   for(let i of sides){
-   G.disc(i*8.18,2.418,-1.23,.446,.461,4.86,ivory,16);G.block(i*8.18,-1.23,.89,.89)
+   G.disc(i*8.18,3.299,-1.23,.446,.461,6.598,ivory,16);G.block(i*8.18,-1.23,.89,.89)
   }
  }
 }
@@ -118,13 +167,16 @@ export function clockSquare(data,block){
  shopping(data,block);
  clock(F,block);
  group('钟楼广场／铺地与球形红叶石楠');
- F.paving(-12,15.42,97,60.1,.096,'#d0c9bb','石板',7.2);
+ F.paving(-12,11.862,97,67.216,.096,'#d0c9bb','石板',7.2);
  F.paving(-36.55,-14.93,16.47,43.43,.112,'#c2b4a8','石板',6.12);
  F.paving(0,0,15.79,16.47,.135,'#9c9c7b','草甸',5);
  F.paving(0,0,7.71,7.7,.139,'#a59e8f','石板',7);
  for(let j=0;j<3;j++){
    let G=F.sub(0,0,(j-1)*PI/2);
    G.b(0,.267,8,16.31,.328,.21,'#c0bcb1');
+   // The three planted strips take up the full width of the crowns.
+   // Keep the open side toward the shopping plaza.
+   G.block(0,7.441,16.953,2.569);
    for(let i=-4;i<=4;i++)G.instance('proto_redPom',i*1.813,.162,7.441,1+.053*cos(i),.733*i,.921)
  }
  for(let s of sides){
@@ -132,7 +184,7 @@ export function clockSquare(data,block){
    for(let k of [1,2])F.paving(s*(k===1?12.68:24.62),y,5.62,.068,.118,'#d4ac62');
   }
   for(let j of [9.92,21.84])F.paving(j*s,1,.084,26.23,.121,'#c49955');
-  for(let i=0;i<8;i++)F.instance('proto_tree'+(1+i%3),s*33.28,.092,12+4.5*i,.832,.44*i,1.33);
+  if(s>0)for(let i=0;i<8;i++)F.instance('proto_tree'+(1+i%3),s*33.28,.092,12+4.5*i,.832,.44*i,1.33);
  }
  for(let i=0;i<11;i++)F.paving(-12+i*2.529,24.5,.088,5.5,.119,'#d9b565');
  for(let i=0;i<15;i++)F.paving(-35.43,25+i*.689,5.37,.314,.117,'#ecece6');

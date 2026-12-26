@@ -1,5 +1,7 @@
 // B district. The original canteen and the two short bars on its eastern
 // side are distinct from the new southern extension and the B5 enclosure.
+import {makeB5} from './b-court.mjs';
+import {b1Height} from './b-dimensions.js';
 import {PI,group} from './mesh.mjs';
 import {frame,sides,seeded,clad,rectangle,footprint,redBrick,marble,doors,glazing,keepClear} from './site-kit.mjs';
 import {concrete,white,steel,parapet,bed,entranceSteps,shrubs,zebra} from './streetscape.mjs';
@@ -7,7 +9,7 @@ import {vent,ribbon,portico} from './academic.mjs';
 const fh=3.287,rust='#994d3a',chestnut='#844735',charcoal='#4e5253',plain='#d8d7cc',R=seeded(91355);
 export const bAreaIds=[1005579014,1005579015];
 function slab(F,w,d,n,flat=false){
- let H=fh*n+.297;
+ let H=(flat?b1Height:fh)*n+.297;
  F.block(0,0,w,d);
  clad(F,0,H/2,0,w,H,d,redBrick);
  F.b(0,.426,0,w+.112,.851,d+.156,'#b6ab9e');
@@ -94,10 +96,10 @@ function brickAndBalconies(M,w,short,east,front){
 }
 const edgeTrim='#e1e3da';
 function residenceFront(M,w,n,cols){
- const y0=.237,h=n*fh,W=w-.565,u=W/cols;
+ const y0=.297,h=n*b1Height,W=w-.565,u=W/cols;
  M.plane(0,h/2+y0,.039,W,h,'公寓 · 阳台门窗','#cbd7dc',cols/4,n/3);
  for(let i=0;i<=n;i++){
-   let y=y0+i*fh;
+   let y=y0+i*b1Height;
    M.b(0,y,.677,w+.066,i?.209:.35,1.395,white);
    if(i<n){
      M.plane(0,y+.702,1.274,W,1.127,'阳台 · 护栏','#a7b5bc',cols/2);
@@ -111,10 +113,10 @@ function residenceFront(M,w,n,cols){
    else M.b(x,h*.5+.243,.741,.214,h,1.376,concrete);
  }
 }
-function returns(M,w,n,cols,screen=false){
- const h=fh*n;
+function returns(M,w,n,cols,screen=false,spacing=fh){
+ const h=spacing*n;
  M.plane(0,h*.5+.216,.035,w-.81,h,'教学楼 · 陶砖','#e5d9d4',cols/4,n/3);
- for(let j=0;j<=n;j++)M.b(0,.245+j*fh,.181,w+.089,.165,.329,screen?concrete:'#865141');
+ for(let j=0;j<=n;j++)M.b(0,.245+j*spacing,.181,w+.089,.165,.329,screen?concrete:'#865141');
  for(let i=0;i<=cols;i+=2){
    let x=(i/cols-.5)*(w-.36);
    M.b(x,h*.5+.321,.188,.466,h+.291,.356,rust);
@@ -239,7 +241,8 @@ function oldPair(data,block,c,dest){
 function extension(data,block){
  group('学生生活区／B1东段与两层连廊');
  const F=frame(634.94,-564.56,.006,block),D=18.22,w=63.648,h=slab(F,w,D,6,true);
- footprint(data,'B1 学生公寓东段',rectangle(F,0,0,w,D),[],6,'design');
+ const added=footprint(data,'B1 学生公寓东段',rectangle(F,0,0,w,D),[],6,'design');
+ added.storeyHeight=b1Height;
  const G=F.sub(0,D/2),cols=15;
  residenceFront(G,w,6,cols);
  for(let i=-3;i<=3;i++){
@@ -247,8 +250,8 @@ function extension(data,block){
    G.b(x,h/2+.484,1.333,1.057,h+.795,.993,i%3===0?rust:concrete);
    if(i%3)G.b(x,h*.52,1.859,.581,h*.966,.089,rust);
  }
- for(let j=0;j<=6;j++)G.b(0,.276+j*fh,1.381,w,.301,.584,j===0||j===6?rust:concrete);
- returns(F.sub(0,-D*.5,PI),w,6,16);
+ for(let j=0;j<=6;j++)G.b(0,.276+j*b1Height,1.381,w,.301,.584,j===0||j===6?rust:concrete);
+ returns(F.sub(0,-D*.5,PI),w,6,16,false,b1Height);
  const end=F.sub(w/2,0,PI/2);
  end.plane(0,h*.5,.056,6.912,h-.621,'公寓 · 侧墙','#fff',.5,2);
  end.b(-D*.282,h*.5,.174,.299,h,.396,white);
@@ -257,71 +260,14 @@ function extension(data,block){
  slab(C,23.385,5.236,2,true);
  for(let j of sides){
    let B=C.sub(0,j*2.618,j<0?PI:0);
-   for(let k=0;k<2;k++)ribbon(B,0,1.917+k*fh,.047,21.42,2.219,8,'天光窗',concrete);
+   for(let k=0;k<2;k++)ribbon(B,0,1.917+k*b1Height,.047,21.42,2.219,8,'天光窗',concrete);
    B.b(0,6.981,.195,23.546,.256,.412,white)
  }
- footprint(data,'B1 两层连廊',rectangle(C,0,0,23.385,5.236),[],2,'design');
+ const link=footprint(data,'B1 两层连廊',rectangle(C,0,0,23.385,5.236),[],2,'design');
+ link.storeyHeight=b1Height;
 }
 function b5(data,block){
- group('学生生活区／B5南北楼与下沉庭院');
- const F=frame(721.38,-587.812,.006,block),W=86.172,D=69.341,T=18.045,GAP=D-2*T;
- const courtyard=rectangle(F,0,0,W-2*T,GAP);
- const item=footprint(data,'B5 学生公寓',rectangle(F,0,0,W,D),[courtyard],12,'design');
- item.southLevels=6;
- for(let j of sides){
-  const tall=j<0,n=tall?12:6;
-  const B=F.sub(0,j*(D-T)/2),h=slab(B,W,T,n,true);
-  const M=B.sub(0,j*T/2,tall?PI:0),E=B.sub(0,-j*T/2,tall?0:PI);
-  if(tall){
-   for(let i=0;i<n;i++){
-    let y=2.012+i*fh;
-    M.plane(0,y,.121,W-1.075,2.192,'银边窗','#dce3e4',23);
-    M.b(0,y-1.144,.182,W-1.043,.209,.398,white)
-   }
-   for(let x of [-21.991,-15.145,15.145,21.991]){
-     M.b(x,h*.51,.396,1.184,h*.993,.732,rust);
-     M.b(x,h*.501,.785,.371,h*.986,.062,concrete);
-   }
-   residenceFront(E,W,n,22);
-   for(let k of sides){
-     E.b(k*(W/2-2.251),h*.5,1.532,3.917,h,.556,'#aab5b8');
-     E.plane(k*(W/2-2.251),h*.5,1.836,3.225,h-1.322,'银边窗','#bdcdd3',1,n)
-   }
-   E.b(0,h-.265,1.336,W,1.206,1.012,rust);
-  }else{
-   residenceFront(M,W,n,21);
-   returns(E,W,n,22);
-   clad(M,0,h*.5,1.272,13.549,h,.693,marble);
-   for(let l=1;l<6;l++)glazing(M,0,l*fh+2.036,1.646,11.572,2.256,5,steel,'银边窗',.14);
-   M.b(0,.462,2.654,14.313,.937,2.989,concrete);
-   entranceSteps(M,0,4.127,14.341,6,.122);
-   doors(M,0,1.819,10.425,2.795,10,.926);
-   portico(M.sub(0,1.341),14.524,3.885,4.457);
-   for(let s of sides)M.b(s*6.537,h*.5,1.756,.684,h,.925,white);
-  }
-  for(let k of sides){
-   let end=B.sub(k*W/2,0,k*PI/2);
-   end.plane(0,h*.5,.055,T*.605,h-.904,'公寓 · 侧墙','#ebeef2',3/4,n/3);
-   for(let i=1;i<n;i++)end.b(0,i*fh+.282,.118,T*.69,.226,.207,plain);
-   clad(B,k*17.624,h+1.359,-j*3.728,5.796,2.915,4.381,redBrick);
-  }
-  const A=F.sub(j*(W-T)/2,0,j*PI/2);
-  slab(A,GAP,T,6,true);
-  for(let u of sides){
-   const G=A.sub(0,u*T/2,u<0?PI:0);
-   for(let l=0;l<6;l++){
-     G.plane(0,l*fh+1.973,.051,GAP-.296,2.433,'银边窗','#d1dbdc',10);
-     G.b(0,l*fh+.429,.202,GAP,.708,.512,white)
-   }
-   for(let k=-4;k<=4;k++)G.b(k*GAP/10,9.837,.265,.311,19.634,.445,concrete);
-  }
- }
- // Only represent the exterior court. There is no traversable basement.
- F.paving(0,0,W-2*T,GAP,.106,'#a8a79a','石板',5.18);
- for(let j of sides){
-   for(let n=0;n<3;n++)F.b(0,.224+(2-n)*.087,j*(GAP/2-1.586-.441*n),W-2*T,.522+(2-n)*.182,.599,'#b6ae9e');
-   for(let k=-2;k<=2;k++)bed(F,8.183*k,j*6.696,5.811,6.889,'proto_tree'+(k+3),.816,.131);
- }
+ const F=makeB5(data,block),W=86.172;
  F.paving(0,41.599,W+12.665,13.374,.138,'#d7d6cc','石板',8.87);
  for(let j of sides){
    F.paving(j*49.261,1.156,10.459,84.624,.134,'#c3beb1','石板',6.72);

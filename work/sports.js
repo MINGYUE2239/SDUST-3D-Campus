@@ -57,6 +57,18 @@ export function buildSports(api, data, block) {
     // Alternating lane values make the curves legible at a distant camera scale.
     for(let k=0;k<=8;k++) border(R+lane*k,.166,k===0||k===8?.134:.078,white);
     poly(oval(R-.10),.153,east?'#ae554b':west?'#b06958':'#d8795c','塑胶颗粒',5.719);
+    if(west){
+      // A straight marked apron continues north beyond the tangent.
+      const finish=71.576;
+      tile(-42.431,0,13.268,2*finish,.161,'#bc5948','塑胶颗粒',4.317);
+      for(let j=0;j<=8;j++)line([[-outer+lane*j,-finish+.679],[-outer+lane*j,finish-.679]],.076,.176,bright);
+      for(let t of sides){
+        tile(-41.39,t*64.549,9.817,.073,.189,bright);
+        for(let j=0;j<8;j++)tile(-outer+lane*(j+.5),t*62.617,.238,.059,.19,'#efc957');
+        // Short painted ticks and drainage slots beside the red lanes.
+        for(let j=0;j<84;j++)tile(t*(R-.161),j-41.5,.089,.341,.197,'#743b32');
+      }
+    }
     if(fengyu){
       // West sprint straight continues past both bends. Keep the curved
       // lane paint on top where the two sets of markings meet.
@@ -77,7 +89,7 @@ export function buildSports(api, data, block) {
     // Flush turf, alternating mowing directions and the association-football markings.
     const w=67.33,d=100;
     for(let j=0;j<14;j++)
-      tile(0,(j-6.5)*d/14,w+3.16,d/14+.003,.181,fengyu?(j%2?'#658b3d':'#698f40'):(j%2?'#608f4d':'#77a855'),'运动草坪',4.435);
+      tile(0,(j-6.5)*d/14,w+3.16,d/14+.003,.181,fengyu?(j%2?'#658b3d':'#698f40'):west?(j%2?'#429252':'#7fb33e'):(j%2?'#608f4d':'#77a855'),'运动草坪',4.435);
     for(let s of sides)tile(0,51.331*s,w*.994,2.686,.178,fengyu?'#6c8c40':'#609447','运动草坪',4.435);
     outline(0,0,w,d,.202,.14,bright);
     line([[-w/2,0],[w/2,0]],.19,.202,bright);

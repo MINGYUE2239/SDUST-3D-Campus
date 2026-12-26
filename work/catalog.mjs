@@ -39,7 +39,7 @@ for(let [i,q] of views.entries()){
 }
 const spec={
  head:await cover(join(air,sky.shots.find(k=>k.startsWith('F03_'))+'.jpg'),1416),
- viewer:'打开校园漫游.html',compare:'实拍对照.html',data:rows
+ viewer:'打开校园漫游.html',compare:'实拍对照.html',library:'图书馆导览.html',data:rows
 };
 const html=readFileSync('catalog.html','utf8').replace('__CAMPUS_INDEX__',()=>JSON.stringify(spec).replaceAll('<','\\u003c'));
 writeFileSync('../outputs/校园图册.html',html);

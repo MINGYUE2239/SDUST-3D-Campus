@@ -79,6 +79,9 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){.frame{padding:0 15px}header{height:61px}.identity{font-size:14px;gap:6px;letter-spacing:0}.identity svg{width:26px;height:26px}.tools,.intro p{font-size:12px}.tools{gap:12px}.go{padding:7px 11px;gap:4px}.go svg{width:15px}.banner{min-height:212px;border-radius:10px}#hero{width:100%}
 .intro{padding:20px;width:100%}.hot{font-size:11px;right:14px;top:18px;padding:4px 8px;gap:4px}.hot svg{width:13px;height:13px}.eyebrow{font-size:10px;letter-spacing:2px;gap:7px}.eyebrow:before{width:16px}h1{font-size:32px;margin:18px 0 8px}.search{height:43px;margin-top:18px}.search input{font-size:14px}.filters{padding-top:5px}.bar{gap:17px}.bar button{font-size:14px;padding:10px 0}.number{font-size:11px;margin-left:4px}.result{font-size:12px}.line{gap:6px}.chips button{font-size:12px}
 #grid{gap:17px 12px}.image{border-radius:6px}.tag{font-size:10px;top:6px;left:6px;padding:2px 5px}.overlay{width:24px;height:24px;bottom:6px;right:6px}.overlay svg{width:14px}.tilefoot{margin:5px 0 0;gap:2px}.tilefoot button{min-height:27px;min-width:25px;justify-content:center}.name{font-size:13px}.tilefoot button span{display:none}.tilefoot button svg{width:16px;height:16px}.copy{padding:13px 19px 21px}.copy h2{font-size:20px}.infoHead{padding:9px 16px}.modalFoot span{font-size:11px}footer{font-size:11px}.intro p{letter-spacing:0}}
+#library{font-weight:650;color:#215745}
+@media(max-width:430px){#compare{display:none}}
+@media(max-width:342px){#library{font-size:11px}.tools a.go svg,.identity svg{display:none}}
 @media(max-width:385px){.bar{gap:13px}.bar button{font-size:13px}.line .number{display:none}.tools{gap:8px}.intro{padding:17px}.hot{right:12px;top:14px}}
 @media(prefers-reduced-motion:reduce){.image img{transition:none}.image:hover img{transform:none}}
 </style>
@@ -87,7 +90,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="frame">
 <header>
  <div class="identity"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 28h28M4 26V14h5v12m14 0V14h5v12M9 26V5l7-2 7 2v21M12 8v17m8-17v17M15 8v13m2-13v13m-4 5v-3h6v3"/></svg>山东科技大学<i class="division"></i><small>青岛校区</small></div>
- <div class="tools"><a id="compare">实拍对照</a><a class="go" id="viewer">进入漫游 <svg><use href="#arrow"/></svg></a></div>
+ <div class="tools"><a id="library">图书馆导览</a><a id="compare">实拍对照</a><a class="go" id="viewer">进入漫游 <svg><use href="#arrow"/></svg></a></div>
 </header>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="arrow" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol><symbol id="about" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.2"/></symbol></svg>
 <main>
@@ -106,7 +109,7 @@ body:has(dialog[open]){overflow:hidden}
  <div id="grid"></div>
  <div id="empty" hidden>当前筛选下没有找到匹配地点<button id="reset">清除搜索和筛选</button></div>
 </main>
-<footer><span>非官方室外模型 · 图片均为模型截图。楼号标注「估位」时，仍需现场确认。</span><span>地图 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · <a href="https://doi.org/10.6084/m9.figshare.27992417">CMAB</a> · USGS · Poly Haven</span></footer>
+<footer><span>非官方模型 · 本页为室外视角，馆内另见图书馆导览。<a id="lowerCompare">实拍对照 ↗</a></span><span>地图 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · <a href="https://doi.org/10.6084/m9.figshare.27992417">CMAB</a> · USGS · Poly Haven</span></footer>
 </div>
 <dialog aria-labelledby="title" id="details">
  <div class="infoHead"><span id="type"></span><button id="close" aria-label="关闭资料"><svg viewBox="0 0 20 20"><path d="M5 5l10 10m-10 0L15 5"/></svg></button></div>
@@ -119,9 +122,9 @@ body:has(dialog[open]){overflow:hidden}
  </div>
 </dialog>
 <script>
-const {data,viewer,compare,head}=__CAMPUS_INDEX__;
+const {data,viewer,compare,library,head}=__CAMPUS_INDEX__;
 const $=id=>document.getElementById(id);
-$('viewer').href=viewer;$('compare').href=compare;$('hero').src=head;$('lake').href=viewer+'?flight=3';
+$('viewer').href=viewer;$('library').href=library;$('lowerCompare').href=compare;$('compare').href=compare;$('hero').src=head;$('lake').href=viewer+'?flight=3';
 const modes=['全部','步行','航拍','公寓'],match=(r,v)=>v==='全部'||(v==='步行'?r.kind!=='航拍':v==='公寓'?r.kind==='楼号'||/学生公寓|区公寓/.test(r.name)&&r.kind!=='航拍':v===r.kind);
 let mode='全部',chip='不限';
 function filterRow(node,names,selected,update,totals=false){

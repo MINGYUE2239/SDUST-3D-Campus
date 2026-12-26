@@ -1,6 +1,8 @@
 // Common surface evaluator for the GLB, walking controller and regression checks.
 // Mapzen's SRTM samples are surface heights. Keep the main courts level. Blend
 // graded terraces into the sampled ridge, not into the library, pond or pitch.
+import {pavingHeight} from './paving-height.js';
+import {b5,inCourt} from './b-dimensions.js';
 import {approachLevel} from './library-approach.js';
 import {bridgeLevel} from './river.js';
 import relief from './geo/relief.json' with {type:'json'};
@@ -27,7 +29,7 @@ export const flagCourt={half:25.88,south:-186.8,north:-214.75,count:6,run:2.52,r
 function flagCourtLevel(x,z){
  const c=flagCourt;
  if(z<c.north)return 0;
- return c.rise*clamp(1-max(z-c.south,abs(x)-c.half)/c.run,0,1)
+ return (c.rise+.072+.006)*clamp(1-max(z-c.south,abs(x)-c.half)/c.run,0,1)
 }
 export function grade(x,z){
  if(x>=-446)return 0;
@@ -70,13 +72,16 @@ function platformHeight(data,x,z){
    if(hypot(u,v)<m.r+.06)return m.h
  }
  let y=0;
- for(let [a,b,w,d,h,run,theta=0,side=0] of data.platforms||[]){
+ for(let [a,b,w,d,h,run,theta=0,side=0,toe=0] of data.platforms||[]){
    if(abs(x-a)>w+d+run||abs(z-b)>d+w+run)continue;
    let dx=x-a,dz=z-b,u=dx*cos(theta)-dz*sin(theta),v=dx*sin(theta)+dz*cos(theta);
    if(abs(u)>w*.5+.03)continue;
    if(side===1&&v<-d*.5||side===-1&&v>d*.5)continue;
    let q=abs(v)-d*.5;
-   y=max(y,h*clamp(1-q/max(run,.001),0,1))
+   // A ramp often ends on a paved threshold, not terrain zero. Carry
+   // that last few centimetres out onto the flat paving, then ease off.
+   const base=toe*(1-S(run,run+.76,q));
+   y=max(y,base+(h-base)*clamp(1-q/max(run,.001),0,1))
  }
  return y
 }
@@ -127,13 +132,46 @@ export function trailLevel(data,x,z,h){
  return best
 }
 export function levelAt(data,x,z){
+ const shop=data.shopSteps;
+ if(shop&&abs(x-shop.x)<11&&abs(z-shop.z)<5){
+   const ex=x-shop.x,ez=z-shop.z,c=cos(shop.a),s=sin(shop.a);
+   const u=ex*c-ez*s,v=ex*s+ez*c;
+   if(abs(u)<shop.w/2&&v>=0&&v<shop.front+.048){
+      return .116+(shop.h-.116)*clamp((shop.front-v)/(shop.steps*shop.tread),0,1)
+   }
+ }
+ const cafe=data.scholar;
+ if(cafe&&x< -426.8&&x> -475&&z>-586&&z< -549){
+   const u=x-cafe.x,v=z-cafe.z,d=hypot(u,v)-cafe.r;
+   const theta=(Math.atan2(u,v)-cafe.heading)*180/Math.PI;
+   for(let q of cafe.portals)if(abs(theta-q.a)<q.span&&d<=q.d+.028){
+     return grade(x,z)+cafe.ground+(cafe.plinth-cafe.ground)*clamp((q.d-d)/(cafe.steps*cafe.tread),0,1)
+   }
+ }
+ const deck=data.highStand;
+ if(deck&&abs(z-deck.center[1])<=deck.end+.049){
+    const u=abs(z-deck.center[1]),v=x-deck.center[0];
+    if(v>=deck.back-.067&&v<=deck.front+.04){
+       const t=u<=deck.half?1:clamp((deck.front-v)/deck.run,0,1);
+       return grade(x,z)+deck.base+(deck.top-deck.base)*t
+    }
+ }
+ if(data.b5Court&&abs(x-b5.x)<27&&abs(z-b5.z)<19){
+   const [a,b]=inCourt(x,z),v=abs(b),u=abs(a);
+   if(u<b5.courtWidth/2&&v<b5.courtDepth/2){
+     const d=b5.courtWidth/2-u;
+     const depth=v>2.31?1:clamp((d-clamp(d-11*.334,0,1.52))/(22*.334),0,1);
+     return b5.patio-depth*b5.drop
+   }
+   if(u<=(b5.w-2*b5.t)/2&&v<=(b5.d-2*b5.t)/2)return b5.patio
+ }
  if(x>464&&x<554&&z< -544&&z> -599){
    const d=hypot(x-509,z+585),w=abs(x-509);
    const pad=.17*S(44.79,44.26,w)*S(-544.562,-545.172,z)*S(-598.799,-598.243,z);
    return pad+.491*clamp((30.246-d)/1.04,0,1)*clamp((13.856-w)/1.143,0,1)*clamp((z+562)/1.413,0,1)
  }
  for(const [l,r,back,front,h,run,n=1,landing=0] of data.stairs){
-  if(x>l&&x<r&&z>=back&&z<=front)return approachLevel(front-z,run,h,n,landing);
+  if(x>l&&x<r&&z>=back&&z<=front)return max(pavingHeight(data,x,z),approachLevel(front-z,run,h,n,landing));
  }
  if(abs(x)<14.3&&z<-473&&z>-476) return clamp((z+476)*1.08/2.7,0,1.08);
  if(abs(x)>70&&abs(x)<77.56&&abs(z+433)<9.4) return clamp((77.56-abs(x))*.486,0,1.26);
@@ -148,5 +186,5 @@ export function levelAt(data,x,z){
      trail=max(trail,.249*S(1.62,.94,hypot(x-a-dx*s,z-b-dz*s)))
    }
  }
- return trailLevel(data,x,z,grade(x,z)+max(trail,platformHeight(data,x,z),deckSurface(data,x,z)))
+ return trailLevel(data,x,z,grade(x,z)+max(trail,platformHeight(data,x,z),deckSurface(data,x,z),pavingHeight(data,x,z)))
 }

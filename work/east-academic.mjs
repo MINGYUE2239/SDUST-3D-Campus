@@ -12,11 +12,11 @@ function mark(data,id,name,n){
  const a=data.buildings.find(q=>q.id===id);
  a.tags.name=name;a.tags['building:levels']=String(n);return a
 }
-function stair(data,F,w,l,n=5){
+function stair(data,F,w,l,n,name){
   const h=.088+n*.142;
   F.b(0,h*.5,l*.5,w,h,l,concrete);
   entranceSteps(F,0,l,w-.04,n,.088,.142,.342);
-  (data.platforms??=[]).push([...F.xz(0,l*.5),w,l,h,n*.345,F.a,1]);
+  (data.platforms??=[]).push([...F.xz(0,l*.5),w,l,h,n*.342,F.a,1,.088,name,n]);
   for(let s of sides){
     F.b(s*(w*.5+.239),h*.5+.126,l*.5,.478,h+.235,l,ash);
     F.b(s*(w*.5+.244),h+.239,l*.5,.498,.077,l+.116,rim);
@@ -220,7 +220,7 @@ function lecture(data,block){
    A.b(x,20.665,-4.693,.313,.35,5.345,al)
  }
  group('J5 逸夫教学楼／玻璃门厅与双排廊柱');
- const landing=stair(data,C,39.18,9.226,8);
+ const landing=stair(data,C,39.18,9.226,8,'J5');
  C.g(0,4.783,.085,43.644,8.323,.114,'#26363a');
  const metal='#383e40',glaze='#bfced3';
  // Thirteen lower lights between the inner piers. Four groups above.
@@ -320,7 +320,7 @@ function j7(data,block){
    for(let i=0;i<4;i++)bed(A,s*(12.284+7.196*i),11.484,5.624,5.695,'proto_treePlane'+i%2,.885);
    A.paving(s*18.902,5.526,36.461,7.719,.101,'#dcd4c5','石板',5.926)
  }
- const base=stair(data,A,10.732,4.37,4);
+ const base=stair(data,A,10.732,4.37,4,'J7');
  doors(A,0,.341,8.981,3.441,8,base);
  glazing(A,0,5.673,.28,8.997,3.146,5,steel,'天光窗');
  A.paving(0,13.694,19.628,21.944,.104,'#e1dcd1','石板',6.1);
@@ -338,7 +338,7 @@ function j9(data,block){
    A.b(s*15.479,5.163,.989,9.727,.185,2.033,grey);
    for(let k=0;k<3;k++)bed(A,s*(16.55+k*7.664),7.821,6.23,9.538,'proto_treePlane'+k%2,.876)
  }
- const landing=stair(data,A,21.124,2.632,6);
+ const landing=stair(data,A,21.124,2.632,6,'J9');
  glazing(A,0,11.566,.095,18.643,17.655,15,'#486172','天光窗');
  for(let i=0;i<11;i++)A.b(0,4.266+i*1.543,.203,18.553,.06,.162,'#6c8592');
  for(let s of sides)A.b(s*7.132,12.059,.284,.144,16.211,.319,'#455c68');
@@ -419,7 +419,7 @@ function j13(data,block){
    for(let i=0;i<3;i++)A.plane(3.21*s,4.34+i*4.044,.202,.859,2.792,'天光窗')
  }
  const L=F.sub(-4.036,.525);
- const floor=stair(data,L,15.516,2.58,4);
+ const floor=stair(data,L,15.516,2.58,4,'J13');
  doors(L,0,.272,15.47,3.619,10,floor,al);
  for(let i=0;i<=5;i++)L.b((i-2.5)*3.095,2.328,.792,.416,3.911,1.231,white);
  L.b(0,4.639,.924,15.823,.359,1.572,white);

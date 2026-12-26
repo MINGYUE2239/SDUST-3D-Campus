@@ -62,6 +62,10 @@ scene.name = '山东科技大学 · 青岛校区'
 scene.unit_settings.system = 'METRIC'
 scene.unit_settings.scale_length = 1
 scene.render.engine = 'BLENDER_EEVEE_NEXT'
+scene.eevee.shadow_pool_size = '1024'
+scene.eevee.shadow_resolution_scale = .82
+scene.eevee.gtao_distance = 1.18
+scene.eevee.gtao_quality = .68
 scene.view_settings.view_transform = 'Standard'
 scene.view_settings.look = 'None'
 scene.render.resolution_x = 1920
@@ -84,6 +88,13 @@ def folder(path):
         target.children.link(c)
         category[path] = c
     return category[path]
+
+
+interior = '11 · 图书馆室内'
+
+
+def library_floor(n):
+    return interior + f'/{int(n):02d}F · ' + ('公共空间' if int(n) <= 8 else '上部可见构造')
 
 
 def category_for(label):
@@ -130,11 +141,20 @@ for obj in originals:
         obj['视点编号'] = q['index']
         if q['estimated']:
             obj['说明'] = '位置为推估'
+        if q['kind'] == '馆内':
+            obj['楼层'] = q['floor']
+            obj['室内点位'] = q['room']
+            obj['参考场景'] = q['reference'] or '补充视角'
+            path += f"/{q['floor']:02d}F · 馆内镜头"
         if obj.name.startswith('F000'):
             principal = obj
     elif obj.name in placements:
         path = '90 · 原型库'
         masters[obj.name] = obj
+    elif label == '图书馆室内':
+        _, number, layer, *_ = obj.get('kind', obj.name).split('／')
+        obj['楼层'] = int(number)
+        path = library_floor(number) + f'/{number}F · {layer}'
     else:
         path = category_for(label) + '/' + label
     col = folder(path)
@@ -150,7 +170,7 @@ for c in list(bpy.data.collections):
         bpy.data.collections.remove(c)
 
 
-def scatter(template, rows):
+def scatter(template, rows, floor=None):
     code = template.name.removeprefix('proto_')
     group = '乔木' if code.startswith('tree') else '灌木与花坛' if code.startswith('bush') or code.endswith('Pom') else '山林' if code.startswith('ridge') else '公共设施与景观'
     mesh = bpy.data.meshes.new('点位 · ' + code)
@@ -169,7 +189,12 @@ def scatter(template, rows):
         attr.data.foreach_set('vector', values)
     mesh.update()
     obj = bpy.data.objects.new(code + ' · ' + str(len(rows)) + ' 处', mesh)
-    folder('80 · 植被及设施实例/' + group).objects.link(obj)
+    if floor:
+        obj['楼层'] = floor
+        obj.name = f'{floor:02d}F · ' + obj.name
+        folder(library_floor(floor) + f'/{floor:02d}F · 家具与构件').objects.link(obj)
+    else:
+        folder('80 · 植被及设施实例/' + group).objects.link(obj)
     obj['原型'] = template.name
     obj['数量'] = len(rows)
     mod = obj.modifiers.new('按原始坐标放置', 'NODES')
@@ -198,7 +223,14 @@ def scatter(template, rows):
 
 
 for k, rows in placements.items():
-    scatter(masters[k], rows)
+    if k.startswith('proto_lib'):
+        floors = defaultdict(list)
+        for row in rows:
+            floors[row['extras']['floor']].append(row)
+        for number, placements_on_floor in floors.items():
+            scatter(masters[k], placements_on_floor, number)
+    else:
+        scatter(masters[k], rows)
 folder('90 · 原型库').hide_render = True
 folder('90 · 原型库').hide_viewport = True
 
@@ -206,6 +238,81 @@ for mat in bpy.data.materials:
     mat.use_backface_culling = False
     if not mat.node_tree:
         continue
+    # Approximate diffuse bounce from the ceiling lights only on interior finishes.
+    # Use the imported albedo so vertex tint and artwork are retained in Eevee.
+    if mat.name.startswith('室内 · ') and not mat.name.startswith(('室内 · 清玻璃', '室内 · 窗景', '室内 · 照明')):
+        node = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if node:
+            base_color = node.inputs['Base Color']
+            if base_color.is_linked:
+                mat.node_tree.links.new(base_color.links[0].from_socket, node.inputs['Emission Color'])
+            else:
+                node.inputs['Emission Color'].default_value = base_color.default_value
+            node.inputs['Emission Strength'].default_value = .046
+            if base_color.is_linked:
+                tree = mat.node_tree
+                color = base_color.links[0].from_socket
+                ao = tree.nodes.new('ShaderNodeAmbientOcclusion')
+                ao.location = (node.location.x-630, node.location.y-686)
+                ao.inputs['Distance'].default_value = 1.24
+                ao.samples = 6
+                mix = tree.nodes.new('ShaderNodeMixRGB')
+                mix.location = (node.location.x-247, node.location.y-270)
+                mix.blend_type = 'MULTIPLY'
+                mix.inputs[0].default_value = .68
+                tree.links.new(color, mix.inputs[1])
+                tree.links.new(ao.outputs[0], mix.inputs[2])
+                tree.links.new(mix.outputs[0], base_color)
+                if mat.name.startswith(('室内 · 木皮', '室内 · 木地板', '室内 · 抛光砖', '室内 · 织物', '室内 · 米黄石材')):
+                    wood = '木' in mat.name
+                    empty = tree.nodes.new('ShaderNodeTexCoord')
+                    empty.location = (node.location.x-1380, node.location.y-1110)
+                    vec = tree.nodes.new('ShaderNodeVectorMath')
+                    vec.operation = 'MULTIPLY'
+                    vec.inputs[1].default_value = (1., 1., 17.) if wood else (1., 1., 1.)
+                    vec.location = (node.location.x-1170, node.location.y-1110)
+                    grain = tree.nodes.new('ShaderNodeTexNoise')
+                    grain.location = (node.location.x-955, node.location.y-1110)
+                    grain.inputs['Scale'].default_value = 3 if wood else 197 if '织物' in mat.name else 4.58
+                    grain.inputs['Detail'].default_value = 3.95
+                    grain.inputs['Roughness'].default_value = .63
+                    grain.inputs['Distortion'].default_value = .14
+                    surface = tree.nodes.new('ShaderNodeMixRGB')
+                    surface.location = (node.location.x-575, node.location.y-1110)
+                    surface.blend_type = 'MULTIPLY'
+                    surface.inputs[0].default_value = .31 if wood else .21
+                    tree.links.new(empty.outputs['Object'], vec.inputs[0])
+                    tree.links.new(vec.outputs[0], grain.inputs['Vector'])
+                    tree.links.new(grain.outputs[0], surface.inputs[2])
+                    tree.links.new(color, surface.inputs[1])
+                    tree.links.new(surface.outputs[0], mix.inputs[1])
+                    if '抛光砖' in mat.name:
+                        # Anchor tile joints to Blender metres, across all
+                        # disconnected pieces of the same polished floor.
+                        xyz = tree.nodes.new('ShaderNodeNewGeometry')
+                        xyz.location = (node.location.x-1165, node.location.y-1640)
+                        tiles = tree.nodes.new('ShaderNodeTexBrick')
+                        tiles.label = '大厅抛光砖 · 900 mm（推估）'
+                        tiles.location = (node.location.x-931, node.location.y-1570)
+                        tiles.offset = 0.0
+                        tiles.inputs['Scale'].default_value = 1.0
+                        tiles.inputs['Brick Width'].default_value = .90
+                        tiles.inputs['Row Height'].default_value = .90
+                        tiles.inputs['Mortar Size'].default_value = .00275
+                        tiles.inputs['Mortar Smooth'].default_value = .028
+                        tiles.inputs['Color1'].default_value = (1., .99, .97, 1.)
+                        tiles.inputs['Color2'].default_value = (.941, .937, .926, 1.)
+                        tiles.inputs['Mortar'].default_value = (.407, .412, .435, 1.)
+                        tree.links.new(xyz.outputs['Position'], tiles.inputs['Vector'])
+                        glaze = tree.nodes.new('ShaderNodeMixRGB')
+                        glaze.label = '地面接缝'
+                        glaze.blend_type = 'MULTIPLY'
+                        glaze.inputs[0].default_value = .82
+                        glaze.location = (node.location.x-343, node.location.y-1014)
+                        tree.links.new(surface.outputs[0], glaze.inputs[1])
+                        tree.links.new(tiles.outputs[0], glaze.inputs[2])
+                        tree.links.new(glaze.outputs[0], mix.inputs[1])
+                        node.inputs['Roughness'].default_value = .246
     for n in mat.node_tree.nodes:
         if n.type == 'TEX_IMAGE' and n.image:
             n.interpolation = 'Linear'
@@ -254,10 +361,14 @@ def install_hemisphere():
     tree.links.new(u, uv.inputs[0])
     tree.links.new(v, uv.inputs[1])
     tex = node('TexImage', 'Kloofendal · Poly Haven CC0', -661, 491)
-    sky = bpy.data.images.load(str(Path(__file__).parent / 'skylight.jpg'))
-    sky.name = 'skylight.jpg'
-    sky.pack()
+    # Pack the JPEG from memory. Setting just Image.filepath_raw after
+    # loading from disk would retain an absolute path in ImagePackedFile.
+    jpeg = (Path(__file__).parent / 'skylight.jpg').read_bytes()
+    sky = bpy.data.images.new('skylight.jpg', width=1, height=1, alpha=False)
+    sky.source = 'FILE'
     sky.filepath_raw = '//textures/skylight.jpg'
+    sky.pack(data=jpeg, data_len=len(jpeg))
+    assert sky.packed_file.data == jpeg and sky.size[0] == 4 * sky.size[1]
     tex.image = sky
     tex.extension = 'REPEAT'
     tree.links.new(uv.outputs[0], tex.inputs['Vector'])
@@ -317,6 +428,38 @@ o = bpy.data.objects.new('东南日照', sun)
 folder('00 · 镜头与日光').objects.link(o)
 o.location = (300, -240, 540)
 o.rotation_euler = Vector((-.67, .46, -1)).to_track_quat('-Z', 'Y').to_euler()
+# One luminaire per large zone, with a short falloff to avoid lighting other floors.
+for storey, (alt, h) in enumerate(zip((.6, 6, 12, 17, 22, 27, 32, 37), (4.24, 4.97, 4.13, 4.13, 4.13, 4.13, 4.13, 4.13)), 1):
+    centres = [(x, z) for x in (-21, 0, 21) for z in (-21.8, .1, 19.5) if x or z or storey in (1, 2, 8)]
+    if storey <= 3:
+        centres.extend((x, z) for x in (-51, 51) for z in (-13., 7.))
+    for i, (x, z) in enumerate(centres):
+        a = bpy.data.lights.new(f'{storey:02d}F · 漫射灯组 {i+1:02d}', 'AREA')
+        a.energy = 232 if storey != 2 else 216
+        a.shape = 'RECTANGLE'
+        a.size, a.size_y = 16, 14
+        a.color = (1, .964, .894)
+        a.use_custom_distance, a.cutoff_distance = True, 14.5
+        a.use_shadow = False
+        a.specular_factor = .14
+        light = bpy.data.objects.new(a.name, a)
+        light.location = (x, 433-z, alt+h)
+        folder(library_floor(storey) + f'/{storey:02d}F · 室内布光').objects.link(light)
+# The rising seating bowl reaches the height of the floor above. The three
+# fittings are assigned to the same editable collection as its stage.
+for j, (z, w, d, e) in enumerate([(9.4, 13, 6.3, 540), (17.8, 23, 10, 520), (29.5, 22.6, 11, 479)]):
+    name = ('台口', '前排', '后排')[j]
+    a = bpy.data.lights.new('1F · 报告厅' + name, 'AREA')
+    a.energy = e
+    a.shape = 'RECTANGLE'
+    a.size, a.size_y = w, d
+    a.color = (1, .847, .679) if j == 0 else (1, .927, .852)
+    a.use_custom_distance, a.cutoff_distance = True, 14
+    a.use_shadow = False
+    a.specular_factor = .14
+    light = bpy.data.objects.new(a.name, a)
+    light.location = (54.93, 433-z, 10.35)
+    folder(library_floor(1) + '/01F · 室内布光').objects.link(light)
 bpy.ops.object.select_all(action='DESELECT')
 bpy.context.view_layer.update()
 for screen in bpy.data.screens:
@@ -342,9 +485,12 @@ for screen in bpy.data.screens:
         reg.view_rotation = principal.matrix_world.to_quaternion()
         reg.view_perspective = 'PERSP'
 
-bpy.data.texts.new('关于青岛校区.txt').write(f"""山东科技大学 · 青岛校区室外模型
+bpy.data.texts.new('关于青岛校区.txt').write(f"""山东科技大学 · 青岛校区与图书馆室内
 长度单位为米。X 轴大致向东，Y 轴从南大门指向北门，Z 轴向上。
-在“00 · 镜头与日光”中可选 {len(camera_info)} 个镜头。F 开头为航拍，P 为步行，D 为公寓楼号，L 为图书馆近景。
+在“00 · 镜头与日光”中可选 {len(camera_info)} 个镜头。F 开头为航拍，P 为步行，D 为公寓楼号，L 为图书馆近景，I 为馆内镜头。
+“11 · 图书馆室内”按楼层分组。1 至 8 层为公共空间，9 层以上只延续中庭可见的上部结构。
+对照学校“美丽科大云浏览”的图书馆室内公开场景和校方照片建模。实景参考 https://yyl.sdust.edu.cn/ 。
+层高依据公开项目资料。墙位、功能分区、报告厅座席、通道和家具按照片估计。仅供虚拟漫游，请勿据此定位或施工。
 按小键盘 0 切换到相机视图。选中相机后按 Ctrl + 小键盘 0 切换活动相机。
 在“80 · 植被及设施实例”中选中点位物体，进入编辑模式即可移动单个点。隐藏的“90 · 原型库”保存共用几何。
 天空贴图 Kloofendal 48d Partly Cloudy (Pure Sky)，Greg Zaal 和 Jarod Guest，Poly Haven CC0

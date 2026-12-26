@@ -1,3 +1,6 @@
+import polygonClipping from 'polygon-clipping';
+import earcut from 'earcut';
+import {b5,excavation} from './b-dimensions.js';
 import {grade,horizon} from './terrain.js';
 import {group,face,batches,instances,tone,hypot,sin,cos} from './mesh.mjs';
 // Coordinates at which a terrace changes grade are explicit vertices. Uniform
@@ -8,6 +11,26 @@ export function buildTerrain(areaTexture){
  group('地形／西区与笔架山');
  const xs=ordered([-1830,-1580,-1298,-1286,-1261,-1229,-1217,-1210,-1159,-1148,-1092,-1090,-1079,-1021,-1010,-953,-947,-940,-878,-875,-864,-802,-788,...axis(-1200,-748,3.25),-746,-687,-679,-637,-615,-607,-606,-584,-568,-553,-515,-498,-483,-468,-446,-435,1220]);
  const zs=ordered([-1024,-721,-645,-637,-627,-620,-606,-592,-576,-553,...axis(-553,-523,3),-495,-482,...axis(-482,78,3.23),96,127,360,400]);
+ // Cut only the flat triangles below the court. Preserve the original terrain
+ // outside them and its UV registration with the surrounding orthophoto.
+ const well=excavation();
+ function clipCourt(tri){
+   if(tri.some(p=>Math.abs(p[1]+.029)>.0001)||
+     [-1,1].some(s=>tri.every(p=>s*(p[0]-b5.x)>20)||tri.every(p=>s*(p[2]-b5.z)>11)))return [tri];
+   const shapes=polygonClipping.difference([tri.map(([x,,z])=>[x,z])],[well]);
+   const result=[];
+   for(let q of shapes){
+     const rings=q.map(v=>v.slice(0,-1)),vertices=rings.flat();
+     let n=0;const holes=rings.map(r=>(n+=r.length)).slice(0,-1);
+     const idx=earcut(vertices.flat(),holes);
+     for(let i=0;i<idx.length;i+=3){
+       const [a,b,c]=idx.slice(i,i+3).map(k=>vertices[k]);
+       const ccw=(b[0]-a[0])*(c[1]-a[1])>(b[1]-a[1])*(c[0]-a[0]);
+       result.push((ccw?[a,c,b]:[a,b,c]).map(([x,z])=>[x,-.029,z]))
+     }
+   }
+   return result
+ }
  function patch(X,Z,height,material){
   let row;
   for(let z of Z){
@@ -16,8 +39,10 @@ export function buildTerrain(areaTexture){
     let a=row[i-1],b=items[i-1],c=items[i],d=row[i];
     for(let pts of [[a,b,c],[c,d,a]]){
      const [col,tex,sc=1]=material(pts);
-     if(tex===areaTexture.name){face(pts,col,tex,pts.map(([x,y,z])=>areaTexture.uv(x,z)));continue}
-     if(col)face(pts,col,tex,tex?pts.map(([x,y,z])=>[x/sc,(z+y*.29)/sc]):undefined);
+     for(const piece of clipCourt(pts)){
+       if(tex===areaTexture.name){face(piece,col,tex,piece.map(([x,y,z])=>areaTexture.uv(x,z)));continue}
+       if(col)face(piece,col,tex,tex?piece.map(([x,y,z])=>[x/sc,(z+y*.29)/sc]):undefined);
+     }
     }
    }
    row=items

@@ -1,3 +1,4 @@
+import {starSquare,drum,roofDetails,courtNorth} from './student-center.mjs';
 // North entrance, north-south pedestrian sequence and the Student Activity Center.
 // Survey references: yyl.sdust.edu.cn (北门、尤洛卡、大学生活动中心、繁星广场),
 // waiyu.sdust.edu.cn/info/1038/10274.htm (southern elevation).
@@ -100,41 +101,8 @@ function uroica(data,block){
  group('尤洛卡广场／十字步道与四分绿地');
  const F=frame(0,-840.5,0,block);
  keepClear(data,[[0,-841,72,67],[0,-785,73,75]]);
- F.paving(0,0,73.8,58,.096,'#eee9e2','广场拼花',9.6);
- F.paving(0,52,55,59,.093,'#fdfbf6','广场拼花',9.6);
- for(let r of [4.8,6.1,21.1,25.35,28.8])F.line(arc(0,0,r,0,2*PI,92),r<9?.156:.38,.114,r<9?'#ac7e74':'#938779');
- F.poly(arc(0,0,5.99,0,2*PI,51),.108,'#e3d8cb','石板',5.1);
- for(let k=0;k<4;k++){
-  const C=F.sub(0,0,PI/2*k);
-  let p=arc(0,0,20.64,.247,PI/2-.247,16).concat([[8.81,5.045],[6.39,6.35],[5.047,8.79]]);
-  solid(C,p,.103,.261,'#748e49','#b1afa2','草甸',4.6);
-  let ring=arc(0,0,19.86,.304,PI/2-.304,17).concat([[9.02,5.91],[6.96,6.97],[5.91,9],[5.93,18.91]]);
-  shrubs(C,ring,.89,'proto_bush2',.242,.827);
-  for(let i of [.472,1.07])C.instance('proto_redPom',sin(i)*16,.25,cos(i)*16,1.493,R()*3,1.55);
-  for(let r of [12,15,18])C.instance('proto_greenPom',sin(.756)*r,.247,cos(.756)*r,.887,R()*6,.769);
-  for(let i=0;i<6;i++){
-   let a=.15+i*.254;
-   C.disc(sin(a)*24.88,.379,cos(a)*24.88,.244,.33,.571,concrete,12);
-   C.disc(sin(a)*24.88,.694,cos(a)*24.88,.211,.244,.088,'#e9e7df',12)
-  }
-  C.instance('proto_lamp',16.54,.11,14.58,.94);
-  C.instance('proto_bench',18.66,.115,11.665,1,PI+.974)
- }
+ courtNorth(F);
  plaqueRock(F,-11.05,-14.55,'尤洛卡广场',3.55,2.015,1.414,'#837e73','#b83319',2.576,.25);
- for(const j of sides){
-   for(let i=0;i<9;i++){
-     let z=29.45+i*5.999;
-     bed(F,j*6.463,z,4.56,5.26,'proto_treePlane'+(i%2),.915+R()*.189);
-     if(i%2===0)F.instance('proto_bench',3.69*j,.096,z,1,-j*PI/2);
-     if(i%3===1)F.instance('proto_lamp',9.37*j,.093,z,.998,j*PI/2)
-   }
-   for(let i=0;i<12;i++){
-    let z=-20+i*8.455;
-    bed(F,j*(i<6?32.49:24.5),z,3.4,5.2,'proto_tree'+(i%2?3:1),.94+R()*.188);
-   }
-   F.line([[j*10.38,27],[j*10.38,81]],.28,.108,ash);
-   F.line([[j*15.83,27],[j*15.83,81]],.206,.108,'#b99182');
- }
 }
 function residences(data,block){
  // A18–21: two residential bars separated by a top-lit circulation spine.
@@ -208,11 +176,8 @@ function residences(data,block){
 function clubhouse(data,block){
  const H=frame(-.62,-702.51,0,block);
  keepClear(data,[[0,-687,101,82],[0,-745,90,47]]);
+ starSquare(H,data);
  group('大学生活动中心／繁星广场与南立面');
- H.paving(0,18.716,79,43.36,.101,'#f9f1eb','石板',6);
- for(let i=-4;i<=4;i++)H.paving(7.21*i,18.64,.207,43.15,.112,'#b78572');
- for(let i=0;i<6;i++)H.paving(0,7.203*i+1.89,78.98,.185,.115,'#c3967d');
- H.paving(0,-9.31,101,28,.081,'#dbcabb','石板',7.9);
  const h=13.29;
  clad(H,0,h/2,-10,17.82,h,19.89,redBrick);
  H.block(0,-10,17.82,19.89);
@@ -220,8 +185,19 @@ function clubhouse(data,block){
  for(let i of [-5.44,-1.047,1.047,5.44]){
   for(let j of [0,1,2]){
     let y=2.45+j*4;
-    H.plane(i,y,.018,1.67,2.24,'天光窗');
-    H.b(i,y-1.151,.074,1.816,.083,.225,concrete)
+    if(j===0){
+      if(i<0&&i> -3)doors(H,0,.099,3.512,2.581,4,.931,'#565752');
+      if(Math.abs(i)>4)H.plane(i,2.672,.013,1.69,1.898,'天光窗');
+      continue
+    }
+    const ht=j===2?1.531:1.902;
+    H.plane(i,y,.018,1.67,ht,'天光窗');
+    H.b(i,y-ht*.5-.036,.074,1.816,.083,.225,concrete);
+    if(Math.abs(i)>4){
+       H.b(i,9.154,.385,.856,.56,.462,'#dfdbd3');
+       H.link([i-.128,9.153,.568],[i-.128,9.153,.657],.173,'#7a8285',12);
+       for(let v of [-.089,0,.093])H.b(i-.128,9.153+v,.669,.313,.013,.031,'#afb1a9')
+    }
   }
  }
  for(let s of sides){
@@ -230,10 +206,8 @@ function clubhouse(data,block){
  }
  clad(H,0,9.471,.624,16.56,1.664,1.29,redBrick);
  H.b(0,9.543,1.37,10.878,1.348,.254,'#44423e');H.b(0,9.546,1.508,10.71,1.216,.064,'#292828');
- H.b(0,.479,5.315,23.41,.864,9.531,'#aa9a89');
- H.paving(0,5.317,23.43,9.52,.928,'#f2e7de','石板',5.5);
- entranceSteps(H,0,10.08,14.84,6,.117,.135,.396);
- (data.platforms??=[]).push([-.62,-697.193,23.43,9.52,.928,2.412]);
+ roofDetails(H);
+ group('大学生活动中心／南翼红砖窗带');
  const outline=[];
  for(let s of sides){
    const A=H.sub(9.4*s,-.52,.285*s),W=34.08,d=14.47,u=W*.5*s;
@@ -248,71 +222,53 @@ function clubhouse(data,block){
      C.b(-s*4.943,9.584,.711,.436,9.369,2.87,white);
      C.b(0,9.584,.946,10.086,.441,1.961,brick);
      glazing(C,0,11.48,.069,9.31,2.48,4,'#55585b','天光窗',.115);
-     C.disc(0,11.575,1.622,.077,.081,3.94,'#dcdbd8',9);
-     // Projecting tripartite brick bays with a continuous white frame below.
+     // Three canopies per wing, with a different double window at the end.
+     C.b(0,12.847,1.018,8.882,.249,1.905,'#eeece5');
+     C.b(0,12.751,1.896,8.853,.184,.213,'#c5c2ba');
+     C.b(0,11.281,1.728,.112,2.96,.145,white);
+     C.b(0,9.816,1.126,9.765,.105,1.814,'#575451');
      C.b(0,4.735,.358,9.614,8.66,.728,'#944332');
      C.plane(0,4.637,.748,9.613,8.486,redBrick,'#fff',2.489,2.18);
-     for(let k=0;k<8;k++){
-       let xx=(k-3.5)*1.151;
-       C.plane(xx,6.932,.769,.996,2.778,'银边窗');
-       if(i||k>5)C.plane(xx,2.171,.77,.983,2.762,'银边窗')
-     }
-     for(let k=-4;k<=4;k++)C.b(k*1.151,4.475,1.011,.157,8.221,.583,white);
-     for(let j of [3.635,5.474,8.386])C.b(0,j,1.01,9.346,.155,.64,white);
-     if(!i){
-       C.b(0,2.127,1.336,9.178,3.885,.325,brick);
-       doors(C,0,1.539,7.23,3.307,6,.358);
-       C.b(0,3.991,2.343,10.382,.286,2.295,white);
-       entranceSteps(C,0,1.699,8.04,2)
+     if(i<2){
+       for(let k=0;k<8;k++){
+         let xx=(k-3.5)*1.151;
+         for(let y of [2.171,6.932]){
+           C.plane(xx,y,.769,.996,2.778,'银边窗');
+           for(let z of [-.702,.653])C.b(xx,y+z,.884,.981,.056,.116,'#c1c1be')
+         }
+       }
+       for(let k=-4;k<=4;k++){
+          if(s<0)C.b(k*1.151,4.475,1.011,.157,8.221,.583,white);
+          else for(let y of [2.171,6.932])C.b(k*1.151,y,1.011,.157,2.865,.583,white)
+       }
+       for(let y of [.783,3.635,5.474,8.386])C.b(0,y,1.01,9.346,.155,.64,white);
+       if(s>0){
+         C.b(0,4.531,1.306,10.514,.17,1.289,'#aaa498');
+         C.b(0,4.976,1.882,10.467,.71,.122,'#8a4433')
+       }
+     }else{
+       for(let dx of sides)for(let y of [2.332,6.621]){
+         const u=dx*1.912;
+         glazing(C,u,y,.849,3.306,2.154,3,'#c1c0bd','银边窗',.109);
+         for(let s of sides){
+           C.b(u+s*1.754,y,1.016,.207,2.536,.511,white);
+           C.b(u,y+s*1.169,1.016,3.625,.191,.511,white)
+         }
+       }
      }
      const D=A.sub(x,-d,PI);
      for(let l=0;l<3;l++)glazing(D,0,l*4.25+2.36,.047,8.8,2.43,4,steel,'砖楼窗',.081)
    }
    const E=A.sub(s*W,-d*.5,s*PI/2);
    for(let l=0;l<3;l++)for(let j of sides)E.plane(j*3.67,2.43+l*4.21,.046,3.62,2.56,'天光窗');
-   for(let i=0;i<2;i++){
-     let x=i?32.87:22.62;
-     bed(H,s*x,32.461,8.95,8.59,'proto_treePlane'+i,1.087);
-     shrubs(H,[[s*(x-4.4),28.67],[s*(x+4.4),28.67]],.842);
-     H.instance('proto_bench',s*x,.112,27.672,1,PI);
-     bed(H,s*42.55,6+i*13,6.783,10.68,'proto_tree'+(i+3),1.152);
-   }
    for(let i=0;i<5;i++){
     bed(H,46.04*s,-15+i*12.516,3.176,3.17,'proto_treePlane'+(i%2),.965);
     if(i%2)H.instance('proto_lamp',44.57*s,.095,-12+i*12.516,1.02);
    }
  }
- const hall=frame(0,-742.844,0,block),r=17.38,stations=56;
- group('大学生活动中心／北侧圆形礼堂');
- hall.paving(0,0,69,42,.082,'#ebdfce','石板',8);
- hall.disc(0,6.255,0,r,r,12.51,'#9c5340',stations);
- hall.disc(0,.53,0,r+.27,r+.27,.886,ash,stations);
- for(const y of [4.22,8.992,12.45])hall.disc(0,y,0,r+.22,r+.22,.32,concrete,stations);
- arcSegments(hall,0,0,r+.024,0,Math.PI*2,stations,(C,w,i)=>{
-  for(let j=0;j<3;j++)C.plane(0,2.37+j*4.02,.018,w+.03,3.845,redBrick,'#f7eee7',.539,1);
-  if(i%7<5)C.plane(0,10.445,.067,w*.756,1.473,'天光窗');
-  if(i%7===5)C.b(0,6.322,.154,.43,12.34,.42,'#b8715b');
-  if(i%7===0){
-    doors(C,0,.111,w*.939,2.836,2,.229);
-    C.b(0,3.383,.895,w*1.6,.184,1.88,concrete)
-  }
- });
- for(let i=0;i<stations;i++){
-  let a=i*2*PI/stations,b=(i+1)*2*PI/stations;
-  const P=(t,s,y)=>hall.p(s*sin(t),y,s*cos(t));
-  const rings=[[r+.64,12.666],[16.4,13.013],[12.216,13.505],[6.01,14.038],[1.62,14.237]];
-  for(let j=1;j<rings.length;j++){
-    let m=rings[j-1],n=rings[j];
-    face([P(a,...m),P(b,...m),P(b,...n),P(a,...n)],i%2?'#81afbf':'#81b6c8');
-    hall.link([sin(a)*m[0],m[1]+.042,cos(a)*m[0]],[sin(a)*n[0],n[1]+.042,cos(a)*n[0]],i%4===0?.101:.052,i%4===0?'#d7e1df':'#4e8298',4)
-  }
- }
- hall.disc(0,14.407,0,1.566,1.681,.496,'#dde2df',28);
- for(let i=0;i<8;i++){
-  const a=i*PI*.25;
-  hall.disc(10.374*sin(a),13.921,10.374*cos(a),.521,.512,.915,'#6c858a',8);
-  hall.disc(10.374*sin(a),14.416,10.374*cos(a),.46,.725,.231,white,8);
- }
+ const hall=frame(0,-742.844,0,block),r=17.38;
+ drum(hall,r);
+ group('大学生活动中心／北侧连廊');
  for(let s of sides){
   // An elevated link and its actual supports leave the passage at ground level open.
   const V=frame(22.019*s,-733.742,-.831*s,block);

@@ -56,10 +56,17 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  await snap('07_漫游界面',false);
  await p.click('#cycle');const time=(await stats()).time;await delay(930);check((await stats()).time>time,'自动昼夜');
  await p.click('#resetEnv');await key('t');
- await key('2');await delay(250);await p.keyboard.down('Shift');await p.keyboard.down('w');await delay(3900);await p.keyboard.up('w');await p.keyboard.up('Shift');await delay(250);
+ await key('2');await delay(250);await p.keyboard.down('Shift');await p.keyboard.down('w');
+ await p.waitForFunction(()=>window.campusStats.position[2]<-396.49,null,{timeout:15000});
+ await p.keyboard.up('w');await p.keyboard.up('Shift');await delay(250);
  const coordinates=(await stats()).position;result.door=coordinates;
- check(Math.abs(coordinates[1]-7.77)<.12&&coordinates[2]<-399&&coordinates[2]>-401,'登上 6 米平台并停在门外');
+ check(Math.abs(coordinates[1]-7.77)<.12&&coordinates[2]<-396.4&&coordinates[2]>-399.84&&!(await stats()).hall,'登上 6 米平台并停在门外');
  await key('Space');await delay(260);check((await stats()).jump>0,'跳跃');await delay(1000);check((await stats()).jump===0,'落地');
+ await p.keyboard.down('w');
+ await p.waitForFunction(()=>window.campusStats.hall?.f===2&&window.campusStats.position[2]<-402,null,{timeout:18000});
+ await p.keyboard.up('w');await delay(250);
+ const entry=await stats();result.entry=entry.position;
+ check(entry.hall?.f===2&&Math.abs(entry.position[1]-7.77)<.05,'从南台阶步行穿过二层正门');
  await key('f');await delay(260);check((await stats()).mode==='fly','F 航拍');await key('f');await delay(280);check((await stats()).mode==='walk','F 回到步行');
  await key('m');
  for(const [term,list] of [

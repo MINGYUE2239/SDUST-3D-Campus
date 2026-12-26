@@ -14,6 +14,7 @@
 - [周边建筑轮廓及屋顶对照数据](work/geo/cmab.json)来自 Zhang、Zhao 与 Long（2025）发布的 [CMAB](https://doi.org/10.6084/m9.figshare.27992417)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。使用[山东分幅镜像](https://huggingface.co/datasets/DannHiroaki/China-Building-Footprints-CMAB-Mirror/blob/main/README.md)中的 `processed_2781_20240920_all`，对局部轮廓进行裁切、投影转换和简化，部分高度为估计。[预处理代码](work/geo/neighborhood.py)分别输出 CMAB 与 OpenStreetMap 数据。
 - [宿舍楼号记录](work/geo/residences.json)参考 Qsx753698 拍摄的[校园平面图](https://commons.wikimedia.org/wiki/File:SDUST_campus_plan.jpg)和[校园导览图](https://commons.wikimedia.org/wiki/File:SDUST_campus.jpg)（2016 年 3 月 14 日，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）。项目据此辨认楼号和相对位置，未打包原始照片。具体推算范围见[核对记录](SURVEY.md)。
 - 天空取自 Greg Zaal 和 Jarod Guest 的 [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)，按 [CC0](https://polyhaven.com/license) 使用。仓库内为压缩后的天空贴图。
+- 图书馆平层和细部的参考为[美丽科大云浏览](https://yyl.sdust.edu.cn/)“图书馆室内”、[校方照片](https://jijian.sdust.edu.cn/info/1151/2529.htm)及[项目层高资料](https://www.governbond.org.cn/uploadFiles/37/attachFiles/202503/46bc9354-2985-4aab-816f-ddde340eb178.pdf#page=7)。图书馆导览包含模型截图、手工标记与参考链接，不附原始全景或活动照片。叠加的用户照片只在当前页面处理。图书封面、提示牌、展板和显示屏图案为简化重绘。详见[馆内说明](LIBRARY.md)。
 - 校园实景仅用于观察和估算。外观参考资料及未核实部分见[建模说明](MODELING.md)。仓库中的预览图由三维场景渲染生成。
 - 首版宣传片《漫步山科大》配乐采用原创编曲和 [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound) 的 CC0 钢琴与尼龙吉他单音采样。环境音通过脚本合成。
 

@@ -42,6 +42,23 @@ for(let p of [[peakX,peakZ],[peakX+3,peakZ-1]]){
  assert(jump<.25,'Steep descent '+jump);
  returns.push({metres:+trip.length.toFixed(1),step:+jump.toFixed(3)})
 }
-const result={returns,origin:[0,-324],destinations:report.length,checks,worstStep:+step.toFixed(3),longest:+worst.toFixed(2),seconds:+((performance.now()-start)/1000).toFixed(2)};
+const stage=data.places.find(q=>q.name==='繁星广场舞台'),stageRuns=[];
+if(stage){
+ const dest=[stage.x,stage.z];
+ for(const p of [[0,52],[-30,-665],[31,-665],[0,-867]]){
+   for(const [a,b] of [[p,dest],[dest,p]]){
+     const line=plan(a,b);assert(line,'Stage route missing: '+a+' -> '+b);
+     const run=walkCurve(line,data,test);let old=levelAt(data,...a),rise=0;
+     for(let m=0;m<run.length;m+=.07){
+       const v=run.at(m),y=levelAt(data,...v);
+       assert(!test(...v),'Blocked stage path '+v);
+       rise=Math.max(rise,Math.abs(y-old));old=y
+     }
+     assert(rise<.222,'Stage step too steep');
+     stageRuns.push({a,b,metres:+run.length.toFixed(1),step:+rise.toFixed(3)})
+   }
+ }
+}
+const result={returns,stageTrips:stageRuns.length,origin:[0,-324],destinations:report.length,checks,worstStep:+step.toFixed(3),longest:+worst.toFixed(2),seconds:+((performance.now()-start)/1000).toFixed(2)};
 console.log(result);
-writeFileSync('../outputs/paths.json',JSON.stringify({...result,report},null,2));
+writeFileSync('../outputs/paths.json',JSON.stringify({...result,report,stageRuns},null,2));
