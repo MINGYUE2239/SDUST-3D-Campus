@@ -80,8 +80,10 @@ try{
    }
  }
  await tap('[data-f="0"]');
- for(const [term,n] of [['报告厅',4],['闸机',1],['木楼梯',1],['I012',1],['找不到的地方',0]]){
-   await one('#term').fill(term);assert.equal(await one('.card:visible').count(),n,term)
+ for(const [term,n] of [['报告厅',4],['闸机',1],['木楼梯',2],['I013',1],['摄影展廊',1],['外文图书',1],['找不到的地方',0]]){
+   await one('#term').fill(term);assert.equal(await one('.card:visible').count(),n,term);
+   if(term==='木楼梯')assert.deepEqual(await p.locator('.card:visible').evaluateAll(v=>v.map(el=>el.dataset.room).sort()),['eaststair','woodstair']);
+   if(term==='I013')assert.equal(await one('.card:visible').getAttribute('data-room'),'atrium')
  }
  await tap('#clear');
  // Exercise the actual embedded images and independent comparison geometry.

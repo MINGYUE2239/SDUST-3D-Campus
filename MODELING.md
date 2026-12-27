@@ -41,9 +41,9 @@ npm.cmd run pages
 ~~~
 
 - `build` 在 `outputs` 下生成校园 GLB、视角清单和单文件漫游，同时检查模型和行走路线。`survey` 按导出的网格顶点重新计算照片投影和屋顶匹配，更新 `SURVEY.md`。
-- `library:glb` 直接提取校园 GLB 里的图书馆外观、前庭、楼层、家具和 66 台相机。保留原始网格，根节点平移到馆内局部基准。`test:glb` 用 glTF Validator 校验两份 GLB，报告中包含文件的 SHA-256 摘要。
-- `test:hall` 检查入口净空、地面、楼梯、路径和馆内遮挡。`test:hall-web` 用离线浏览器检查进出馆、导航和手机布局。参见[馆内操作与精度说明](LIBRARY.md)。
-- `hall:shots` 使用实际浏览器导出 56 个漫游截图、44 个 4∶3 取景和 5 个构造视角，分别保存在 `outputs/hall-shots` 、`outputs/hall-aligned` 和 `outputs/hall-structure`。`hall:gallery` 将模型截图与核对点编入 `图书馆导览.html`。`test:gallery` 检查链接、各组投影、离线对照与不同宽度的屏幕布局。
+- `library:glb` 直接提取校园 GLB 里的图书馆外观、前庭、楼层、家具和 73 台相机。保留原始网格，根节点平移到馆内局部基准。`test:glb` 用 glTF Validator 校验两份 GLB，报告中包含文件的 SHA-256 摘要。
+- `test:hall` 检查入口净空、地面、楼梯、路径和馆内遮挡。逐区检查基于实际网格，沿路线核对头顶、脚下与两侧肩宽。东西两处玻璃门按漫游中的开合角度测试。`test:hall-web` 用离线浏览器检查进出馆、导航和手机布局。参见[馆内操作与精度说明](LIBRARY.md)。
+- `hall:shots` 使用实际浏览器导出 63 个漫游截图、44 个 4∶3 取景和 5 个构造视角，分别保存在 `outputs/hall-shots` 、`outputs/hall-aligned` 和 `outputs/hall-structure`。`hall:gallery` 将模型截图与核对点编入 `图书馆导览.html`。`test:gallery` 检查链接、各组投影、离线对照与不同宽度的屏幕布局。
 - `compare` 导出各机位的模型图和对照页。`catalog` 使用 `test:atlas` 和 `test:sites` 的浏览器截图生成图册。全量截图耗时较长，请等待命令运行结束。
 - `test:yan` 核对砚湖红亭、汀步和湖岸路线。`yan:shots` 输出 5 组模型取景。`yan:gallery` 生成导览，`test:yan-gallery` 检查链接、屏幕布局并自动走入亭内。见[砚湖说明](YAN-LAKE.md)。
 - `pages` 把漫游数据按最多 24 MiB 的有效载荷分片到 `docs/assets`，逐段回读并比对摘要，在 `docs/index.html` 引用这些相对路径。已有图册、对照页、图书馆与砚湖导览会转换成 `docs/catalog.html`、`docs/compare.html`、`docs/library.html`、`docs/lake.html`。发布时保留整个 `docs` 目录。若模型有修改，应先重新生成各项截图和网页。
@@ -76,7 +76,7 @@ $blender = 'C:/Program Files/Blender Foundation/Blender 4.4/blender.exe'
 & $blender --background --factory-startup --python-exit-code 1 --python check-library-glb.py
 ~~~
 
-校园工程有 47 台航拍、192 台步行与楼号、56 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 56 个室内和 10 个外景取景，启动在时间轴第 12 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
+校园工程有 47 台航拍、192 台步行与楼号、63 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 63 个室内和 10 个外景取景，启动在时间轴第 13 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
 
 ## 整理可分发文件
 

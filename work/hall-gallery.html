@@ -260,7 +260,7 @@ input[type=range]{width:100%;min-width:0;accent-color:#b07341;cursor:ew-resize}
 </main>
 <footer id="sources">
  <section><h3>关于这座馆</h3>
-  <p>这里展示的是模型截图。44 个视点对应学校云浏览的室内场景，另有 3 个中庭、3 个报告厅和 6 个二层室内补充机位。选择楼层可查看位置图和镜头朝向。点击图片即可在该位置开始漫游。点击「比对」可查看按照片推算的取景和核对点，也可以在本机叠加实拍照片。</p>
+  <p>这里展示的是模型截图。44 个视点对应学校云浏览的室内场景，另有 19 个补充机位，可走进研讨室和新书区，查看两侧木阶梯、中庭悬梯及展廊。选择楼层可查看位置图和镜头朝向。点击图片即可在该位置开始漫游。点击「比对」可查看按照片推算的取景和核对点，也可以在本机叠加实拍照片。</p>
   <p>模型以米为单位，层高参考项目资料。隔墙、通道、座位和家具位置按照片推估。9 至 13 层仅表现从中庭可见的部分，地下层未建模。请勿用于现场导航或施工。</p>
  </section>
  <section><h3>公开资料</h3>
@@ -330,7 +330,7 @@ const descriptions=[
  '从不同方位进入借阅区，比较高层的窗边席、书架列阵与灯带。',
  '在中庭上方的冥想空间停留，也可以到报刊阅览区和东侧阅览区。'
 ];
-const evidence=q=>q.ref?'云浏览参考':q.f===1?'校方活动照参考':q.facts.from?'室内补充视角':'中庭补充视角';
+const evidence=q=>q.ref?'云浏览参考':q.facts.from?'室内补充视角':q.f===1?'校方活动照参考':'中庭补充视角';
 const gallery=document.createDocumentFragment();
 let choice=0,floor=0;
 function feature(j){
@@ -346,7 +346,7 @@ for(let i=0;i<=8;i++){
  const el=document.createElement('button');el.textContent=i?i+'F':'全部';el.dataset.f=i;
  el.setAttribute('aria-label',i?i+' 层':'全部楼层');el.onclick=()=>{floor=i;filter(true)};$('floors').append(el)
 }
-const words={main:'二层 门禁 闸机 入口 大门',atrium:'中庭 大厅 总台 服务',woodstair:'木楼梯 阶梯',quiet:'静心 中庭',art:'书画展',news:'报纸 期刊',vessel:'雕塑',cinema:'电影院 视听 204',window:'展示',academy:'书院 国学',paint:'书画展 画苑 画院',studio:'203',brain:'206',share:'209',micro:'210',n4:'401',s4:'403',n5:'501',w5:'504',e5:'502',s5:'503',n6:'601',w6:'604',e6:'602',s6:'603',n7:'701',e7:'702',s7:'703',w7:'704',archive:'302',lightwell:'天井 天窗 中庭',stairs:'中庭 楼梯 台阶'};
+const words={main:'二层 门禁 闸机 入口 大门',atrium:'中庭 大厅 总台 服务',woodstair:'木楼梯 阶梯',quiet:'静心 中庭',art:'书画展',news:'报纸 期刊',vessel:'雕塑',cinema:'电影院 视听 204',window:'展示',academy:'书院 国学',paint:'书画展 画苑 画院',studio:'203',brain:'206',share:'209',micro:'210',n4:'401',s4:'403',n5:'501',w5:'504',e5:'502',s5:'503',n6:'601',w6:'604',e6:'602',s6:'603',n7:'701',e7:'702',s7:'703',w7:'704',archive:'档案',room302:'302 新书 借阅室',room8:'小组 研讨 08',eaststair:'木楼梯 阶梯',photo3:'摄影 展览',westshow:'展台 展览',artreturn:'艺术 展廊',foreign:'外文 南区',lightwell:'天井 天窗 中庭',stairs:'中庭 楼梯 台阶'};
 const clean=s=>s.toLowerCase().replace(/\s+/g,'').replace('圖','图');
 for(const q of data){
  const el=document.createElement('article');

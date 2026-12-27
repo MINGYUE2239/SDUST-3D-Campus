@@ -87,7 +87,7 @@ export function gatePier(){
   for(const k of sides)box(-64.553+.94*k,.022,-2.442,.028,.011,2.706,iron,metal);
   const w=2.187;
   beam(-68.817,z,x-w/2,z,h,milk,.153);
-  beam(x+w/2,z,well.start,z,h,milk,.153);
+  beam(x+w/2,z,-54.131,z,h,milk,.153);
   box(x,(h+2.506)/2,z,w,h-2.506,.189,milk);
   box(x,2.462,z,w+.201,.107,.298,'#d4b996',wood);
   for(const k of sides){
@@ -135,7 +135,7 @@ export function stairReturn(start){
   pier(-60.263,4.759,h,1.609,1.483);
   mapBoard(1,-59.909,3.946,PI,false,true);
   fire(-60.683,3.994,PI);
-  beam(start,sv.wall-well.center,start,-4.731,h,milk,.161);
+  beam(start,sv.wall-well.center+4.563,start,-4.731,h,milk,.161);
   flush(start-.092,-9.864,-H,1.456,'#e3c892',true);
   box(start-.213,1.933,-9.854,.015,.095,.229,blue);
   // Small illuminated safety marker at the stair toe.

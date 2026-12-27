@@ -1,15 +1,19 @@
 // Envelopes for the podium and the tower, built from the same storey heights
 // as library.js. Areas not evidenced above level 8 are return galleries only.
+import {bridgeHalf} from './hall-section.js';
 import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,face,cylinder,instance,mark,zone,spot,ramp,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
  pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards,print} from './hall-kit.mjs';
 
-import {westWell as well,stairLayout,span} from './hall-section.js';
+import {westWell as well,eastWell,sideWell,westCourts,stairLayout,span,wingAxis,wingWidth,stairX} from './hall-section.js';
 export const clear=f=>f===1?3.76:f===2?4.32:f===3?3.53:f===4?3.48:f<12?3.56:3.03;
 export function beam(x1,z1,x2,z2,height,colour=milk,w=.17,kind=flat,y=0){
   const x=(x1+x2)/2,z=(z1+z2)/2;
   if(Math.abs(x1-x2)>.001&&Math.abs(z1-z2)>.001)throw Error('Only orthogonal walls in plan');
-  solid(x,y+height/2,z,Math.abs(x1-x2)||w,height,Math.abs(z1-z2)||w,colour,kind);
+  // A suspended header has no footprint. Actual headroom is tested
+  // separately against the exported web triangles.
+  const draw=y>=2.1?box:solid;
+  draw(x,y+height/2,z,Math.abs(x1-x2)||w,height,Math.abs(z1-z2)||w,colour,kind);
   if(height>1.4&&y===0)box(x,.058,z,Math.abs(x1-x2)||w+.032,.116,Math.abs(z1-z2)||w+.032,'#aeaaa2',metal);
 }
 export function pier(x,z,h,w=1.14,d=w){
@@ -157,19 +161,15 @@ function arcade(n){
   band(X,S,-X,S,depth,lower&&n!==8||bridge,wood,n===4||n===9);
   band(-X,S,-X,N,depth,true,wood,n===3||n===9);
   band(X,N,X,S,depth,true,wood,n===3||n===9);
-  const right=bridge?8.5:0;
+  const right=bridge?bridgeHalf:0;
   if(lower){
     // Leave only the landing throats and the centre bridge open.
     for(let s of sides){
       const z=s<0?N:S,holes=[];
       if(bridge)holes.push([-right,right]);
       if(s<0){
-        const end=stairLayout(n-1).end;
-        holes.push([end-span/2,end+span/2])
-      }
-      if(n<8&&s<0){
-        const x=stairLayout(n).start;
-        holes.push([x-span/2,x+span/2])
+        holes.push([stairX-span/2,stairX+span/2]);
+        if(n===3)for(let k of sides)holes.push([k*wingAxis-wingWidth/2,k*wingAxis+wingWidth/2])
       }
       let left=-X;
       for(let [x1,x2] of holes.sort((a,b)=>a[0]-b[0])){
@@ -179,14 +179,18 @@ function arcade(n){
       rail(left,z,X,z);
     }
     if(bridge){
-      slab(-right,N,right,S,boards);
+      const {outer,a}=stairLayout(7),L=outer-span/2,R=stairX+span/2;
+      slab(-right,N,L,N+span,boards);slab(R,N,right,N+span,boards);
+      slab(-right,N+span,right,S,boards);
+      rail(L,N,L,N+span);rail(L,N+span,stairX-span/2,N+span);
+      rail(L,N,stairX-span/2,N);
       for(const s of sides)rail(s*right,N,s*right,S);
-      zone('冥想空间',0,-1.5,17,20.1)
+      zone('冥想空间',0,-1.5,2*right,S-N)
     }
   }
   for(const s of sides)rail(s*X,N,s*X,S);
-  for(const x of [-7.98,7.98])for(const z of [N-1.33,S+1.33])pier(x,z,h,1.03,1.04);
-  for(const s of sides)for(const z of [-5.78,2.78])pier(s*16.77,z,h,1.08,1.08);
+  if(above)for(const x of [-7.98,7.98])for(const z of [N-1.33,S+1.33])pier(x,z,h,1.03,1.04);
+  for(const s of sides)for(const z of [-5.78,2.78])pier(s*(X+.55),z,h,1.04,1.02);
   if(above){
     // On 9F and above only the return galleries are visible from the
     // meditation bridge. Opaque lower timber panels meet a clear glass rail.
@@ -277,32 +281,95 @@ function outer(n){
         if(n===1)beam(-68.73,-.731,-68.73,well.north,h);
         westWindow(n)
       }else if(n===1){
-        bay(s*68.73,-20.79,31.47,h,-s*H);
-        bay(s*68.73,17.93,37.15,h,-s*H)
+        // The foyer builds its own double-height mullions and side returns.
+        bay(s*68.73,-21.449,30.142,h,-s*H);
+        bay(s*68.73,22.245,28.55,h,-s*H)
+      }else if(n===2){
+        bay(s*68.73,-21.449,30.142,h,-s*H,true);
+        bay(s*68.73,22.245,28.55,h,-s*H,true)
       }else bay(s*68.73,0,73.08,h,-s*H,true)
     }
   }
+}
+// Cut the same horizontal openings in the floor above and the lid below.
+// A rectangular decomposition prevents invisible slabs in the walk mesh.
+function between(x1,z1,x2,z2,openings,build){
+  const zs=[...new Set([z1,z2,...openings.flatMap(q=>[q[1],q[3]]).filter(z=>z>z1&&z<z2)])].sort((a,b)=>a-b);
+  for(let i=1;i<zs.length;i++){
+    const a=zs[i-1],b=zs[i];
+    let l=x1;
+    for(const [x,n,u,s] of openings.filter(q=>q[1]<b&&q[3]>a&&q[0]<x2&&q[2]>x1).sort((a,b)=>a[0]-b[0])){
+      if(x>l)build(l,a,x,b);
+      l=Math.max(l,u)
+    }
+    if(l<x2)build(l,a,x2,b)
+  }
+}
+function cutCourts(h){
+  const mat=vinyl,depth=levels[3]-levels[2]-clear(2);
+  for(const bounds of [[-68.94,-36.78,-41,36.78],[-41,-29.59,-31.04,23.21]]){
+    between(...bounds,westCourts,(x,z,u,v)=>slab(x,z,u,v,mat));
+    // The middle aperture has its own dark coffer above the broad steps.
+    between(...bounds,[westCourts[1]],(x,z,u,v)=>ceiling(x,z,u,v,h,'strip',3.085,true))
+  }
+  for(const [l,n,r,s] of westCourts){
+    band(l,n,r,n,depth,false,wood);band(r,n,r,s,depth,false,wood);
+    band(r,s,l,s,depth,false,wood);band(l,s,l,n,depth,false,wood);
+    mark('挑空',(l+r)/2,(n+s)/2,'void')
+  }
+  const [l,n,r,s]=westCourts[1],wid=r-l,d=s-n,z=(s+n)/2;
+  box((l+r)/2,h+.123,z,wid,.245,d,'#302b2b');
+  for(let j=0;j<=24;j++){
+    const x=l+wid*j/24;
+    box(x,h-.104,z,.173,.208,d+.02,'#483128',wood);
+    box(x,h-.212,z,.185,.016,d+.02,'#896148',wood);
+    if(j%6===5)continue;
+    for(let k of [-2.672,-.901,.901,2.672]){
+      cylinder(x,h-.248,z+k,.128,.062,'#716550',12,metal);
+      cylinder(x,h-.281,z+k,.114,.012,'#fffdf2',16,lamp)
+    }
+  }
+  for(let k of [n,s])box((l+r)/2,h-.297,k,wid,.174,.21,'#704a32',wood)
+}
+export function westLids(){
+  const h=clear(2);
+  const lid=(x,z,u,v)=>ceiling(x,z,u,v,h,'white',3.143);
+  between(-68.94,-36.78,-41,well.north,[westCourts[0]],lid);
+  between(-68.94,well.south,-41,36.78,[westCourts[2]],lid)
 }
 function wings(n){
   const h=clear(n),mat=n===3?vinyl:tile;
   room(n,'裙楼');
   for(const s of sides){
     const lo=s===1?31.04:-41,hi=s===1?41:-31.04;
+    if(n===3&&s<0){cutCourts(h);continue}
     slab(lo,-29.59,hi,23.21,mat);
-    ceiling(lo,-29.59,hi,23.21,h,'strip',3.08,true);
+    if(n===2&&s<0)between(lo,-29.59,hi,23.21,[westCourts[1]],(x,z,u,v)=>ceiling(x,z,u,v,h,'strip',3.08,true));
+    else ceiling(lo,-29.59,hi,23.21,h,'strip',3.08,true);
     const a=s===1?41:-68.94,b=s===1?68.94:-41;
-    const offset=s<0?well.center:0;
+    const offset=s<0?well.center:eastWell.center;
     slab(a,-36.78,b,offset-4,mat);
     if(n===2&&s===1){
       // The two-storey lecture hall fills the south-east podium. The only
       // open gallery is on the foyer side. A rail closes its three edges.
-      band(41,-2.853,68.94,-2.853,1.528,false,marble);
-      band(41,23.21,41,-2.853,1.484,false,marble);
+      band(41,eastWell.north,68.94,eastWell.north,1.528,false,marble);
+      band(41,23.21,41,eastWell.south,1.484,false,marble);
+      band(41,eastWell.north,41,eastWell.south,1.484,false,marble);
       mark('报告厅上空',54.9,20,'void')
     }else slab(a,offset+4,b,36.78,mat);
     if(s===1){
-      slab(a,-4,b,n===2?-2.853:4,mat);
-      if(n!==1)ceiling(a,-4,b,4,h,'strip',3.05,true)
+      if(n!==2)slab(a,eastWell.north,b,eastWell.south,mat);
+      else{
+        slab(a,eastWell.north,eastWell.end,eastWell.south,mat);
+        rail(a,eastWell.south,eastWell.end,eastWell.south);
+        rail(eastWell.end,eastWell.north,b,eastWell.north);
+        rail(a,eastWell.south,a,23.21);
+        ceiling(41,eastWell.north,59.635,eastWell.south,h,'slats',2.184,true);
+        ceiling(59.635,eastWell.north,68.94,eastWell.south,h,'strip',1.977,true);
+        ceiling(41,eastWell.south,64.458,4.442,h,'strip',2.834);
+        ceiling(64.458,eastWell.south,68.94,7.931,h,'strip',1.955)
+      }
+      if(n===3)ceiling(a,eastWell.north,b,eastWell.south,h,'strip',3.05,true)
     }else frame(0,offset,0,()=>{
       if(n===1)slab(a,-4,b,4,mat);
       else{
@@ -314,29 +381,16 @@ function wings(n){
         band(well.end,4,well.end,-4,depth,n===2,marble)
       }
       box((a+well.rear)/2,h+.111,0,well.rear-a,.201,8.021,'#e9e8e5',soffit);
-      ceiling(well.end,-4,b,4,h,'white',2.8);
-      if(n===3){
-        // Dark illuminated coffers spanning the two galleries, looking upward
-        // from the wood stair. Their narrow light rows run across the void.
-        const len=well.end-well.rear,mid=(well.rear+well.end)/2;
-        box(mid,h+.125,0,len,.245,8.12,'#2a2421');
-        for(let j=0;j<=20;j++){
-          const x=well.rear+len*j/20;
-          box(x,h-.104,0,.173,.208,8.063,'#483128',wood);
-          box(x,h-.212,0,.185,.016,8.064,'#896148',wood);
-          if(j%6===5)continue;
-          for(let z of [-2.672,-.901,.901,2.672]){
-            cylinder(x,h-.248,z,.128,.062,'#716550',12,metal);
-            cylinder(x,h-.281,z,.114,.012,'#fffdf2',16,lamp);
-            cylinder(x,h-.3,z,.074,.03,'#ddecff',16,lamp,.099)
-          }
-        }
-        for(let z of [-3.909,3.909])box(mid,h-.297,z,len,.174,.21,'#704a32',wood)
+      if(n===1)ceiling(well.end,-4,b,4,h,'white',2.8);
+      else{
+        // The open court above extends past the upper timber landing.
+        const [l,n,r,s]=westCourts[1];
+        ceiling(well.rear,-4,l,4,h,'white',2.8)
       }
     });
     if(s>0){
       for(const z of [-4.79,4.79])for(const x of [43.81,52.78,61.75])
-        if(z<0||n===3)pier(x,z,h,1.04)
+        if(n===2&&z<0&&x<59)pier(x,z-.569,h,1.04)
     }else{
       // Stop the piers short of the galleries' centre lines, leaving a
       // continuous route on the far side of each upright.
@@ -350,21 +404,24 @@ function wings(n){
 function skylight(){
   room(13,'中庭采光顶');
   const y=4.055;
-  box(0,y,-1.5,31.24,.22,S-N+.24,'#d6d8dc',soffit);
+  box(0,y,-1.5,2*X+.1,.22,S-N+.24,'#d6d8dc',soffit);
   for(let i=-6;i<=6;i++){
-    box(0,y-.31,-1.5+i*1.519,31.14,.516,.166,alum,metal);
-    if(i%2===0)plane(0,y-.586,-1.5+i*1.519,31.14,1.518,'#fdfdff',lamp,true)
+    box(0,y-.31,-1.5+i*1.39,2*X,.516,.166,alum,metal);
+    if(i%2===0)plane(0,y-.586,-1.5+i*1.39,2*X,1.388,'#fdfdff',lamp,true)
   }
-  for(let i=-3;i<=3;i++)box(i*5.049,y-.669,-1.5,.123,.22,20.128,'#adafb0',metal)
+  for(let i=-3;i<=3;i++)box(i*5.049,y-.669,-1.5,.123,.22,S-N+.044,'#adafb0',metal)
 }
 export function shell(){
   for(let n=1;n<=13;n++){
     room(n,'主楼');
     if(n<=2){
-      slab(-31.04,-32.43,31.04,29.43,tile);
-      const h=clear(n);
-      if(n===1)ceiling(-31.04,-32.43,31.04,29.43,h,'strip',3.3);
-      else{
+      const h=clear(n),{inner:l,outer:r,north:a,south:b}=sideWell;
+      const cuts=[[-r,a,-l,b],[l,a,r,b]],bounds=[-31.04,-32.43,31.04,29.43];
+      if(n===1){
+        slab(...bounds,tile);
+        between(...bounds,cuts,(x,z,u,v)=>ceiling(x,z,u,v,h,'strip',3.3))
+      }else{
+        between(...bounds,cuts,(x,z,u,v)=>slab(x,z,u,v,tile));
         ceiling(-31.04,-32.43,31.04,N,h,'white',3.1);
         ceiling(-31.04,S,31.04,29.43,h,'white',3.04);
         ceiling(-31.04,N,-X,S,h,'strip',3.16,true);

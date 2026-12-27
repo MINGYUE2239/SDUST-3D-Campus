@@ -4,25 +4,30 @@ import {createCanvas} from '@napi-rs/canvas';
 import {bytes,texture} from './mesh.mjs';
 const size=2048,pad=7,tiles=new Map(),sheets=[];
 let page;
+const delayed=[];
 function open(){
   const can=createCanvas(size,size);
   page={can,g:can.getContext('2d'),tex:'馆内图文 '+(sheets.length+1),x:pad,y:pad,h:0};sheets.push(page);
 }
-export function art(id,w,h,draw){
+export function art(id,w,h,draw,late=false){
   if(tiles.has(id))return;
   if(w+pad*2>size||h+pad*2>size)throw Error('Print is too large: '+id);
   if(!page)open();
   if(page.x+w+pad>size){page.x=pad;page.y+=page.h+pad*2;page.h=0}
   if(page.y+h+pad>size)open();
   const {g,x,y,tex}=page;page.x+=w+pad*2;page.h=Math.max(page.h,h);
-  g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();draw(g,w,h);g.restore();
+  const paint=plan=>{
+    g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();draw(g,w,h,plan);g.restore()
+  };
+  if(late)delayed.push(paint);else paint();
   const l=(x+.85)/size,r=(x+w-.85)/size,b=(y+h-.85)/size,t=(y+.85)/size;
   tiles.set(id,{tex,uv:[[l,b],[r,b],[r,t],[l,t]]});
 }
 export function artUV(id){
   const tile=tiles.get(id);if(!tile)throw Error('Missing print '+id);return tile
 }
-export function finishArt(){
+export function finishArt(plan){
+  for(const paint of delayed.splice(0))paint(plan);
   for(const p of sheets)bytes.set(p.tex,{data:p.can.toBuffer('image/png'),mask:false});
 }
 function text(g,s,x,y,h,c='#163a78',face='"Microsoft YaHei",sans-serif',weight='bold',align='center',w=2000){
@@ -102,49 +107,42 @@ export function rollup(f,name,num,wide=false){
     }
   });return key
 }
-// Six bands read off the freestanding directory (8, 5–7, 4, 3, 2, 1).
-// The grey fields convey the silhouette of the printed diagram, not surveyed
-// walls. Keep the interactive plan generated separately from walkable areas.
-function smallPlan(g,cy,f){
-  g.save();g.translate(181,cy);
-  const wing=f<=3,span=wing?114:54,top=wing?50:42,stroke='#72737a';
-  const panel=(x,y,w,h,c)=>{
-    if(c)rect(g,c,x,y,w,h);
-    g.lineWidth=1.03;g.strokeStyle=stroke;g.strokeRect(x,y,w,h)
+// Reserve the texture rectangle at construction time. Draw the plate after
+// the last partition is in place, using exactly the same floor, shafts,
+// stairs and reading bays as the automatic walking guide.
+function planInset(g,plan,f,x,z,w,h,here,onBlue){
+  const target=plan.floors[f];
+  if(!target?.rects.length)throw Error('Missing sign plan '+f);
+  const k=Math.min(w/(f<=3?149:63),h/(f<=3?83:63));
+  g.save();g.translate(x,z);g.scale(k,k);
+  const fill=(box,border=0)=>{
+    const [l,t,r,b]=box;
+    g.fillRect(l-border,t-border,Math.max(.59/k,r-l+border*2),Math.max(.59/k,b-t+border*2))
   };
-  for(let j of [-1,1]){
-    if(wing){
-      const bx=j===1?69:-114;
-      panel(bx,-top,45,2*top);
-      for(let y of [-39,-17,-9,8,18,38])line(g,stroke,bx,y,bx+45,y,.64);
-      for(let i=0;i<4;i++){
-        const y=-32+i*20.5;
-        if((i+j)%3===0)rect(g,'#c6c1bf',bx+3,y,39,9.8);
-        else for(let k=0;k<4;k++)rect(g,'#868690',bx+3+k*10.1,y,6,2);
-      }
-      panel(j>0?54:-69,-32,15,66);
-      for(let k of [-22,16])panel(j*61-4.5,k,9,9,'#888795');
-      if(j===1&&f===3)panel(56,1,58,49,'#847881');
-      if(j===1&&f===2)panel(76,-6,38,51,'#b4abae')
-    }
-    panel(-54,j===1?15:-top,108,top-15);
-    for(let k=0;k<7;k++){
-      const x=k*15.42-54;
-      if(k%3===0)line(g,stroke,x,j*15,x,j*top,.92);
-      if((k+f)%4)rect(g,'#96949f',x+3,j*(top-7),8,1.92)
-    }
-    panel(j>0?29:-54,-15,25,30);
-    for(let i of [-1,1]){panel(j*38-4,i*16-6,8,12,'#979197');panel(j*48-2.5,i*17-3,5,6)}
+  const line=onBlue?'#d0dcf1':'#6e7380',paper=onBlue?'#41669d':'#f1f1ee';
+  g.fillStyle=line;for(const b of target.rects)fill(b,.64/k);
+  g.fillStyle=paper;for(const b of target.rects)fill(b);
+  g.fillStyle=onBlue?'#6b88ad':'#b5bdc8';
+  for(const b of target.blocks){
+    const a=b[2]-b[0],d=b[3]-b[1];
+    if(Math.min(a,d)>.24&&Math.max(a,d)>.72)fill(b)
   }
-  if(f===8)for(let s of [-1,1])panel(18*s-6,-15,12,30,'#857a84');
-  else if(f>=3)panel(-28,-15,56,30,'#8f838b');
-  if(f===1||f===2)panel(-10,-5,20,10,'#acaab1');
-  if(f===2){
-    band(g,'#3650a1',[0,17],[-7,3],[0,-1],[7,3]);rect(g,'#305098',-1.5,0,3,12)
+  g.fillStyle=line;
+  for(const b of target.blocks)if(Math.min(b[2]-b[0],b[3]-b[1])<.4&&Math.max(b[2]-b[0],b[3]-b[1])>1.32)fill(b);
+  for(const {a,b,w,from,to} of plan.ramps)if((from===f||to===f)&&from!==to){
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    g.save();g.translate(a[0],a[1]);g.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+    g.fillStyle=onBlue?'#ddd9c9':'#958e84';g.fillRect(0,-w*.49,length,w*.98);
+    g.fillStyle=paper;for(let i=.68;i<length;i+=.95)g.fillRect(i,-w/2,.39/k,w);
+    g.restore()
+  }
+  if(here){
+    g.beginPath();g.arc(here[0],here[1],3.24/k,0,Math.PI*2);g.fillStyle='#ce444b';g.fill();
+    g.lineWidth=.839/k;g.strokeStyle='white';g.stroke()
   }
   g.restore()
 }
-function gateDirectory(g,w,h,f,withPlans=false){
+function gateDirectory(g,w,h,f,withPlans,plan,here){
   rect(g,shades(g,'#eeeef1','#e9e9ed',h),0,0,w,h);
   if(f===1&&!withPlans){
     // The left totem lists departments. The adjacent one has diagrams.
@@ -154,7 +152,7 @@ function gateDirectory(g,w,h,f,withPlans=false){
     text(g,'楼层索引',86,111,26,ink);
     text(g,'DIRECTORY',87,138,13,navy,'Arial','normal');
     for(let [j,list] of [
-      ['冥想空间','报刊阅览区','东阅览区','西借阅区'],['北借阅区','南借阅区','东借阅区','西借阅区'],
+      ['冥想空间','报刊阅览区','外文图书借阅室','东西阅览区'],['北借阅区','南借阅区','东借阅区','西借阅区'],
       ['山科书院','山科画院','北借阅区','南借阅区'],['新书借阅区','艺术大厅','红色文化讲习','研讨学习空间','档案馆'],
       ['服务台','头脑风暴室','视听空间','虚拟演播厅','悦享空间','微课堂'],
       ['西侧门厅','24小时书屋','24小时自习室','千人报告厅']].entries()){
@@ -183,7 +181,7 @@ function gateDirectory(g,w,h,f,withPlans=false){
     const y=[180,284,385,491,608,728][i];
     text(g,j===7?'5–7F':j+'F',28,y+32,14,navy);
     line(g,'#a6b1ce',13,y+(i<3?47:54),w-17,y+(i<3?47:54),.82);
-    smallPlan(g,y,j)
+    planInset(g,plan,j,181,y,229,i<3?83:99,f===j?here:null,false)
   }
   for(let i=0;i<4;i++){rect(g,i===3?'#bd4040':navy,w-51,227+i*17,8,8);rect(g,'#656f83',w-40,228+i*17,21,2)}
   for(let i=0;i<18;i++)for(let j=0;j<i*2;j++){
@@ -195,7 +193,7 @@ function gateDirectory(g,w,h,f,withPlans=false){
   for(let j=0;j<24;j++){const a=j*.261799;rect(g,'#dedeea',x+Math.sin(a)*26,y+Math.cos(a)*26,1.69,1.69)}
   text(g,'山',x,y-3,28,white,'KaiTi');text(g,'1951',x,y+13,8,white)
 }
-function highDirectory(g,w,h,f){
+function highDirectory(g,w,h,f,plan,here){
   const top='#183c81',ink='#26304a',paper='#ebebf4',frame='#344d94',muted='#c2c8dd';
   rect(g,paper,0,0,w,h);
   band(g,top,[0,6],[w,92],[w,344],[0,444]);
@@ -205,26 +203,15 @@ function highDirectory(g,w,h,f){
   text(g,'MAP',51,112,23,white,'Arial','normal');
   text(g,f+'层平面图',132,108,14,white);
   g.lineWidth=2;g.strokeStyle=muted;g.strokeRect(43,132,166,132);
-  rect(g,'#ced8eb',59,153,132,4);rect(g,'#ced8eb',59,235,132,4);
-  for(let s of [-1,1]){
-    for(let k of [-1,1]){
-      const x=126+s*63,y=197+k*41;
-      rect(g,muted,x-10,y-11,20,22);rect(g,frame,x-9,y,13,8);
-      rect(g,frame,x+3,y-6,6,3)
-    }
-    rect(g,muted,119+s*52,172,14,51);
-    if(f===8)rect(g,'#9daece',117+s*32,172,18,51)
-  }
-  if(f!==8)rect(g,'#94a3ba',80,171,92,53);
-  text(g,f===8?'冥想空间':'中庭',126,198,10,white);
-  text(g,'北借阅区',126,146,9,paper);text(g,f===8?'阅览区':'南借阅区',126,254,9,paper);
-  rect(g,'#d95357',122,162,9,6);
+  planInset(g,plan,f,126,198,154,122,here,true);
+  if(f!==8)text(g,'中庭',126,196,9,white);
+  else text(g,'冥想空间',126,197,8,white);
   for(let j=0;j<5;j++){
     const x=25+(j%2)*97,y=282+17*Math.floor(j/2);
     rect(g,white,x,y,9,9);rect(g,muted,x+15,y+2,37+j*4,3);
     rect(g,muted,x+15,y+7,29+j*3,2)
   }
-  const rows=f===8?[['北借阅区','报刊阅览区'],['西借阅区'],['东阅览区']]:[['北借阅区'],['西借阅区','南借阅区'],['东借阅区','南借阅区']];
+  const rows=f===8?[['北借阅区','报刊阅览区'],['西阅览区','外文图书借阅室'],['东阅览区']]:[['北借阅区'],['西借阅区','南借阅区'],['东借阅区','南借阅区']];
   for(let [i,texts] of rows.entries()){
     const y=464+99*i;
     text(g,['↑','←','→'][i],42,y,33,ink,'Arial');
@@ -254,17 +241,16 @@ function blindEmblem(){
     g.restore()
   })
 }
-export function directory(f,style=''){
-  const id='map'+f+style;
+export function directory(f,style='',here=null){
+  const id='map'+f+style+(here?':'+here.map(v=>v.toFixed(2)).join():'' );
   if(f===1&&style==='wall'){
-    art(id,323,684,(g,w,h)=>{
+    art(id,323,684,(g,w,h,plan)=>{
       rect(g,'#ebedf5',0,0,w,h);
       band(g,'#b1a99a',[0,0],[w*.71,0],[0,42]);
       band(g,navy,[0,32],[w,92],[w,269],[0,357]);
       text(g,'1',w-32,44,56,navy,'Arial');
       text(g,'MAP',52,88,26,white,'Arial','normal');text(g,'一层平面图',148,88,15,white);
-      g.save();g.translate(-14,0);smallPlan(g,183,1);g.restore();
-      rect(g,'#e1534e',51,176,9,8);
+      planInset(g,plan,1,163,191,231,104,here,true);
       for(let [j,n] of ['出入口','楼梯','你的位置','电梯'].entries()){
         const x=44+j%2*93,y=253+(j>>1)*21;
         rect(g,j===2?'#ee7773':white,x,y,9,9);
@@ -277,12 +263,12 @@ export function directory(f,style=''){
         rect(g,'#aaa8af',91,y+16,n.length*15,2.2)
       }
       band(g,'#a89e8e',[0,h],[w,h-77],[w,h]);band(g,navy,[22,h],[w,h-49],[w,h]);
-    });return id
+    },true);return id
   }
-  art(id,f>=5?252:323,f>=5?798:969,(g,w,h)=>{
-    if(f>=5)return highDirectory(g,w,h,f);
-    gateDirectory(g,w,h,f,style==='plans')
-  });return id
+  art(id,f>=5?252:323,f>=5?798:969,(g,w,h,plan)=>{
+    if(f>=5)return highDirectory(g,w,h,f,plan,here);
+    gateDirectory(g,w,h,f,style==='plans',plan,here)
+  },true);return id
 }
 // Preserve a few actual boundaries from each generated row so the shelf
 // geometry can vary the depth without splitting a printed spine.
@@ -320,6 +306,7 @@ function books(g,w,h,r,q){
   const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#07000e9a');s.addColorStop(.3,'#11070a02');s.addColorStop(.89,'#190a1000');s.addColorStop(1,'#21060f52');rect(g,s,0,0,w,h)
 }
 export function drawPrints(){
+  meetingDisplays();
   blindEmblem();
   let seed=813126;const r=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   for(let i=0;i<14;i++)art('book'+i,621,158,(g,w,h)=>books(g,w,h,r,i));
@@ -504,6 +491,73 @@ export function drawPrints(){
         g.strokeStyle=i%2?'#39230d12':'#fffaf52f';g.lineWidth=.18+.9*r();
         g.beginPath();g.moveTo(-2,t);g.bezierCurveTo(130,t-2*r(),230,t+r()*2,514,t);g.stroke();
       }
+    }
+  })
+}
+
+/** Graphics re-drawn for the opposite sides of 206 and 207. */
+function meetingDisplays(){
+  art('standby',360,202,(g,w,h)=>{
+    const c=g.createLinearGradient(0,h,w,0);c.addColorStop(0,'#14151a');c.addColorStop(.51,'#292631');c.addColorStop(1,'#191b20');
+    rect(g,c,0,0,w,h);
+    band(g,'#ffffff0c',[0,0],[w*.82,0],[w*.45,h],[0,h])
+  });
+  art('creative',1140,246,(g,w,h)=>{
+    rect(g,'#f1efec',0,0,w,h);
+    const hue=['#565874','#5882a5','#c65d65','#e5a548','#babad1','#48aeb4'];
+    for(let i=0;i<6000;i++){
+      const a=Math.sin(i*23.76)*Math.PI,b=Math.pow((1+Math.sin(91*i))/2,.7);
+      const x=w*.5+Math.cos(a)*149*b,y=h*.5+Math.sin(a)*103*b;
+      let s=(i%11===2?2.9:.546)*(1+b);
+      rect(g,hue[i%6],x+Math.sin(i*9.54)*Math.pow(b,5)*204,y,s,s*.95)
+    }
+    for(let i=0;i<7;i++)line(g,'#ffffff6a',395,121,731,100+i*6,.65)
+  });
+  art('ideas',1024,292,(g,w,h)=>{
+    rect(g,'#f4f3ef',0,0,w,h);
+    for(let n=0;n<9;n++){
+      const u=94+(n%5)*199,v=n<5?72:211,x=n<5?u:u+63;
+      const fill=['#416dae','#ececec','#eef2eb','#1b2d43','#f6f5ed'][n%5];
+      rect(g,'#c7c6c2',x-64,v-47,134,99);
+      rect(g,fill,x-65,v-49,132,98);
+      if(n===5||n===0)text(g,'IDEA',x,v,29,'#f4f5f8');
+      else for(let k=0;k<6;k++){
+        const a=k*Math.PI/3;
+        g.beginPath();g.ellipse(x+Math.cos(a)*17,v+Math.sin(a)*17,10+5*Math.sin(n),22,a+Math.PI/2,0,Math.PI*2);
+        g.fillStyle=['#788eaf','#b8d369','#f2b45a','#53c1c1','#94ad5c','#4883dc'][(k+n)%6];g.fill()
+      }
+    }
+  });
+  art('meetingMedia',960,400,(g,w,h)=>{
+    rect(g,'#edf0f4',0,0,w,h);
+    for(let j=0;j<8;j++){
+      band(g,['#1d5ba6','#327dc5','#5da5d3','#86c5e0'][j%4],[j*21,0],[202+j*22,0],[139+j*22,201],[353+j*17,h],[j*23,h])
+    }
+    const cx=438,cy=192;
+    rect(g,'#192639',226,54,432,254);rect(g,'#a5a4aa',231,59,422,244);
+    for(let x=239;x<652;x+=22)line(g,'#f1f1f5',x,59,x,303,1.4);
+    for(let y=64;y<302;y+=21)line(g,'#efefee',232,y,653,y,1.4);
+    g.save();g.beginPath();g.arc(cx,cy,114,0,Math.PI*2);g.clip();
+    rect(g,'#eeeef4',230,59,426,244);
+    for(let j=0;j<8;j++){
+      rect(g,['#f4f4ed','#e0ec1b','#47b3dc','#3fa84c','#bc4287','#ce3540','#3859c7','#131823'][j],cx-119+30*j,134,30,46);
+      rect(g,'rgb('+j*32+','+j*32+','+j*32+')',cx-119+30*j,184,30,39)
+    }
+    for(let j=0;j<55;j++)rect(g,'#262631',335+3.83*j,224,1.7,34);
+    rect(g,'#222226',384,96,107,19);rect(g,'#272632',390,265,91,27);g.restore();
+    for(const [x,y] of [[778,94],[778,176],[875,143]]){
+      rect(g,'#786f61',x-43,y-25,86,53);rect(g,'#e0d9c7',x-40,y-22,80,47);
+      for(let j=0;j<4;j++)line(g,j?'#a0a1a2':'#b16c55',x-29,y-12+j*7,x+28,y-12+j*7,1.7)
+    }
+    for(let i=0;i<6;i++)text(g,'山东科技大学'[i],41,86+35*i,21,'#f5f9fc')
+  });
+  art('meetingRed',768,270,(g,w,h)=>{
+    rect(g,'#f6efeb',0,0,w,h);
+    band(g,'#be2c2f',[0,41],[106,8],[234,49],[532,50],[680,9],[768,53],[768,248],[0,241]);
+    for(let i=0;i<3;i++){
+      const x=17+i*249;
+      rect(g,'#edc38d',x,74,231,154);rect(g,'#fff7ee',x+5,79,221,144);
+      for(let j=0;j<9;j++)rect(g,j?'#b69c92':'#bd5242',x+17,93+13*j,j%4===3?111:185,j?2:6)
     }
   })
 }

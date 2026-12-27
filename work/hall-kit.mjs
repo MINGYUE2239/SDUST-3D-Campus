@@ -4,7 +4,9 @@
 import * as M from './mesh.mjs';
 import {art,finishArt,artUV} from './hall-prints.mjs';
 export const levels=[0,.6,6,12,17,22,27,32,37,42,47,52,57,61.2,65.4];
-export const X=15.6,N=-11.55,S=8.55,PI=Math.PI,H=PI/2,sides=[-1,1];
+import {atriumX as X,atriumN as N,atriumS as S} from './hall-section.js';
+export {X,N,S};
+export const PI=Math.PI,H=PI/2,sides=[-1,1];
 export const cream='#e6dfd1',milk='#f2f0ea',stone='#ded6c8',grey='#989ca0',black='#262a2e',
   iron='#576169',steel='#a8b2b8',alum='#ccd1d2',oak='#c58c5b',ash='#dfbd94',walnut='#753e28',
   blue='#173f90',red='#be3439',onyx='#34343b',glass='#9cc6cd',white='#ffffff',mint='#559d96';
@@ -25,7 +27,7 @@ export function frame(x,z,a,callback,y=0){
   [ox,oz]=loc(x,z);turn+=a;co=Math.cos(turn);si=Math.sin(turn);oy+=y;
   callback();[turn,ox,oz,co,si,oy]=old;
 }
-const loc=(x,z)=>[ox+co*x+si*z,oz-si*x+co*z];
+export const loc=(x,z)=>[ox+co*x+si*z,oz-si*x+co*z];
 const vert=([x,y,z])=>[ox+co*x+si*z,oy+y,oz-si*x+co*z-(proto?0:433)];
 function batch(mat,tex){
   const m=mat||flat;
@@ -121,6 +123,6 @@ export function ramp(id,a,b,width,from,to,height0,height1){
   plan.ramps.push({id,a:[x,z,h+height0].map(round),b:[u,v,h+height1].map(round),w:width,from,to})
 }
 export function finishHall(){
-  finishArt();plan.components=Object.fromEntries(matNames);
+  finishArt(plan);plan.components=Object.fromEntries(matNames);
   return plan
 }

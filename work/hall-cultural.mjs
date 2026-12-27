@@ -90,7 +90,7 @@ function castVessel(){
 }
 export function vessel(){
   room(3,'欹器展台');fret();
-  frame(0,-20.948,0,()=>{
+  frame(-32.112,-1.03,H,()=>{
     block(0,0,2.183,2.262);
     box(0,.043,0,2.149,.087,2.201,dark,wood);
     box(0,.095,0,2.034,.021,2.151,'#695749',metal);
@@ -139,10 +139,11 @@ export function vessel(){
     box(0,3.361,.343,9.778,.131,8.81,'#252122');
     for(let j=-21;j<=21;j++)box(j*.226,3.269,.396,.057,.141,8.607,'#a96f44',wood);
     for(let s of sides){
-      beam(4.88*s,-3.608,11.151*s,-3.608,3.52,'#eeece9');
-      if(s>0)for(let i=0;i<3;i++)panelPhoto(5.99+i*1.81,1.783,-3.399,.898,.693,'campus'+(10+i));
-      box(s*7.838,3.112,-3.119,6.261,.156,.271,'#f9f4ec');
-      for(let y of [.351,.461])box(s*7.85,y,-3.456,6.281,.021,.044,'#e0d7cc',metal);
+      beam(4.88*s,-3.608,(s>0?9.682:4.974)*s,-3.608,3.52,'#eeece9');
+      if(s>0)block(7.202,-3.429,4.982,.671);
+      if(s>0)for(let i=0;i<3;i++)panelPhoto(5.773+i*1.586,1.783,-3.399,.898,.693,'campus'+(10+i));
+      if(s>0)box(s*7.231,3.112,-3.119,4.778,.156,.271,'#f9f4ec');
+      if(s>0)for(let y of [.351,.461])box(s*7.254,y,-3.456,4.794,.021,.044,'#e0d7cc',metal);
       for(let u of [1.133,2.772])pin(u*s,-2.915,2.744,1.44);
       pier(4.811*s,-3.584,3.511,.736);
       for(let t of [.997,3.79])plane(t*s,3.181,.378,.143,6.401,'#fffdf8',lamp,true);
@@ -161,7 +162,7 @@ export function vessel(){
     }
     for(let k=-1;k<=1;k++)box(0,3.184,k*.031,.892,.018,.014,steel,metal);
     zone('欹器展台',0,0,9.411,7.712);mark('孔子观欹',0,0);
-    spot('vessel','孔子观欹',0,4.151,0,-.006,'FZuMdaADq',72)
+    spot('vessel','孔子观欹',0,3.198,0,-.006,'FZuMdaADq',72)
   })
 }
 
@@ -206,36 +207,50 @@ function mount(x,y,z,w,h,id,turn=0){
 }
 export function artRoom(){
   inkPieces();
-  // The end wall shows five pairs with a central gap. The white flooring
-  // and the suspended ceiling go to the wall without a dark track below.
-  const w=4.507,h=3.528,c='#da3146',d=11.921,b=-14.296;
-  for(let s of sides){
-    solid(w*s,h/2,(b+d)*.5,.273,h,d-b,c);
-    box(4.358*s,3.388,(b+d)*.5,.061,.158,d-b,'#962738');
-    box(4.347*s,3.319,(b+d)*.5,.04,.026,d-b,'#292328');
-    box(4.354*s,.019,(b+d)*.5,.042,.036,d-b,'#ac2a39');
-  }
-  solid(0,h/2,b,9.12,h,.265,c);
-  plane(0,.014,-1.144,8.805,26.143,'#c3bfb9',vinyl);
+  // Two parallel galleries connect at both ends of the free-standing
+  // display wall. The doors into the lecture room are on the return.
+  const w=3.768,h=3.528,c='#db3146',d=8.87,b=-14.296;
+  const z1=-8.571,z2=2.465;
+  const wall=(x,lo,hi)=>{
+    const k=hi-lo,v=(hi+lo)/2;
+    solid(x,h/2,v,.273,h,k,c);
+    box(x-Math.sign(x)*.151,3.388,v,.061,.158,k,'#962738');
+    box(x-Math.sign(x)*.16,3.319,v,.04,.026,k,'#292328');
+    box(x-Math.sign(x)*.153,.019,v,.042,.036,k,'#ac2a39')
+  };
+  wall(w,b,d);wall(-w,z1,z2);wall(-w-.917,z1,z2);
+  for(const z of [z1,z2])solid(-w-.454,h/2,z,1.013,h,.189,c);
+  solid(-4.316,h/2,b,16.335,h,.265,c);
+  plane(-4.299,.014,(b+d)/2,16.009,d-b,'#c6c3bd',vinyl);
   const cap=3.123;
-  box(0,cap+.098,-1.179,w*2,.199,26.118,'#edece6',soffit);
-  for(let s of sides){
-    box(s*4.295,cap-.002,-1.154,.151,.059,26.128,'#29272b',metal);
-    for(let j=0;j<10;j++)pin(s*4.203,10.434-j*2.531,cap-.027,.731);
-    for(let i=0;i<2;i++)for(let j=0;j<11;j++){
-      const x=s*(.922+i*2.415),z=11.096-2.402*j;
-      box(x,cap-.031,z,.641,.058,.642,'#c3c1b9',metal);
-      plane(x,cap-.062,z,.603,.603,'#fffefa',lamp,true)
-    }
+  box(-4.332,cap+.098,(b+d)/2,16.23,.199,d-b,'#edece6',soffit);
+  for(let j=0;j<27;j++)box(-12.249+j*.609,cap-.004,(b+d)/2,.009,.008,d-b,'#b0afab',metal);
+  for(let j=0;j<38;j++)box(-4.332,cap-.004,b+.172+j*.61,16.23,.008,.009,'#b0afab',metal);
+  for(let x of [3.521,-3.508,-4.917,-12.223]){
+    box(x,cap-.002,(b+d)/2,.124,.059,d-b,'#373336',metal);
+    for(let j=0;j<9;j++)pin(x,7.811-j*2.531,cap-.027,.731)
   }
-  for(let j=-2;j<=2;j++)for(let s of sides){
-    mount(1.768*j+.35*s,1.591,-14.091,.589,2.386,'ink'+(j*2+(s>0?1:0)+4)%8)
+  for(let x of [2.168,-.73,-2.783,-6.81,-9.72,-11.711])for(let j=0;j<9;j++){
+    const z=7.34-2.418*j;
+    box(x,cap-.031,z,.641,.058,.642,'#c3c1b9',metal);
+    plane(x,cap-.062,z,.603,.603,'#fffefa',lamp,true)
   }
-  for(const [i,z] of [10.317,6.645,2.787,-.886,-4.192,-7.568,-10.943].entries()){
-    mount(-4.305,1.698,z,1.304,1.957,'ink'+[7,4,1,2,5,3,6][i],H)
+  for(let j=-3;j<=2;j++)for(let s of sides){
+    mount(1.63*j+.34*s-.417,1.591,-14.091,.565,2.386,'ink'+(j*2+(s>0?1:0)+8)%8)
   }
-  for(let [i,z] of [10.324,8.09,5.823,3.321,.834,-1.597,-3.92,-6.347,-8.711,-11.138,-13.04].entries()){
-    mount(4.305,2.178,z,1.308,1.057,'smallArt'+i%4,-H)
+  mount(-3.566,1.698,-.169,1.281,1.955,'ink6',H);
+  for(const [i,z] of [1.403,-2.48,-5.874,-7.699].entries()){
+    mount(-3.566,1.698,z,1.304,1.957,'ink'+[7,4,1,2][i],H);
+    mount(-4.881,1.698,z,1.365,2.142,'ink'+[6,1,2,3][i],-H)
+  }
+  for(let [i,z] of [7.783,5.437,3.321,.834,-1.597,-3.92,-6.347,-8.711,-11.138,-13.04].entries()){
+    mount(3.566,2.178,z,1.308,1.057,'smallArt'+i%4,-H)
+  }
+  for(let i=0;i<3;i++){
+    const z=1.406-i*3.895;
+    solid(-5.706,.313,z,.591,.626,.591,'#f1f0e9');
+    cylinder(-5.706,.846,z,.125,.427,['#738e9d','#98593a','#5e7368'][i],18,flat,.19);
+    cylinder(-5.706,1.061,z,.169,.075,'#96a091',18,flat,.121)
   }
   box(-.914,.017,-2.498,.158,.007,.274,'#ae9267',metal);
   box(-.914,.021,-2.498,.111,.001,.186,'#aaa59a',metal)
@@ -274,26 +289,26 @@ export function lectureWall(){
   block(-12.569,-.237,.306,12.85);
   block(-12.48,8.674,.481,4.508);
   for(let i=-6;i<=6;i++){
-    panelPhoto(i*1.769,1.915,-13.318,i===0?1.435:.919,i===0?.824:1.273,i===0?'projector':'album'+(5+(i+12)%11))
+    panelPhoto(i*1.769,1.915,-7.433,i===0?1.435:.919,i===0?.824:1.273,i===0?'projector':'album'+(5+(i+12)%11))
   }
-  box(0,.473,-13.38,24.255,.938,.178,'#efe4d7');
-  box(0,3.447,-13.355,24.247,.041,.057,'#ffd6ab',lamp);
+  box(0,.473,-7.496,24.255,.938,.178,'#efe4d7');
+  box(0,3.447,-7.474,24.247,.041,.057,'#ffd6ab',lamp);
   // Long continuous brown writing surfaces face the left display. Their
   // row ends, with black square legs, are a few cm in from the table tops.
-  for(let row=0;row<10;row++){
-    const x=-8.802+row*2.151;
+  for(let row=0;row<9;row++){
+    const x=-8.802+row*2.28;
     for(let group=0;group<3;group++){
-      const z=4.887-7.146*group;
-      const width=.71,len=6.416;
+      const z=5.97-5.638*group;
+      const width=.71,len=4.25;
       solid(x,.745,z,width,.043,len,'#857668',wood);
       box(x,.688,z,.673,.074,len-.132,'#463d35',metal);
       for(let j=0;j<=4;j++){
-        const v=z+(j-2)*1.569;
+        const v=z+(j-2)*1.017;
         for(let s of sides)box(x+s*.304,.362,v,.045,.72,.056,'#493e37',metal);
         box(x,.689,v,.653,.051,.074,'#473f37',metal)
       }
-      for(let j=0;j<7;j++){
-        const v=z+(j-3)*.902;
+      for(let j=0;j<5;j++){
+        const v=z+(j-2)*.825;
         const px=x+.611+(j%3===1?.064:.012);
         instance('seatRose',px,0,v,H,()=>{
           for(let s of sides)for(let t of sides)pipe([s*.242,.018,t*.209],[s*.158,.435,t*.148],.022,'#986347',wood,7,.029);

@@ -1,7 +1,7 @@
 // Pure, shared walk controller. The campus navigation graph keeps its old
 // outdoor footprint; a pedestrian may enter a different layer only at a door.
 // Input coordinates here are library-local, in metres.
-import {auditoriumFloor,westWell} from './hall-section.js';
+import {auditoriumFloor,westWell,eastWell,stairX,span} from './hall-section.js';
 const {min,max,abs,floor,hypot}=Math;
 const inRect=(x,z,a,r=0)=>x>=a[0]-r&&x<=a[2]+r&&z>=a[1]-r&&z<=a[3]+r;
 export const hallDoors=[
@@ -56,11 +56,14 @@ export function walkHall(plan){
     if(!footprint(f,x,z)||abs(elevation(f,x,z)-y)>.285)return false;
     // Projecting onto the first-floor slab must not create a side entrance
     // halfway up a step or across a handrail.
-    return !(f===1&&x>westWell.start&&x<westWell.end&&abs(z-westWell.center)<4)
+    return !(f===1&&((x>westWell.start&&x<westWell.end&&abs(z-westWell.center)<4)||(x>eastWell.end&&x<eastWell.start&&abs(z-eastWell.center)<4)))
   }
   function test(f,x,z,y=levels[f],radius=.235,tag=null){
     if(!F[f])return null;
-    const hit=single(f,x,z,y,tag);
+    // Two adjacent runs share exactly one level platform inside the
+    // atrium. Release the flight id on the flat, in either direction.
+    const shared=f>=4&&f<=7&&Math.abs(y-levels[f])<.001&&Math.abs(x-stairX)<span*.5+.24;
+    const hit=single(f,x,z,y,shared?null:tag);
     const r=hit||{f,y:elevation(f,x,z),ramp:null};
     if(!hit&&!onDeck(f,x,z,y))return null;
     if(!hit||hit.ramp==='north'||hit.ramp.endsWith('Door')||hit.ramp==='east'){
@@ -69,7 +72,7 @@ export function walkHall(plan){
     }
     if(radius)for(let i=0;i<4;i++){
       const a=x+(i===0?radius:i===1?-radius:0),b=z+(i===2?radius:i===3?-radius:0);
-      if(onDeck(r.f,a,b,r.y)||single(r.f,a,b,r.y,r.ramp))continue;
+      if(onDeck(r.f,a,b,r.y)||single(r.f,a,b,r.y,shared?null:r.ramp))continue;
       return null;
     }
     return r
@@ -94,7 +97,14 @@ export function walkHall(plan){
     return test(q.f,q.x,q.z,elevation(q.f,q.x,q.z))
   }
   function current(f,x,z){
-    const near=plan.spots.find(q=>q.f===f&&Math.hypot(q.x-x,q.z-z)<1.349);
+    // The east stair and foyer, and two atrium viewpoints, share a landing.
+    // Pick the closest stop inside the label radius regardless of list order.
+    let near,limit=1.349**2;
+    for(const q of plan.spots){
+      if(q.f!==f)continue;
+      const d=(q.x-x)**2+(q.z-z)**2;
+      if(d<limit){near=q;limit=d}
+    }
     if(near)return near.name;
     const zones=F[f].zones;
     for(let i=zones.length-1;i>=0;i--){

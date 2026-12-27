@@ -11,6 +11,29 @@ function photo(g,i,x,y,w,h,c=.5){
 }
 function wash(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
 export function galleryArt(){
+  // A changing exhibition sheet seen from the service counter. Original
+  // geometric lettering replaces the event-specific artwork and captions.
+  art('court-poster',616,484,(g,w,h)=>{
+    wash(g,'#f3eeee',0,0,w,h);
+    g.save();g.beginPath();g.rect(15,41,w-30,h-79);g.clip();
+    for(let i=18;i>=0;i--){
+      g.save();g.translate(284-i*1.36,232-i*1.13);
+      g.transform(1+i*.012,.09-i*.004,-.028,1,0,0);
+      g.font='1000 152px Arial';g.textAlign='center';
+      for(let [j,s] of ['DES','IGN','ART'].entries()){
+        g.fillStyle=['#f1944f','#b24267','#cf7dab','#c894cd','#f3ab6a','#f4bc79'][Math.floor((i+2*j)/2)%6];
+        g.globalAlpha=.52;
+        g.fillText(s,15+18*j,(j-1)*131+63,521);
+        g.globalAlpha=.71;
+        g.lineWidth=1.18;g.strokeStyle=['#b63168','#a94894','#f5a44d'][(i+j)%3];
+        g.strokeText(s,15+18*j,(j-1)*131+63,521)
+      }
+      g.restore()
+    }
+    g.restore();
+    g.fillStyle='#48343f';g.font='bold 17px Arial';g.fillText('SDUST',19,28);
+    g.font='13px Arial';g.fillText('ART  /  DESIGN',w-128,h-15);
+  });
   // Two sizes of LCD and a row of narrower, printed exhibition pieces.
   for(let i=0;i<16;i++){
     art('campus'+i,273,154,(g,w,h)=>{

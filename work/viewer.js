@@ -1,3 +1,4 @@
+import {landingFor} from './hall-section.js';
 import {grade as hill,levelAt} from './terrain.js';
 import {inside,createCollision} from './collision.js';
 import {airspace,views,overview} from './airspace.js';
@@ -566,11 +567,11 @@ function showSheet(id){
  closeSettings();if(modal===id){closeSheet();return}
  closeSheet();modal=id;clearInput();$(id).hidden=false;
  if(id==='mapModal'){mapView={zoom:1};directions=false;tab('places');$('atlas').scrollTop=0}
- if(id==='help')showEvidence(data,p,selected,flightIndex,mode,indoors?.f);
+ if(id==='help')showEvidence(data,p,selected,flightIndex,mode,indoors?.f,library?.plan?.spots);
  $(id).querySelector('.close').focus({preventScroll:true});
 }
 function zoom(d){
- stopTour();if(mode!=='fly'){if(camera.aspect<.85&&selected===3){walkFov=camera.fov;selected=-1;updateUI()}walkFov=clamp(walkFov-d*5,24,81);need=true;return}
+ stopTour();if(mode!=='fly'){if(camera.aspect<.85&&selected===3){walkFov=camera.fov;selected=-1;updateUI()}walkFov=clamp(walkFov-d*5,24,indoors?112:81);need=true;return}
  selected=-1;flightIndex=-1;updateUI();const speed=clamp(p.y*.16,4,94)*d;
  flight.move(p,sin(p.yaw)*cos(p.pitch)*speed,sin(p.pitch)*speed,-cos(p.yaw)*cos(p.pitch)*speed);
  need=true
@@ -764,7 +765,7 @@ async function startScene(){
    await renderer.compileAsync(scene,camera)
  }finally{renderer.setRenderTarget(prev);warm.dispose()}
  setupPlaces();bindAtlas();bind();resize();
- guide=hallInterface({library,p,status:()=>indoors,visit:hallCamera,exit:()=>{closeSheet();landing()},map:()=>showSheet('mapModal'),icon,walk:indoorTravel,lift:f=>hallCamera({name:'电梯厅',f,x:18.731,z:-1.5,yaw:-PI/2,pitch:0,fov:73})});
+ guide=hallInterface({library,p,status:()=>indoors,visit:hallCamera,exit:()=>{closeSheet();landing()},map:()=>showSheet('mapModal'),icon,walk:indoorTravel,lift:f=>hallCamera({name:'电梯厅',...landingFor(f)})});
  // Only indices of known walkable viewpoints or registered aerial cameras
  // are accepted. Pasted coordinates cannot bypass the collision model.
  const params=new URLSearchParams(location.search);

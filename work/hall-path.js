@@ -7,7 +7,7 @@ const point=i=>[(i%W)*step-X,Math.floor(i/W)*step-Z];
 const key=([x,z])=>round((x+X)/step)+round((z+Z)/step)*W;
 const delta=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
 const R=.235;
-import {stairPath as flights} from './hall-section.js';
+import {stairPath as flights,eastPath,sidePath,wingPath} from './hall-section.js';
 export function pathfinder(walker){
   const {plan,test}=walker,levels=plan.levels;
   const maps=[],memo=new Map();
@@ -116,8 +116,25 @@ export function pathfinder(walker){
     const way=[pos];
     while(f!==goal.f){
       const dir=f<goal.f?1:-1;
-      const stair=dir>0?flights(f):flights(f-1).reverse();
-      const leg=flat(f,pos,stair[0]);if(!leg)return null;
+      const k=dir>0?f:f-1;
+      const options=k===1?[flights(1),eastPath(),sidePath(-1),sidePath(1)]:k===2?[wingPath(-1),wingPath(1)]:[flights(k)];
+      if(dir<0)for(const path of options)path.reverse();
+      const target=goal.f===f+dir?[goal.x,goal.z]:dir>0?flights(k+1)[0]:k===2?sidePath(goal.x<0?-1:1).at(-1):flights(k-1).at(-1);
+      // Four different stair courts serve 1–2. Include both approaches in
+      // the comparison so a short trip never detours to the opposite wing.
+      let stair,leg,best=Infinity;
+      const total=path=>path.reduce((v,b,i)=>i?v+delta(path[i-1],b):0,0);
+      for(const path of options){
+        const lower=total(path)+delta(pos,path[0])+delta(path.at(-1),target);
+        if(lower>=best)continue;
+        const arrival=flat(f,pos,path[0]);
+        if(!arrival)continue;
+        const exit=options.length>1?flat(f+dir,path.at(-1),target):[path.at(-1),target];
+        if(!exit)continue;
+        const length=total(arrival)+total(path)+total(exit);
+        if(length<best){best=length;stair=path;leg=arrival}
+      }
+      if(!leg)return null;
       way.push(...leg.slice(1),...stair.slice(1));pos=stair.at(-1);f+=dir
     }
     const leg=flat(f,pos,[goal.x,goal.z]);if(!leg)return null;

@@ -15,9 +15,11 @@ const numbers={
   207:[.847,'会议室'],209:[1.337,'悦享空间'],210:[.858,'微课堂']
 };
 export const suites={
-  studio:[24.876,13.959,PI,-9.157],cinema:[24.876,13.959,PI,0],
-  brain:[-56.932,-9.207,0,0],meeting:[-56.932,-9.207,0,1.685],
-  share:[51.389,-9.207,0,0],micro:[51.389,-9.207,0,3.18]
+  // Existing annex limits the outer desk line. Keep each pair of doors
+  // and its side return together when fitting the westernmost bays.
+  studio:[-42.29,-5.901,-H,-9.157],cinema:[-42.29,-5.901,-H,0],
+  brain:[-49.634,27.086,PI,0],meeting:[-49.634,27.086,PI,1.685],
+  share:[-59.513,23.665,H,0],micro:[-59.513,23.665,H,3.18]
 };
 function fireCase(x){
   frame(x,0,0,()=>{
@@ -196,41 +198,42 @@ function brainstorming(){
   const [x,z,a]=suites.brain;
   frame(x,z,a,()=>{
     room(2,'头脑风暴室');
-    const l=-9.84,r=10.72,cut=.942,d=10.747;
-    front(l,r,[[0,206],[1.685,207]]);
+    const l=-7.338,r=9.061,cut=.942,d=9.317;
+    front(l,r,[[-6.22,206,false],[0,206],[1.685,207]]);
     for(let u of [l,r,cut])beam(u,-d,u,0,h);
     beam(l,-d,r,-d,h);
     panels(l,cut,0,-d);panels(cut,r,0,-d);
     panelPhoto(3.192,1.633,.146,.464,.783,'album0');
     panelPhoto(4.106,1.643,.146,.464,.783,'album3');
-    // Slim white mesh-backed chairs on a five-star caster base.
-    for(let i=0;i<3;i++)for(let j=0;j<2;j++){
-      const u=-2.597-j*4.168,v=-2.343-2.848*i;
-      desk(u,v,2.286,1.058,0,'#d5ac8a');
-      for(let side of sides){
-        const m=u+side*1.441;
-        rolling(m,v,side*H,'#e7e5dc');
-        for(let s of sides)rolling(u+s*.54,v+side*.791,side===1?0:PI,'#efeee9')
-      }
-      if((i+j)%2===0){
-        cylinder(u,.904,v,.043,.27,'#8e8271',15,metal);
-        cylinder(u,1.045,v,.044,.031,steel,14,metal);
-        box(u-.24,.784,v+.176,.208,.037,.301,'#8f6961',wood,.138);
-        box(u-.24,.789,v+.172,.204,.028,.306,'#f4ead5',flat,.138)
+    // From inside 206 the light rolling tables make a U open towards the
+    // screen. The chairs face the centre. Two doors flank the whiteboard.
+    const center=(l+cut)*.5;
+    for(const s of sides)for(let j=0;j<3;j++){
+      const u=center+2.087*s,v=-2.807-1.585*j;
+      mobileTable(u,v,H);
+      for(const k of sides)rolling(u+s*.538,v+.349*k,s*H,'#f4f0e9');
+      if(j===1){
+        cylinder(u,.887,v,.041,.241,'#898179',12,metal);
+        cylinder(u,1.01,v,.041,.026,steel,13,metal);
+        box(u,.773,v+.281,.197,.023,.286,'#7892b5',wood,.166);
       }
     }
-    for(let u of [-1.847,-7.166]){
-      box(u,1.639,-d+.13,1.672,.964,.089,'#1a1d1e',metal);
-      quad(u,1.639,-d+.178,1.614,.901,'#515054');
-      quad(u,1.639,-d+.18,1.607,.897,'#353638','茶色玻璃');
-      box(u+.711,1.183,-d+.186,.027,.012,.006,'#e97a62',lamp)
+    for(let j=-1;j<=1;j++){
+      const u=center+j*1.558;
+      mobileTable(u,-1.673,0);
+      for(let s of sides)rolling(u+.369*s,-1.06,0,'#efeee9')
     }
-    print('campus12',.842,1.764,-4.324,2.64,1.15,-H);
+    box(center,1.603,-.132,2.279,1.193,.085,'#d9dce3',metal);
+    box(center,1.603,-.179,2.199,1.114,.019,'#ececed');
+    box(center,1.042,-.216,2.242,.032,.096,steel,metal);
+    screen(center,1.839,-d+.166,3.378,0,'standby');
+    print('creative',cut-.107,1.722,-4.411,6.688,1.333,-H);
+    print('ideas',l+.106,1.702,-4.449,6.182,1.813,H);
     box(.632,.138,-1.673,.27,.264,.342,'#426ab5');block(.632,-1.673,.284,.354);
     zone('206 头脑风暴室',(l+cut)*.5,-d/2,cut-l,d);
     mark('头脑风暴室',0,-2.191);
-    spot('brain','头脑风暴室',.393,4.102,0,-.089,'KcmSSS0vX',61);
-    spot('r206','206 室内',.011,-1.483,-.493,-.097,'',68);
+    spot('brain','头脑风暴室',.093,2.191,0,-.064,'KcmSSS0vX',81);
+    spot('r206','206 室内',center,-7.443,PI,-.083,'',78);
     room(2,'207 会议室');
     // Projector, timber fluting and a long dark centre recess between the
     // two desk leaves. The wall screen is deliberately neutral.
@@ -249,26 +252,44 @@ function brainstorming(){
       box(0,2.986,-2.197,.177,.184,.158,iron,metal);
       box(0,2.836,-2.198,.393,.149,.307,black,metal);
       pipe([.115,2.819,-2.392],[.115,2.819,-2.331],.049,'#fefff8',lamp,16);
-      solid(0,.727,.176,2.963,.098,6.411,mat,wood);
-      box(0,.751,.176,1.007,.056,6.356,'#282426');
+      solid(0,.727,.176,2.879,.098,5.881,mat,wood);
+      box(0,.751,.176,1.007,.056,5.833,'#282426');
       for(let s of sides){
-        box(s*1.418,.372,.169,.117,.714,6.217,mat,wood);
-        box(s*1.015,.79,.173,.957,.051,6.437,'#4a291d',wood);
+        box(s*1.418,.372,.169,.117,.714,5.669,mat,wood);
+        box(s*1.015,.79,.173,.957,.051,5.889,'#4a291d',wood);
         for(let i=-3;i<=3;i++){
-          const z=i*.866+.186;
+          const z=i*.764+.186;
           rolling(s*1.908,z,s*H,'#292226');
           box(s*1.07,.818,z,.173,.009,.266,'#eeeadd',flat,.017*i);
           box(s*.849,.818,z,.079,.011,.147,'#291e1a',metal)
         }
       }
-      // University-blue side graphic glimpsed through the 207 doorway.
-      frame(side-.159,.826,-H,()=>{
-      box(0,1.718,0,5.291,1.977,.074,'#165098');
-      print('projector',0,1.716,.041,5.114,1.808,0,'#538cef',lamp);
-      for(let j=0;j<6;j++)label('山东科技大学'[j],-2.27,2.312-j*.242,.052,.225,.226,0,'#164b9b','#f2f4fd');
+      // The blue wall is the SECOND display, opposite the fluted screen.
+      // A row of seats and three plaques sit below/alongside the test chart.
+      frame(0,length/2-.135,PI,()=>{
+        box(0,1.679,0,6.021,2.521,.072,'#1d5494',metal);
+        print('meetingMedia',0,1.692,.044,5.939,2.475);
+        for(let j=-4;j<=4;j++)rolling(.662*j,.609,PI,'#292226')
       });
+      frame(side-.162,0,-H,()=>rollers(-length*.48,length*.48,0,5));
+      print('meetingRed',-side+.106,1.636,.818,4.207,1.48,H);
       zone('207 会议室',0,0,d,length);mark('207 会议室',2.67,.413);
-      spot('r207','207 会议室',-.247,4.067,.028,-.059,'',62)
+      spot('r207','207 会议室',2.758,-1.924,PI+.712,-.091,'',81)
+    })
+  })
+}
+function mobileTable(x,z,a){
+  frame(x,z,a,()=>{
+    block(0,0,1.476,.533);
+    instance('206:flip',0,0,0,0,()=>{
+      box(0,.749,0,1.498,.044,.533,'#ce9672',wood);
+      box(0,.399,-.19,1.384,.466,.026,'#c18a64',wood);
+      box(0,.667,-.209,1.397,.047,.026,'#6a6b6e',metal);
+      for(const k of sides){
+        box(.655*k,.39,0,.053,.664,.074,steel,metal);
+        box(.655*k,.102,0,.059,.039,.466,iron,metal);
+        for(const j of sides)cylinder(.655*k,.055,.201*j,.046,.094,black,9,metal)
+      }
     })
   })
 }
@@ -295,7 +316,7 @@ function teaching(){
   const [x,z,a,u]=suites.micro;
   frame(x,z,a,()=>{
     room(2,'微课堂');
-    const l=-8.831,r=13.856,cut=1.844,d=10.78;
+    const l=-8.929,r=9.918,cut=1.844,d=9.028;
     front(l,r,[[0,209],[u,210]]);
     for(let v of [l,r,cut])beam(v,-d,v,0,h);
     beam(l,-d,r,-d,h);
@@ -310,18 +331,18 @@ function teaching(){
       label('↤  出口  ↦',t,.529,.127,.343,.113,0,'#789079','#f0f8ee')
     }
     for(let i=0;i<3;i++)panelPhoto(u+1.512+i*.758,1.662,.144,.475,.752,'album'+[1,4,9][i]);
-    for(let p of [-1.171,1.715,4.512]){
-      box(p,3.083,2.275,2.886,.149,4.716,'#f5f3ef');
-      linear(p,2.379,2.997,1.106,.116,H)
-    }
-    airslot(4.714,.971,3.002,0,.172,.812);
+    // One continuous ceiling over the two thresholds. The return
+    // starts after the third framed print beyond room 210.
+    box(1.942,3.697,2.275,10.56,.149,4.716,'#f5f3ef');
+    for(let p of [-1.171,1.715,4.512,6.56])linear(p,2.379,3.613,1.106,.116,H);
+    airslot(4.714,.971,3.613,0,.172,.812);
     frame(u,0,0,()=>{
-      spot('micro','微课堂',0,4.268,0,-.089,'HqsVEKr65',61);
+      spot('micro','微课堂',0,2.028,0,-.089,'HqsVEKr65',85);
       mark('微课堂',.123,-2.079);
-      spot('r210','210 室内',8.925,-3.36,-1.374,-.111,'',65)
+      spot('r210','210 室内',5.946,-2.001,-1.141,-.121,'',82)
     });
     rollers(cut+.12,r-.221,-d+.136,7);
-    const X=cut+.117,Z=-5.151;
+    const X=cut+.117,Z=-4.883;
     // Wall board, white chalk rails, embedded display and lectern.
     box(X,1.765,Z,.104,1.458,5.765,'#53615b',metal);
     box(X+.043,1.77,Z,.061,1.373,5.688,'#25413c');
@@ -331,24 +352,24 @@ function teaching(){
       box(X+.147,2.613,Z+3.012*k,.025,.332,.226,'#b8b9b6',metal)
     }
     screen(X+.12,1.802,Z,2.349,H,'projector');
-    solid(X+1.722,.569,-8.844,.682,1.136,.834,'#d3b286',wood);
-    box(X+1.721,1.138,-8.846,.746,.076,.913,'#ecdfc0',wood);
+    solid(X+1.722,.569,-8.217,.682,1.136,.834,'#d3b286',wood);
+    box(X+1.721,1.138,-8.218,.746,.076,.913,'#ecdfc0',wood);
     carryTV(5.822,-d+1.1,1.962,'projector');
     for(let i=0;i<4;i++)for(let j=0;j<2;j++){
-      const p=5.869+i*1.648,q=-3.008-j*4.243;
+      const p=4.35+i*1.215,q=-2.252-j*3.797;
       desk(p,q,2.63,.531,H);
       for(let t=-1;t<=1;t++)chair(p+.537,q+t*.824,H,['#cd5c3b','#b4c48a','#eeefed','#f8f8f4'][(2*i+3*j+t+5)%4],'sled')
     }
     zone('210 微课堂',(cut+r)/2,-d/2,r-cut,d);
     room(2,'悦享空间');
-    spot('share','悦享空间',.199,3.746,0,-.089,'Fm17cWKbT',69);
+    spot('share','悦享空间',.107,2.15,0,-.089,'Fm17cWKbT',85);
     mark('悦享空间',-.152,-2.037);zone('209 悦享空间',(l+cut)/2,-d/2,cut-l,d);
     activity(l,cut,d)
   })
 }
 
 function activity(l,r,d){
-  const x=-3.004,z=-5.292;
+  const x=-2.35,z=-4.413;
   rollers(l+.13,r-.135,-d+.144,7);
   carryTV(x-.22,-d+1.038,2.124);
   desk(x,z,5.667,1.674,H,'#dbb686');
@@ -397,11 +418,11 @@ function activity(l,r,d){
       box(u,.621,.867,.236,.014,.028,steel,metal)
     }
   });
-  sofa(-6.216,-8.871,H,'#e1d2ae',2);
-  cylinder(-5.702,.293,-9.467,.414,.547,'#dfd5c4',24);
-  block(-5.702,-9.467,.837,.836);
-  shrub(-6.347,-1.193,.947);
-  spot('r209','209 手作长桌',-3.134,-1.122,.025,-.191,'',69)
+  sofa(-4.896,-7.68,H,'#e1d2ae',2);
+  cylinder(-4.18,.293,-7.75,.414,.547,'#dfd5c4',24);
+  block(-4.18,-7.75,.837,.836);
+  shrub(-4.752,-1.193,.947);
+  spot('r209','209 手作长桌',-2.71,-.827,.025,-.191,'',69)
 }
 
 // The film room and the studio share a timber-framed lobby. The small
@@ -421,7 +442,7 @@ function acoustic(x,z,w,turn=0,c=wall){
 function studio204(){
   const [x,z,a]=suites.cinema,u=suites.studio[3];
   frame(x,z,a,()=>{
-    const l=-15.232,r=1.121,cut=-7.906,depth=8.347;
+    const l=-15.812,r=1.121,cut=-7.906,depth=8.013;
     room(2,'虚拟演播厅');
     front(l,r,[[u,203],[-6.595,204,false],[0,204]]);
     for(const p of [l,cut])beam(p,-depth,p,0,h);
@@ -468,7 +489,7 @@ function studio204(){
     zone('203 虚拟演播厅',(l+cut)/2,-depth/2,cut-l,depth);
     frame(u,0,0,()=>{
       mark('虚拟演播厅',0,-2.088);
-      spot('studio','虚拟演播厅',0,4.047,0,-.089,'1EJQy55NP',61);
+      spot('studio','虚拟演播厅',0,1.855,0,-.082,'1EJQy55NP',89);
       spot('r203','203 绿幕区',-.069,-1.199,-.644,-.069,'',69)
     });
     room(2,'视听空间');
@@ -499,7 +520,7 @@ function studio204(){
     }
     for(let j of sides)pipe([2.629+j*.95,3.172,-4.447],[2.629+j*.95,4.317,-4.447],.009,iron);
     label('←  虚拟演播厅     视听空间',2.629,3.077,-4.447,2.519,.245,0,'#f9f7f1','#233b7b');
-    spot('cinema','视听空间',.26,3.804,0,-.089,'lnVrr96mb',61);
+    spot('cinema','视听空间',.291,1.91,0,-.076,'lnVrr96mb',87);
     zone('204 视听空间',-.122,-depth/2,r-cut,depth);
     mark('视听空间',-.209,-2.207);
     frame((r+cut)/2,-depth/2,H,()=>theatre(depth/2,(r-cut)/2));
@@ -565,37 +586,37 @@ function theatre(w,d){
 // with a much darker centre mullion and two light reflections.
 export function readingLounge(){
   room(2,'畅阅书屋');
-  frame(-56.629,14.265,PI,()=>{
-    const w=17.503,d=15.87,opening=1.292,edge=1.411,H=3.448;
+  frame(-12.34,11.544,PI,()=>{
+    const w=8.066,d=8.691,H=3.448,b=w/6;
     for(let k of sides){
       beam(k*w/2,-d,k*w/2,0,h);
-      const b=(w/2-edge)/6,mid=k*(w/2+edge)*.5;
-      for(let i=0;i<=6;i++){
-        const X=k*(edge+b*i);
-        box(X,H/2,.017,i===2||i===5?.077:.048,H,.094,'#363239',metal);
-        if(i===6)continue;
-        const u=X+k*b*.5;
-        block(u,0,b,.117);
-        quad(u,H*.5,-.027,b-.014,H-.028,['#9a9a9b','#b2b7c3','#a69e97','#b4bdc5','#8e8e8b','#969494'][i],'百叶');
-        quad(u,H*.5,.019,b-.011,H-.048,'#c0d0dc',pane);
-        for(let s of sides)box(u+s*.43,.5*H,.009,.009,H-.05,.01,'#747176');
-        for(let j=1;j<63;j++)quad(u,j*.054,-.013,b-.026,.005,'#747579');
-      }
-      for(let y of [.039,H-.016])box(mid,y,.029,b*6,.061,.101,'#3a3637',metal);
-      solid(k*(opening+.046),1.725,0,.115,H,.19,'#413637',metal)
+      beam(k*1.037,-d,k*w/2,-d,h,milk);
+      solid(k*.938,1.349,-d,.111,2.698,.174,'#393741',metal)
     }
+    // Six full blind panels facing the atrium. Open access is round the
+    // corner from the front hall, so the centre mullion stays continuous.
+    for(let i=-3;i<=3;i++){
+      box(b*i,H/2,.017,i===0?.072:.043,H,.09,'#393940',metal);
+      if(i===3)break;
+      const u=b*(i+.5);
+      block(u,0,b,.095);
+      quad(u,H*.5,-.027,b-.014,H-.028,['#b1b0ad','#bbb9b8','#ada898','#b9c0ce','#aca7a4','#abaeb6'][i+3],'百叶');
+      quad(u,H*.5,.019,b-.011,H-.048,'#c0d0dc',pane);
+      for(let s of sides)box(u+s*.469,H*.5,.009,.009,H-.05,.01,'#747176');
+      for(let j=1;j<68;j++)quad(u,j*.05,-.013,b-.02,.0045,'#686469')
+    }
+    for(let y of [.039,H-.016])box(0,y,.029,w,.061,.101,'#3a3637',metal);
     box(0,(h+H)/2,0,w,h-H,.183,milk);
     box(0,H+.021,.062,w,.089,.164,'#40302a',metal);
-    box(0,3.182,0,2.719,.529,.153,iron,metal);
-    label('畅 阅 书 屋',0,3.185,.093,1.471,.285,0,'#35323a','#ffead1');
-    beam(-w*.5,-d,w*.5,-d,h,milk);
+    box(0,3.432,-d,2.092,1.667,.155,milk);
+    box(0,2.569,-d,2.021,.278,.157,iron,metal);
+    label('畅 阅 书 屋',0,2.571,-d-.088,1.473,.239,PI,'#35323a','#ffead1');
     plane(0,.011,-d/2,w-.21,d-.2,'#d1cdc6',vinyl);
     zone('畅阅书屋',0,-d/2,w,d);
-    for(let k of sides)for(let i=0;i<3;i++)stack(k*4.836,-3.253-i*3.339,6,0,i);
-    for(let i=0;i<4;i++)table(0,-2.332-i*3.981,0,'study');
-    for(let k of sides)sofa(k*4.12,-13.465,0,'#637f78');
+    for(let k of sides)for(let i=0;i<2;i++)stack(k*3.521,-2.215-i*3.218,3,Math.PI/2,i);
+    for(let i=0;i<2;i++)table(-.914,-2.311-i*3.08,0,'study');
     mark('畅阅书屋',.521,-1.183);
-    spot('books','畅阅书屋',4.982,3.856,0,.037,'dd2vPgLZY',68)
+    spot('books','畅阅书屋',.629,1.745,-.009,-.037,'dd2vPgLZY',91)
   })
 }
 export function mediaRooms(){

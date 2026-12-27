@@ -41,9 +41,11 @@ function copy(file,name){
 }
 const utf8=(name,str)=>write(path(name),str);
 const index=poses.filter(q=>q.room);
-assert.equal(index.length,56);assert(json('馆内导览检查').floorPlans.every(q=>q.samples===56));assert.equal(json('馆内导览检查').plates.length,44);
+assert.equal(index.length,63);assert(json('馆内导览检查').floorPlans.every(q=>q.samples===index.length));assert.equal(json('馆内导览检查').plates.length,44);
 assert.equal(json('图册检查').links,239);assert.equal(json('对照页检查').points,420);
-assert.equal(json('图书馆工程检查').cameras,66);assert.equal(json('Blender检查').cameras,298);
+const lib=json('图书馆工程检查');
+assert.equal(lib.cameras,index.length+10);assert.equal(lib.first,index.find(c=>c.room==='atrium').index);
+assert.equal(json('Blender检查').cameras,poses.length);
 const audit=json('图书馆GLB导入检查');
 const footing=json('沿途高度检查'),walks=json('漫游路线视线检查'),eyes=json('视线检查');
 assert(!eyes.errors.length&&!eyes.uneven.length&&eyes.views===192);
@@ -54,7 +56,7 @@ assert(!json('图册检查').errors.length&&!json('馆内导览检查').errors.l
 assert.equal(json('paths').destinations,192);
 const lake=json('砚湖导览检查'),walked=json('逐区实走检查');
 assert(!lake.errors.length&&lake.stops.length===12&&lake.plates.length===5);
-assert.equal(walked.issues,0);assert.equal(walked.count,164);
+assert.equal(walked.issues,0);assert.equal(walked.count,250);
 assert.equal(json('站点分片检查').offline,hash(join(out,'打开校园漫游.html')));
 assert.equal(json('站点分片检查').index,hash(join(repo,'docs','index.html')));
 for(const name of ['glTF检查','图书馆glTF检查']){
@@ -75,7 +77,7 @@ for(const name of readdirSync(join(out,'几何核对'))){
  copy(join(out,'几何核对',name),'资料与校验/几何核对/'+name)
 }
 const folder='资料与校验/';
-const rename={'docs/':'../打开校园漫游.html','docs/lake.html':'../砚湖导览.html','docs/compare.html':'../实拍对照.html','docs/index.html':'../打开校园漫游.html','docs/library.html':'../图书馆导览.html','docs/catalog.html':'../校园图册.html','media/library-atrium.jpg':'../预览图/I012_中庭服务台.jpg'};
+const rename={'docs/':'../打开校园漫游.html','docs/lake.html':'../砚湖导览.html','docs/compare.html':'../实拍对照.html','docs/index.html':'../打开校园漫游.html','docs/library.html':'../图书馆导览.html','docs/catalog.html':'../校园图册.html','media/library-atrium.jpg':'../预览图/I013_中庭服务台.jpg'};
 for(const name of ['LIBRARY.md','LIBRARY-FIELD.md','YAN-LAKE.md','SURVEY.md','MODELING.md','NOTICE.md']){
  const text=read(join(repo,name),'utf8')
    .replaceAll('](https://mingyue2239.github.io/SDUST-3D-Campus/','](docs/')
@@ -128,7 +130,7 @@ const instructions=`山东科技大学青岛校区    图书馆与砚湖实景�
   选「比对 → 显示核对点」。黄圈为照片标记，绿点为模型投影。
   视图为模型截图，可叠加本机照片。打开学校原始资料需要联网。
   学校云浏览  https://yyl.sdust.edu.cn/    场景 → 图书馆室内
-  44 处同名实景，另设 6 个二层房间、3 个中庭与 3 个报告厅视角，合计 56 个馆内点。
+  44 处同名实景和 19 个补充视角，共 63 个馆内点。试试进入 302、8 号研讨室和外文图书借阅室。
   ${summary.all.n} 个点在 432 × 324 画幅上的中位偏差为 ${summary.all.median} 像素。
   此数仅反映画面中的位置，不能用来判断建筑实测误差。
 
@@ -146,12 +148,12 @@ const instructions=`山东科技大学青岛校区    图书馆与砚湖实景�
 const projectGuide=`
 
 建模工程
-  图书馆室内外.blend       推荐 Blender 4.4。默认第 12 帧，左右键换镜头。
-  第 1–56 帧为室内，第 57–66 帧为外景。独立机位可按小键盘 0 查看。
-  图书馆室内外.glb         馆内外、前庭及 66 台相机。一层楼面为局部零点。
+  图书馆室内外.blend       推荐 Blender 4.4。默认第 13 帧，左右键换镜头。
+  第 1–63 帧为室内，第 64–73 帧为外景。独立机位可按小键盘 0 查看。
+  图书馆室内外.glb         馆内外、前庭及 73 台相机。一层楼面为局部零点。
   青岛校区建模工程.blend    含图书馆的全校工程。
   山东科技大学青岛校区.glb  全校交换文件。各构件使用米制，保留相机和材质。
-  视角.json                校园坐标下的 298 台相机，X 向东，Y 向上，Z 向南。
+  视角.json                校园坐标下的 305 台相机，X 向东，Y 向上，Z 向南。
 
 “预览图”包含八张楼层位置图、室内和室外预览及 Blender 抽查图。
 “资料与校验”中 LIBRARY.md 对应楼层索引，SURVEY.md 对应逐处依据。
@@ -183,7 +185,7 @@ async function sheet(isHall){
  txt('S D U S T     /     Q I N G D A O',pad+134,64,'600 23px Arial',accent);
  txt(isHall?'图书馆室内导览':'砚湖与红亭',pad+131,130,'bold 61px '+serif);
  txt('山东科技大学青岛校区',W-pad,77,'500 37px '+sans,fg,'right');
- txt(isHall?'1 — 8 层公共空间     /     56 个视点':'192 个地面视点     /     47 个航拍视点',W-pad,136,'27px '+sans,jade,'right');
+ txt(isHall?'1 — 8 层公共空间     /     63 个视点':'192 个地面视点     /     47 个航拍视点',W-pad,136,'27px '+sans,jade,'right');
  for(const [j,[image,id,label]] of cards.entries()){
    const im=await loadImage(join(out,image));
    const x=pad+(j%2)*(w+gap),y=202+(j>>1)*(h+gap);
@@ -220,7 +222,7 @@ if(browserOnly){
  assert(!existsSync(portable),'Choose a new, empty directory for the offline edition');
  for(const f of packageFiles){
    const a=f.name;
-   if(!pages.includes(a)&&!(a.startsWith(folder)&&!a.startsWith(folder+'运行检查'))&&a!=='预览图/I012_中庭服务台.jpg')continue;
+   if(!pages.includes(a)&&!(a.startsWith(folder)&&!a.startsWith(folder+'运行检查'))&&a!=='预览图/I013_中庭服务台.jpg')continue;
    const dst=join(portable,a);
    mkdirSync(dirname(dst),{recursive:true});copyFileSync(join(target,a),dst);assert.equal(hash(dst),f.sha256)
  }

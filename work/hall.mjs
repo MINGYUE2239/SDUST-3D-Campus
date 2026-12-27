@@ -1,3 +1,4 @@
+import {galleryArt} from './hall-exhibits.mjs';
 import {drawPrints} from './hall-prints.mjs';
 import {finishHall} from './hall-kit.mjs';
 import {shell} from './hall-shell.mjs';
@@ -6,7 +7,7 @@ import {focalPoints} from './hall-focus.mjs';
 import {levelOne,levelTwo,levelThree} from './hall-podium.mjs';
 import {readingRooms} from './hall-reading.mjs';
 export function makeHall(){
-  drawPrints();shell();links();focalPoints();
+  drawPrints();galleryArt();shell();links();focalPoints();
   levelOne();levelTwo();levelThree();readingRooms();
   const plan=finishHall();
   const second=['main','atrium','lightwell','stairs','brain','share','micro','studio','books','cinema','window',

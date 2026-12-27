@@ -1,3 +1,4 @@
+import {landingFor} from './hall-section.js';
 // Optical walkthroughs from each lift landing. A route in a navigation
 // grid is necessary but insufficient: run shoulder and head probes against
 // the actual WebGL triangles with the same hinge motion as in the viewer.
@@ -6,6 +7,9 @@ import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import {gunzipSync as unpack} from 'node:zlib';
 import {Vector3} from 'three';
 import {walkHall} from './hall-walk.js';
+import {seminarOpening} from './hall-podium.mjs';
+import {suites} from './hall-media.mjs';
+import {westService} from './hall-section.js';
 import {pathfinder} from './hall-path.js';
 import {geometryIndex} from './optical.mjs';
 import {leafAngle} from './hall-hinges.js';
@@ -86,11 +90,12 @@ function check(from,to){
 const find=id=>plan.spots.find(q=>q.id===id);
 for(const q of plan.spots){
   if(requested.size&&!requested.has(q.id))continue;
-  const lift={id:'lift'+q.f,f:q.f,x:18.731,z:-1.5};
+  const lift={id:'lift'+q.f,...landingFor(q.f)};
   check(lift,q);check(q,lift)
 }
 const pairs=[['n8','news'],['quiet','n8'],['w8','e8'],['academy','paint'],['n4','s4'],['studio','r203'],['studio','cinema'],['cinema','r204'],['brain','r206'],['brain','r207'],['share','r209'],['share','micro'],['micro','r210'],
- ['westgate','service'],['woodstair','service'],['westgate','woodstair'],['woodstair','allnight']];
+ ['westgate','service'],['woodstair','service'],['westgate','woodstair'],['woodstair','allnight'],['eaststair','foyer'],['eaststair','auditorium'],['north','allnight'],['bookhouse','allnight'],
+ ['room302','new'],['photo3','red'],['art','artreturn'],['artreturn','photo3'],['westread','westshow'],['westshow','vessel'],['quiet','foreign']];
 for(const [i,j] of pairs)if(!requested.size||requested.has(i)||requested.has(j)){check(find(i),find(j));check(find(j),find(i))}
 // Check the additional 204 leaf and each seminar-room leaf separately.
 const enter=(id,f,x,z,depth=1.3)=>{
@@ -98,16 +103,36 @@ const enter=(id,f,x,z,depth=1.3)=>{
   const a={id:id+' 门外',f,x,z:z+Math.sign(depth)*1.585},b={id:id+' 门内',f,x,z:z-depth};
   check(a,b);check(b,a)
 };
-enter('204副门',2,31.471,13.959,-1.187);
+if(!requested.size||requested.has('204副门')){
+  const [x,z]=suites.cinema;
+  const a={id:'204副门 门外',x:x-1.453,z:z-6.595,f:2},b={...a,id:'204副门 门内',x:x+1.005};
+  check(a,b);check(b,a)
+}
 if(!requested.size||requested.has('service')||requested.has('westgate')){
-  const a={id:'西门内',x:-66.986,z:-2.956,f:1};
-  const b={id:'服务台',x:-59.863,z:-15.565,f:1};
-  const c={id:'外厅等候椅',x:-54.573,z:-10.34,f:1};
+  const a={id:'西门外',x:-71.148,z:-2.956,f:1};
+  const b={id:'服务台',x:westService.door-.666,z:westService.z-3.579,f:1};
+  const c={id:'外厅等候椅',x:westService.door+4.624,z:westService.wall-1.465,f:1};
   for(const [u,v] of [[a,find('woodstair')],[a,b],[b,c],[c,find('service')]]){
     check(u,v);check(v,u)
   }
 }
-for(let j=0;j<4;j++)enter('研讨室'+(8-j),3,-44.961-j*6.532-1.768,-13.511);
+if(!requested.size||requested.has('foyer')||requested.has('eaststair')){
+  const door={id:'东门玻璃门外',x:70.918,z:-2.956,f:1};
+  for(const room of ['foyer','eaststair','auditorium']){
+    check(door,find(room));check(find(room),door)
+  }
+}
+for(let j=1;j<=14;j++)enter('研讨室'+j,3,...seminarOpening(j),1.262);
+// Centre-line visits to the turns seen in the ground-floor walkthrough.
+if(!requested.size||requested.has('corridor')){
+  const pt=(id,x,z)=>({id,x,z,f:1});
+  for(const pts of [
+    [find('woodstair'),pt('木阶梯南侧',-62.149,25.315),pt('西侧回廊转角',-41.952,29.863),pt('西连廊南口',-37.88,21.31),pt('一层西支廊',-27.433,19.137),find('allnight')],
+    [find('foyer'),pt('接待室走廊',55.342,-8.529),pt('东北走廊转角',43.923,-31.97),pt('接待室门前',37.991,-8.632),pt('一号报告厅门外',28.27,12.828),find('allnight')],
+    [find('north'),pt('西北支廊',-27.542,-20.738),pt('西北过道',-48.681,-20.794)]]){
+    for(let i=1;i<pts.length;i++){check(pts[i-1],pts[i]);check(pts[i],pts[i-1])}
+  }
+}
 const result={count:trips.length,metres:+metres.toFixed(2),bodyPoints,rays,hinges:hinges.size,issues:Object.keys(errors).length};
 console.log(result);
 for(const [id,item] of Object.entries(errors).slice(0,16))console.log(id,item.n,JSON.stringify(item.first));

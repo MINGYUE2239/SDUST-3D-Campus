@@ -115,46 +115,36 @@ function kiosk(x,z){
 export function periodicalRoom(){
   const h=clear(8);
   room(8,'报刊阅览区');issues();
-  zone('报刊阅览区',17.534,-23.97,26.688,15.99);
-  mark('报刊阅览',7.469,-25.015);
-  plane(17.548,.021,-23.99,26.344,15.822,'#c4c1c0',vinyl);
-  // Three banks in the entrance photograph. Their backs and exact runs
-  // are hidden. Maintain lateral gaps down to the second carpeted aisle.
-  stackPier(5.116,-23.146,h);
-  kiosk(6.047,-22.88);
-  for(let j=0;j<3;j++)display(7.352+2.07*j,-21.203-.074*j,0,1+j);
-  frame(7.68,-25.365,-H,()=>{
-    display(0,-7.996,0,0);
-    for(let i=0;i<3;i++)display(0,-9.853-i*1.863,0,i+2);
-    for(let j=0;j<4;j++){
-      display(0,-16.672-j*1.841,0,1+j%3);
-      table(-4.401,-15.668-j*1.946,H,'green',4)
-    }
-    for(let j=0;j<4;j++)table(-4.649,-6.526-j*2.321,H,'green',4);
-    // Window shade, short columns and the long blank face opposite.
-    for(let j=0;j<3;j++){
-      pier(-6.12,-9.842-j*6.435,h,.877,.896);
-      if(j===0)box(-6.12,1.672,-9.382,.124,.128,.026,'#bb4a40',metal);
-    }
-    beam(2.525,-14.678,8.914,-14.678,h,'#eeeef0',.153);
-    beam(2.525,-14.678,2.525,-22.216,h,'#eeeef0',.153);
-    for(let i=0;i<3;i++)table(5.092,-7.756-i*2.436,H,'green',5);
-    // Glazed return with narrow metallic horizontal blinds.
+  zone('报刊阅览区',12.36,-18.215,8.15,8.327);
+  zone('报刊阅览区',19.27,-27.25,22.08,9.76);
+  mark('报刊阅览',10.704,-22.31);
+  plane(12.36,.021,-18.215,8.15,8.327,'#cbc9c8',vinyl);
+  plane(19.27,.021,-27.25,22.08,9.76,'#cbc9c8',vinyl);
+  stackPier(8.273,-20.014,h);
+  kiosk(7.632,-18.879);
+  for(let j=0;j<3;j++)display(9.718,-16.467-j*1.728,0,1+j);
+  for(let j=0;j<2;j++)table(14.42,-15.879-j*2.181,0,'green',3);
+  frame(7.68,-23.89,-H,()=>{
+    display(0,-5.011,0,0);
+    for(let i=0;i<8;i++)display(0,-6.842-i*1.832,0,i%4+1);
+    for(let j=0;j<9;j++)table(-4.79,-2.481-j*2.315,H,'green',4);
+    // Six-place desks turn along the return window. Keep the chairs clear
+    // of the blinds and leave a full cross aisle in front of the lift core.
+    for(let i=0;i<2;i++)table(2.348,-4.821-i*2.179,H,'green',2);
+    for(let j=0;j<3;j++)pier(-6.841,-8.32-j*6.687,h,.782,.78);
+    // A dark vertical return between the tables and the lift core.
     for(let i=0;i<4;i++){
-      const z=-13.924+1.54*i;
-      box(8.469,1.644,z,.114,3.262,1.539,'#464653',metal);
-      quad(8.401,1.66,z,1.466,2.905,'#696d73','百叶',-H);
-      box(8.374,2.64,z,.044,.073,1.546,'#31343c',metal);
-      box(8.376,2.882,z,.047,.037,1.527,'#ababad',metal)
+      const z=-7.946+1.42*i;
+      box(3.533,1.644,z,.114,3.262,1.412,'#464653',metal);
+      quad(3.47,1.66,z,1.321,2.905,'#696d73','百叶',-H);
+      box(3.453,2.64,z,.044,.073,1.415,'#31343c',metal);
+      box(3.447,2.882,z,.047,.037,1.428,'#ababad',metal)
     }
-    block(8.481,-11.619,.197,6.191);
-    box(8.456,3.341,-11.619,.27,.402,6.267,'#e7e6e2');
-    // Continue through the deep return to the public work tables behind.
-    for(let i=0;i<4;i++)for(let j=0;j<2;j++)table(4.261+j*2.83,-15.623-i*2.115,0,'green',3);
+    block(3.529,-5.816,.197,5.681);
+    box(3.538,3.341,-5.816,.27,.402,5.68,'#e7e6e2');
     box(-2.441,1.781,-23.031,2.016,3.469,.094,'#d9d9d7');
-    cylinder(-2.443,1.76,-22.92,.01,.018,alum,8);
     print('dial',-2.447,1.952,-22.977,.463,.463);
-    spot('news','报刊阅览区',-.041,-3.477,.012,-.072,'IqzElueoz',71);
+    spot('news','报刊阅览区',.023,-2.238,-.014,-.072,'IqzElueoz',87);
   });
   // Drop below the generic top storey grid so no strip lamps cross
   // this square-panel reading zone.

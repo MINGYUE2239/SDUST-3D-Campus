@@ -35,27 +35,67 @@ export function auditoriumFloor(x,z){
 // Keep the cut in the slabs, route endpoints and collision limits together.
 // The west door and the stair are parallel, separated by an open pier.
 // West entrance facing inwards: service hall on the left, stair on the right.
-const center=4.7;
-export const westWell=Object.freeze({start:-56.8,end:-42.8,rear:-68.32,
+const center=7.23;
+export const westWell=Object.freeze({start:-59.54,end:-42.36,rear:-68.32,
   center,axis:center-1.97,north:center-4,south:center+4});
-export const westService=Object.freeze({x:-71.421,z:-11.986,door:-59.197,wall:-7.829});
+export const westService=Object.freeze({x:-72.619,z:-15.018,door:-60.395,wall:-10.861});
 
-// Stair attachment points are shared by the rails, cutouts in the floor,
-// navigation and the reverse-walk tests. The wide end of the court in the
-// award photograph spans six storeys. The flights line its long edge. The
-// short upper flight folds back to the north beside the 8F bridge.
-// Its turn is occluded in the lower photo. Keep this a fitted estimate.
-export const atriumN=-11.55,atriumS=8.55;
-export const span=2.584;
+// The east flight is fitted between the existing east door and the retained
+// lecture auditorium. This bay is a local adjustment to the tour footprint.
+export const eastWell={start:59.54,end:42.36,center:-1.105,axis:.865,north:-5.105,south:2.895};
+export const eastPath=()=>[[eastWell.start+.87,eastWell.axis],[eastWell.end-.79,eastWell.axis]];
+
+// The atrium flights alternate about a central landing on the north side.
+// Lower side runs and the over-bridge return are registered separately.
+// Register the galleries against the inner rails, independent of the outer
+// cladding. Median dimensions of the public 3–8F tour, rounded to 5 cm.
+// All positions are in the library's metre frame, +x east and +z south.
+export const atriumX=16.45,atriumN=-10.6,atriumS=7.6,bridgeHalf=8.6;
+export const coreN=-13.25,coreS=11.2,innerCore=16.5,outerCore=25.65;
+export const landingFor=f=>({f,x:19.38,z:-11.85,yaw:Math.PI,pitch:0,fov:73});
+export const portalFor=s=>s<0?-14.24:12.43;
+
+// Fitted from the five side-aisle banners and the 702 end panels.
+// [eye distance from axis, north/south position, stand centre, depth, spin].
+// All six bays share the same end panel. Keep the features used by the
+// projection checker tied to the physical face of the sign.
+export const aisleStops={
+  w5:[18.48,-2.23,.605,8.663,.009], e5:[18.57,-2.25,-.739,8.606,-.042],
+  w6:[18.64,-9.73,-.695,8.571,.014],e6:[18.76,-3.97,.754,8.739,-.084],
+  w7:[18.62,-5.4,.743,8.576,.023],e7:[18.56,-2.46,0,0,0]
+};
+export const aisleBanner={w:.79,h:1.75,foot:.126};
+export const topBays={
+  w8:{first:-7.138,inside:-.928,table:26.076,edge:-8.109},
+  e8:{first:7.079,inside:-1.015,table:26.31,edge:-9.346}
+};
+// The two stair courts inside the tower are below the east and west
+// galleries. Three runs in each, distinct from the wide timber stairs.
+export const sideWell={inner:17.57,outer:25.18,north:-5.04,south:2.83,width:2.28,foot:19.41};
+export function sidePath(s){
+  const {inner,outer,north,south,width,foot}=sideWell;
+  return [[s*18.82,north-1.032],[s*18.82,north+width/2],
+    [s*(outer-width/2),north+width/2],[s*(outer-width/2),south-width/2],
+    [s*(inner-.97),south-width/2]]
+}
+export const westCourts=[
+  [-63.796,-13.454,-45.254,-5.687],[-63.796,3.305,-34.259,11.063],[-63.796,20.45,-45.567,27.784]
+];
+export const span=2.456;
+export const stairX=.997,wingAxis=15.206,wingWidth=2.036,wingFront=-3.467;
 export function stairLayout(f){
- if(f===7)return {start:13.476,end:10.687,edge:-4.87};
- const start=13.281,end=f===2?-2.073:-4.613;
- const a=f===2?-7.659:-8.457,b=-10.091,mid=(start+end)/2;
- return {start,end,mid,a,b,run:(start-end-2*span)/2}
+  const r=span/2,center=stairX,s=f===3||f===8?1:-1;
+  const a=atriumN+r,b=a+span;
+  const outer=center+s*(f===3?6.557:6.325);
+  return {center,s,a,b,outer,len:Math.abs(outer-center)-span}
+}
+export function wingPath(s){
+  const x=s*wingAxis,u=s*(wingAxis-wingWidth),a=atriumN+wingWidth*.5,b=wingFront-wingWidth*.5;
+  return [[x,wingFront+.848],[x,a],[u,a],[u,b],[x,b],[x,atriumN-.872]]
 }
 export function stairPath(f){
- if(f===1)return [[westWell.start-.87,westWell.axis],[westWell.end+.79,westWell.axis]];
- const {start,end,mid,a,b,edge}=stairLayout(f);
- if(f===7)return [[start,atriumN-.854],[start,edge+span/2],[end,edge+span/2],[end,atriumN-.854]];
- return [[start,atriumN-.837],[start,a],[mid,a],[mid,b],[end,b],[end,atriumN-.837]]
+  if(f===1)return [[westWell.start-.87,westWell.axis],[westWell.end+.79,westWell.axis]];
+  if(f===2)return wingPath(1);
+  const {center:x,a,b,outer:u}=stairLayout(f),z=atriumN-.839;
+  return [[x,z],[x,b],[u,b],[u,a],[x,a],[x,z]]
 }

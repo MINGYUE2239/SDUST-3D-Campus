@@ -17,7 +17,7 @@ cameras = sorted((c for c in scene.objects if c.type == 'CAMERA'
                   and (c.get('室内点位') or '图书' in c.name)), key=lambda o: (o.get('室内点位') is None, o.name))
 start = next(o for o in cameras if o.get('室内点位') == 'atrium')
 inside = [o for o in cameras if o.get('室内点位')]
-assert len(inside) == 56 and len(exterior.all_objects) >= 10
+assert len(inside) == 63 and len(exterior.all_objects) >= 10
 assert not bpy.data.libraries and len(interior.children) == 13
 if '--check' not in sys.argv:
     assert source.name == '青岛校区建模工程.blend'

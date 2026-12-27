@@ -2,7 +2,7 @@
 // The browser batches by storey; GLB and Blender keep real placements.
 import {PI,H,sides,frame,box,solid,block,plane,quad,pipe,face,cylinder,instance,mark,spot,tally,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
- pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,book,panel,print,label} from './hall-kit.mjs';
+ pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,book,panel,print,label,loc} from './hall-kit.mjs';
 import {rollup,directory,artUV,bookBreaks} from './hall-prints.mjs';
 const {cos,sin,abs,floor}=Math;
 export function rounded(x,y,z,w,h,d,r,c,mat=flat,n=3){
@@ -17,12 +17,31 @@ export function rounded(x,y,z,w,h,d,r,c,mat=flat,n=3){
   for(let i=0;i<a.length;i++){const j=(i+1)%a.length;face([a[i],a[j],b[j],b[i]],c,mat)}
   face(a,c,mat,null,null,true);face(b,c,mat)
 }
-export function standing(f,name,num,x,z,a=0,w=.727,h=2.005){
+// Leaves face inward (-z) and swing against the stationary jamb.
+export function vestibuleDoors(x,z,hinge,high){
+  const t='#232128',base=.441;
+  for(const s of sides){
+    const name='swing:'+s+':'+hinge+':foyer'+high;
+    instance(name,x+s*hinge,0,z,0,()=>{
+      const a=-s*hinge*.5,v=-s*(hinge-.096),y=(high+base)/2;
+      for(const k of sides)box(a+k*(hinge/2-.023),y,0,.038,high-base,.062,t,metal);
+      for(const u of [base+.032,high-.032])box(a,u,0,hinge-.012,.062,.072,t,metal);
+      quad(a,y,0,hinge-.06,high-base-.101,'#594539','茶色玻璃',PI);
+      for(const side of sides){
+        box(v,1.453,side*.081,.032,.798,.038,t,metal);
+        for(const h of [1.126,1.763])box(v,h,side*.045,.04,.041,.089,t,metal)
+      }
+    });
+    // Keep both the glass and the handle clear of the walking line.
+    block(x+s*hinge,z-.49,.29,1.11)
+  }
+}
+export function standing(f,name,num,x,z,a=0,w=.727,h=2.005,shoe=0){
   const wide=w>1.2,id=rollup(f,name,num,wide);
   frame(x,z,a,()=>{
-    block(0,0,w+.083,.428);
-    box(0,.021,0,w+.083,.036,.448,'#9cacc8',metal);
-    box(0,.047,0,w+.068,.022,.444,'#c7cee6',metal);
+    block(0,shoe,w+.083,.448);
+    box(0,.021,shoe,w+.083,.036,.448,'#9cacc8',metal);
+    box(0,.047,shoe,w+.068,.022,.444,'#c7cee6',metal);
     box(0,.084+h*.5,0,w,h,.018,'#edf0f7');
     for(let s of sides){
       const ex=s*(w*.5+.023);
@@ -41,10 +60,10 @@ export function standing(f,name,num,x,z,a=0,w=.727,h=2.005){
 }
 export function mapBoard(f,x,z,a=0,big=false,first=false){
   frame(x,z,a,()=>{
-    const h=big?2.69:first?1.418:1.552,w=h*(first?.473:.346),y=big?h/2+.035:first?1.614:1.69;
+    const h=big?(f===2?2.349:2.69):first?1.418:1.552,w=h*(first?.473:.346),y=big?h/2+.035:first?1.614:1.69;
     box(0,y,0,w,h,.092,'#123774',metal);
     box(0,y,-.011,w+.042,h+.036,.063,iron,metal);
-    print(directory(f,first?'wall':''),0,y,.052,w-.06,h-.061);
+    print(directory(f,first?'wall':'',loc(0,0)),0,y,.052,w-.06,h-.061);
     if(big){
       block(0,.06,w,.476);box(0,.03,.11,w+.052,.059,.463,'#edece9',metal);
       for(const s of sides)box(s*(w/2-.012),y,.052,.026,h+.034,.177,'#17377b');
@@ -123,15 +142,16 @@ function spines(i,u,s,bottom,head,length,depth,rest){
   face([p(1,bottom,prev),p(1,bottom,.013),p(1,hi,.013),p(1,hi,prev)],'#938572')
 }
 function bay(k,ends,kind,profile=''){
-  const rows=kind==='periodical'?3:kind==='high'?9:6,
-    h=kind==='periodical'?1.126:kind==='high'?3.183:2.168;
-  const rise=(h-.135)/rows,dark=kind==='archive',colour=dark?'#743f30':kind==='high'?'#ca9e70':'#f2f1ef';
+  const rows=kind==='periodical'?3:kind==='high'||kind==='red'?9:6,
+    h=kind==='periodical'?1.126:kind==='high'?3.183:kind==='red'?3.053:2.168;
+  const rise=(h-.135)/rows,dark=kind==='archive',colour=dark?'#743f30':kind==='red'?'#d43145':kind==='high'?'#ca9e70':'#f2f1ef';
   box(0,.062,0,.932,.124,.611,dark?'#4c241d':kind==='high'?'#986a4a':'#373436');
   box(0,h/2,0,.938,h-.013,.025,dark?'#382522':kind==='high'?'#996f50':'#c3bfbc');
   for(let i=0;i<=rows;i++)box(0,.125+rise*i,0,.932,.029,.583,colour);
   for(const s of sides){
     box(s*.452,h/2,0,.029,h,.588,colour);
     if(ends.includes(s>0?'e':'w'))endcap(s,h,'#d3b288',k%5);
+    if(kind==='high'&&(profile==='vacantBoth'||profile==='vacantR'&&s>0))continue;
     if((profile==='vacantL'&&s<0)||(profile==='vacantR'&&s>0)){
       // Two faces of the stack aisle in the 604 view are bare.
       for(let j=0;j<rows;j++){
@@ -146,18 +166,23 @@ function bay(k,ends,kind,profile=''){
       if(profile==='white')i=j<2&&k%3===1?9:12;
       if(profile==='azure')i=j%4===3?13:11;
       if(profile==='science'&&j!==3)i=[11,11,13,13,6,11][j];
+      const endRow=profile==='west8'&&s<0||profile==='east8'&&s>0;
+      if(endRow)i=(k*3+j+2)%9;
       if(kind==='periodical'){
         for(let t=-1;t<=1;t++)print('poster'+(t+i+2)%6,t*.256,.285+rise*j,s*.169,.216,.254,s>0?0:PI);
-      }else if(kind==='high'&&(j>=7||(k+j)%11===4)){
+      }else if(kind==='red'&&s>0&&((k+j*2)%7<3)||kind==='high'&&(j>=7||(k+j)%11===4)){
         // The open bays above the new-book display are left empty.
         continue
       }else if(!dark||j%3===0){
         const rest=(k+j*5+(s===1?1:0))%13;
-        const length=kind==='high'?[.446,.632,.403,.667,.858,.756,.415][(rest+k)%7]:kind==='open'?[.373,.679,.735,.495,.453,.592,.508,.421,.624][rest%9]:rest===0?.311:rest===4?.514:rest===8?.685:rest===3?.754:rest===2?.615:.865;
+        // The top floor shows partially filled shelves all the way down,
+        // packed against the upright away from the wooden end cap.
+        const partial=profile==='west8'?[.438,.53,.462,.559,.713,.521]:[.442,.437,.527,.601,.443,.498];
+        const length=endRow?partial[j]+k*.056:kind==='high'?[.446,.632,.403,.667,.858,.756,.415][(rest+k)%7]:kind==='open'?[.642,.727,.801,.559,.634,.776,.643,.589,.712][rest%9]:rest===0?.509:rest===4?.576:rest===8?.715:rest===3?.769:rest===2?.675:.865;
         const bottom=.142+rise*j,depth=.229-(rest%5)*.006;
-        const head=bottom+rise-(kind==='high'?.017:.026),u=(length-.865)*.5;
+        const head=bottom+rise-(kind==='high'?.017:.026),u=(endRow?s:1)*(length-.865)*.5;
         spines(i,u,s,bottom,head,length,depth,rest);
-        if(length<.76)box(u+length*.5+.016,bottom+.082,s*.116,.022,.168,.214,alum,metal);
+        if(length<.76)box(u+(endRow?s:1)*(length*.5+.016),bottom+.082,s*.116,.022,.168,.214,alum,metal);
         if(!dark&&rest%3===0&&length>.5){
           box(u-length*.18,bottom+.128,s*(depth+.061),.029,.253,.031,'#f8f4e6');
           box(u-length*.18,bottom+.049,s*(depth+.081),.029,.027,.013,'#5576a0')
@@ -273,7 +298,7 @@ export function chair(x,z,a=0,c='#d4d3cc',legs='wood',obstacle=true){
   if(obstacle)block(x,z,.468,.525,a);tally('座椅')
 }
 function furniture(w,type){
-  const study=type!=='meet'&&type!=='lecture',classic=type==='classic',d=type==='lecture'?.55:1.242;
+  const study=type!=='meet'&&type!=='lecture'&&type!=='studyPlain',classic=type==='classic',d=type==='lecture'?.55:1.242;
   const c=classic?walnut:type==='lecture'?'#b6a897':'#d9bd9a';
   const frameColour=classic?'#53281c':type==='lecture'?'#433432':'#e3e3de';
   for(const s of sides){
@@ -347,7 +372,7 @@ export function sofa(x,z,a=0,c='#356698',n=3){
   })
 }
 export function shrub(x,z,k=1){
-  block(x,z,.51*k,.51*k);instance('plant',x,0,z,0,()=>{
+  block(x,z,.881*k,.881*k);instance('plant',x,0,z,0,()=>{
     cylinder(0,.307,0,.243,.603,'#e3e0dc',14,marble,.181);cylinder(0,.62,0,.222,.024,'#5e482f');
     for(let i=0;i<25;i++){
       const a=i*2.4,t=(i%7)/6,r=.26+t*.225,h=1.37-.439*t;

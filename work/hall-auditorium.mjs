@@ -5,7 +5,7 @@ import {PI,H,sides,room,frame,box,solid,block,plane,quad,pipe,face,cylinder,inst
   cream,milk,black,iron,steel,alum,oak,walnut,onyx,white,metal,wood,tile,vinyl,textile,flat,
   soffit,marble,boards,print,label,lamp,tally} from './hall-kit.mjs';
 import {beam,glassWall,pier,ceiling} from './hall-shell.mjs';
-import {rounded,shrub} from './hall-furniture.mjs';
+import {rounded,shrub,vestibuleDoors} from './hall-furniture.mjs';
 import {auditorium as T,rowZ,rowBase,edgeAt,crossover} from './hall-section.js';
 import {art} from './hall-prints.mjs';
 const W=T.w*.5,warm='#ad7146',dark='#74351f',blackout='#201e22',brass='#c69b67',height=10.239;
@@ -26,31 +26,59 @@ function fittings(){
     g.font='31px "Microsoft YaHei"';g.fillText('图  书  信  息  中  心',469,322);
   });
 }
+// Dark mullions and tinted paired leaves between the east hall and
+// the recessed outer entrance. The central pair can open into the hall.
+function glassEntry(x,z,w){
+  const t='#232128',hinge=w/6-.011;
+  vestibuleDoors(x,z-.073,hinge,2.705);
+  for(const s of sides){
+    block(x+s*(hinge+.9),z-.073,1.93,.209);
+    for(let j=0;j<2;j++){
+      const u=x+s*(j+1.5)*w/6;
+      for(let k of sides)box(u+k*(w/12-.012),1.376,z-.053,.049,2.748,.093,t,metal);
+      quad(u,1.399,z-.007,w/6-.038,2.663,'#514039','茶色玻璃',PI);
+      for(let y of [.09,2.697])box(u,y,z-.069,w/6,.097,.084,t,metal);
+      const a=x+s*(2*w/6+(j-.5)*.132);
+      box(a,1.173,z-.158,.033,.85,.04,t,metal);
+      for(const y of [.828,1.516])box(a,y,z-.112,.04,.04,.101,t,metal);
+    }
+  }
+}
 // Side entries lead to the two downstage aisles. The auditorium is enclosed
 // across both storeys, so walking upstairs never reaches its sloped roof.
 function foyer(){
   room(1,'阶梯报告厅门厅');
-  frame(T.x,0,0,()=>{
+  frame(64.941,.458,H,()=>{
     const z=3.639;
     for(let k of sides){
       const x=k*3.409;
       const w=5.382,trim='#201e24',cols=k>0?6:4;
-      block(x,z,w,.218);
-      // Photographed bays are asymmetric. The six lower leaves are on
-      // the left when approaching the hall. The right is fixed glazing.
-      for(let j=0;j<=cols;j++){
-        const a=x-w/2+j*w/cols;
-        box(a,1.379,z-.049,.074,2.76,.104,trim,metal);
-        if(j===cols)continue;
-        const u=a+w/(2*cols);
-        quad(u,1.374,z,w/cols-.046,2.71,'#514039','茶色玻璃',PI);
-        if(k===1&&j%2===0)for(let s of sides){
-          const v=a+w/cols+.081*s;
-          box(v,1.004,z-.159,.041,.832,.045,'#14121a',metal);
-          for(let y of [.703,1.33])box(v,y,z-.094,.039,.047,.162,trim,metal)
+      // Six doors on the left. To their right a four-light fixed
+      // screen with two rails looks into the warm vestibule.
+      if(k>0)glassEntry(x,z,w);
+      else{
+        block(x,z,w,.218);
+        for(let j=0;j<=cols;j++){
+          const a=x-w/2+j*w/cols;
+          box(a,1.379,z-.049,.074,2.76,.104,trim,metal);
+          if(j!==cols)quad(a+w/(2*cols),1.374,z,w/cols-.046,2.71,'#514039','茶色玻璃',PI)
         }
+        for(let y of [.075,.895,1.836])box(x,y,z-.058,w,.058,.082,trim,metal);
       }
-      if(k===-1)for(let y of [.895,1.836])box(x,y,z-.058,w,.058,.082,trim,metal);
+      // A separate wall behind the glass gives a recessed warm-toned
+      // reveal under the clerestory. Leave the outside threshold free.
+      const base=k>0?3.113:.044;
+      box(x,(9.589+base)/2,z+.411,w,9.589-base,.085,'#50403b',flat);
+      if(k<0){
+        box(x,.261,z+.227,w,.193,.173,'#713630',wood);
+        for(let j=0;j<4;j++)box(x-1.941+j*1.29,1.52,z+.359,.038,3,.029,'#a67a56',metal);
+        for(let j=0;j<5;j++)box(x-2.112+j*1.046,2.47,z+.321,.167,.031,.054,'#ffedc7',lamp);
+      }
+      for(let j=0;j<4;j++){
+        const u=x+(j-1.5)*w/4;
+        box(u,7.53,z+.171,.046,.034,.34,'#fff4d7',lamp);
+        box(u+.35,5.721,z+.188,.038,.042,.37,'#f9ebd5',lamp);
+      }
       for(let i=-2;i<=2;i++){
         const u=x+i*w/4;
         box(u,3.389,z-.049,.064,1.391,.124,trim,metal);
@@ -61,15 +89,42 @@ function foyer(){
         box(u+w/8,6.998,z+.561,.087,.044,1.138,'#fff8ee',lamp);
         box(u+w/8,5.897,z+.65,.051,.031,1.219,'#fffaf2',lamp)
       }
-      for(let y of [.052,2.757,4.06,5.363,6.523])box(x,y,z-.065,w,.084,.119,trim,metal);
+      for(let y of [2.757,4.06,5.363,6.523])box(x,y,z-.065,w,.084,.119,trim,metal);
       box(x,4.708,z-.033,w,1.315,.726,cream,marble);
       box(x,4.013,z-.11,w,.119,.581,'#d2bda0',marble);
       if(k>0){
-        box(x,3.068,z-.127,.011,1.838,.013,iron,metal);
+        // Suspend the exit sign from the transom. The outer approach is
+        // above the foyer floor until the door threshold.
+        for(const s of sides)box(x+s*.188,3.694,z-.127,.011,.581,.013,iron,metal);
         box(x,3.328,z-.149,.499,.163,.043,'#589478');
         label('出口',x,3.329,z-.177,.448,.159,PI,'#568e72',white);
       }
-      beam(k*6.48,z,k*10.64,z,9.521,cream,.305,marble);
+      if(k>0)beam(6.48,z,10.64,z,9.521,cream,.305,marble);
+      else beam(-6.11,z,-7.483,z,9.521,cream,.312,marble);
+    }
+    for(let x of [0,6.643])pier(x,z,9.679,x?1.211:1.506,.911);
+    for(let k of sides){
+      box(k*.177,2.018,z-.479,.239,.118,.037,white);
+      box(k*.179,.371,z-.483,.241,.118,.011,'#50ab85',lamp);
+    }
+    cylinder(-.768,.226,z-.425,.154,.451,black,17);
+    cylinder(-.768,.453,z-.425,.16,.033,steel,17,metal);
+    block(-.768,z-.425,.351,.328);
+    zone('阶梯报告厅门厅',.131,.281,10.297,8.131);mark('报告厅门厅',.149,2.861);
+    spot('foyer','阶梯报告厅门厅',-1.712,-2.134,PI,.042,'rptSETQTc',88);
+    spot('eaststair','东厅木阶梯',-.633,-2.865,0,.151,'',78)
+  });
+  frame(T.x,0,0,()=>{
+    // Recess the east side entrance behind the glazed bay. The old
+    // straight auditorium wall cut through the last two panes.
+    const front=4.442;
+    for(const k of sides){
+      const z=k>0?7.93:front;
+      if(k>0){
+        beam(.012,front,9.528,front,9.521,cream,.305,marble);
+        beam(9.528,front,9.528,z,9.521,cream,.229,marble);
+        beam(9.528,z,10.64,z,9.521,cream,.305,marble)
+      }else beam(k*.012,z,k*10.64,z,9.521,cream,.305,marble);
       beam(k*12.982,z,k*W,z,9.521,cream,.304,marble);
       box(k*11.823,6.112,z,2.372,6.88,.381,cream,marble);
       box(k*11.823,2.592,z,2.423,.242,.377,dark,wood);
@@ -86,35 +141,16 @@ function foyer(){
       label('报 告 厅',k*11.821,2.939,z-.222,1.093,.299,PI,dark,'#fbda9b');
       box(k*11.814,2.951,z-.207,1.167,.378,.026,brass,metal);
       for(let j of [0,1]){
-        box(k*7.545,2.122-j*1.781,z-.181,.36,.137,.052,j?'#56a78f':'#fbfafa',j?lamp:flat)
+        box(k*7.545,2.122-j*1.781,front-.181,.36,.137,.052,j?'#56a78f':'#fbfafa',j?lamp:flat)
       }
       box(k*4.05,1.997,5.22,7.701,3.983,.159,'#caaf8c',marble);
       box(k*4.05,7.153,5.227,7.701,6.306,.123,'#744d41',wood);
-      for(let i=-2;i<=2;i++){
-        const u=x+i*.961;
-        cylinder(u,3.467,4.618,.043,.02,'#fffdf7',12,lamp);
-        cylinder(u,3.479,4.618,.069,.017,steel,12,metal)
-      }
-      box(x,3.581,4.46,w,.175,1.397,cream);
-      for(let s of sides)shrub(x+s*1.834,4.547,.762);
     }
-    for(let x of [-6.643,0,6.643])pier(x,z,9.679,x?1.211:1.506,.911);
-    for(let k of sides){
-      box(k*.177,2.018,z-.479,.239,.118,.037,white);
-      box(k*.179,.371,z-.483,.241,.118,.011,'#50ab85',lamp)
-    }
-    cylinder(-.768,.226,z-.425,.154,.451,black,17);
-    cylinder(-.768,.453,z-.425,.16,.033,steel,17,metal);
-    block(-.768,z-.425,.351,.328);
-    // Stairs visible through the dark glass on the foyer side.
-    for(let i=0;i<6;i++){
-      const y=(i+1)*.158;
-      box(-3.414,y*.5,3.968+i*.212,2.023,y,.214,'#99543b',wood);
-      box(-3.414,y,3.959+i*.212,2.046,.018,.227,'#ce916a',wood)
-    }
-    block(0,4.48,20.562,1.421);
-    zone('阶梯报告厅门厅',0,1.499,27.621,6.167);mark('报告厅门厅',.149,2.861);
-    spot('foyer','阶梯报告厅门厅',-2.016,-2.983,PI,.068,'rptSETQTc',72)
+    // The glazed east doors and timber flight are opposite one another.
+    // Two independent openings in the south wall lead to the auditorium.
+    block(-.388,4.817,19.783,1.037);
+    beam(-13.812,-4.616,5.11,-4.616,9.56,cream,.181,marble);
+    // Reception doors face the transverse corridor, not the timber steps.
   })
 }
 function stage(){
@@ -269,10 +305,10 @@ function auditorium(){
   // Dark lower wall and the vertical acoustic panels on either side.
   for(let s of sides){
     const u=s*W;
-    beam(u,T.front,u,T.back,height,warm,.142,wood);
+    beam(u,s>0?7.939:T.front,u,T.back,height,warm,.142,wood);
     for(let j=0;j<10;j++){
-      const z=6.847+j*3.097;
-      box(u-s*.11,5.093,z,.147,10.191,3.096,j<3?'#af7853':'#cfb493',wood);
+      const z=6.847+j*3.097,cut=s>0&&j===0?2.63:0;
+      box(u-s*.11,5.093,z+cut*.5,.147,10.191,3.096-cut,j<3?'#af7853':'#cfb493',wood);
       if(j>=3){
         for(let k=0;k<12;k++)box(u-s*.191,1.04+.683*k,z,.019,.674,3.069,'#d5b792',textile);
         box(u-s*.232,6.954,z,.087,1.513,3.074,'#e4c39d',wood);
@@ -428,7 +464,7 @@ export function lectureHall(){
     beam(-9.634,T.front,9.634,T.front,height,'#a56746',.193,wood);
     for(let s of sides){
       beam(s*9.634,T.front,s*9.634,10.376,8.999,warm,.144,wood);
-      box(s*11.594,6.475,T.front,4.014,7.851,.247,warm,wood);
+      box(s*11.594,6.475,s>0?8.094:T.front,4.014,7.851,.247,warm,wood);
       const zp=11.887;
       const u=11.675,b=.887,edge=9.917;
       // Recessed side entrances with wall returns and a lintel. The first

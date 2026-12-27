@@ -58,7 +58,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  await page.keyboard.up('w');check('从外部连续步行入馆',(await stats()).position[1]>7.48);
  await key('m');await click('[data-floor="1"]');await click('#toLift');await delay(340);
  check('一层电梯厅',(await stats()).hall?.f===1);
- await enter(1,'foyer');await travel(1,'auditorium');await travel(1,'audrear');
+ for(const [floor,id,label] of [[2,'lightwell','回廊与采光顶'],[1,'eaststair','东厅木阶梯'],[1,'foyer','阶梯报告厅门厅']]){
+   await enter(floor,id);
+   check('相邻机位单独标注 '+id,(await stats()).hall?.room===label&&(await page.locator('#location').textContent()).includes(label));
+ }
+ await travel(1,'auditorium');await travel(1,'audrear');
  const {auditorium,rowBase}=await import('./hall-section.js');
  // The rear aisle is level with row 24. Verify the eye height and the
  // climb from the seating camera, rather than a previous layout's lower bound.
@@ -70,6 +74,13 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  await enter(1,'woodstair');
  await travel(2,'atrium');
  await travel(3,'vessel');
+ await enter(3,'discuss');await travel(3,'room8');
+ await key('h');await delay(197);
+ check('来源随研讨室切换',(await page.locator('#refSeen').textContent()).includes('8 号研讨室')&&(await page.locator('#refGap').textContent()).includes('研讨学习空间'));
+ await key('h');await page.locator('#view').focus();
+ await enter(3,'photo3');await travel(3,'artreturn');
+ await enter(3,'new');await travel(3,'room302');
+ await enter(3,'vessel');
  await travel(8,'quiet');
  await enter(5,'e5');for(const q of [0,2])await benchmark(q);
  await enter(2,'atrium');for(const q of [0,2])await benchmark(q);

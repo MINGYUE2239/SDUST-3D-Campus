@@ -1,5 +1,6 @@
 // Visible face of a ceiling is below its structural slab. The cutouts and
 // luminaires follow each photographed area, all in local metres.
+import {westWell,westService} from './hall-section.js';
 import {texture,bytes} from './mesh.mjs';
 import {box,instance,plane,cylinder,metal,soffit,lamp,flat,alum,marble,white,PI,H,sides} from './hall-kit.mjs';
 const pattern='图书馆 · 弧纹穿孔铝板';
@@ -74,6 +75,12 @@ export function westLid(){
  // Low ceiling over the readers and the door to the service lobby.
  // The full-height opening is alongside it, south of the line of lights.
  box(-62.87,3.861,-3.565,12.14,.211,8.53,'#f1eee9',flat);
+ // Close both returns against the service wall and the timber stair.
+ for(const [a,b] of [[westService.wall,-7.83],[.7,westWell.north]]){
+   const z=(a+b)/2;
+   box((westWell.start-68.94)/2,3.861,z,westWell.start+68.94,.211,b-a,'#f1eee9',flat);
+   for(let x of [-66.825,-63.812,-60.838])disc(x,z,3.747)
+ }
  for(let z of [-5.607,-1.73])for(let x of [-64.482,-62.655])linear(x,z,3.748,1.812,.177,H);
  airslot(-61.253,-4.922,3.734,H,.434,1.614);
  for(let z of [-7.248,-.068])for(let x of [-63.812,-60.838,-57.824])disc(x,z,3.747);
@@ -112,15 +119,15 @@ export function southLid(){
 }
 export function northLid(){
  const y=3.571;
- box(0,y+.121,0,32.502,.235,17.226,'#f1eeea');
+ box(0,y+.121,0,15.862,.235,16.393,'#f1eeea');
  for(let s of sides){
-   for(let k=0;k<5;k++){
+   for(let k=0;k<3;k++){
      const x=s*(1.483+k*2.854);
      for(let j=-2;j<=2;j++)linear(x,j*3.47+.485,y-.006,1.931,.079);
      for(let z of [-5.399,2.549])grille(x+.39*s,z,y-.023);
      for(let z of [-3.231,4.304])disc(x-.839*s,z,y-.027);
    }
  }
- for(let z of [-.883,1.484])box(0,y-.005,z,32.34,.012,.017,'#a7a4a1',metal);
+ for(let z of [-.883,1.484])box(0,y-.005,z,15.836,.012,.017,'#a7a4a1',metal);
  cylinder(0,3.514,.854,.078,.103,'#44464b',16,metal,.051)
 }

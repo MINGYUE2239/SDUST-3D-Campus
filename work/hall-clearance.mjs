@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {Vector3} from 'three';
 import {geometryIndex} from './optical.mjs';
 import {walkHall} from './hall-walk.js';
-import {stairPath} from './hall-section.js';
+import {stairPath,eastPath,sidePath,wingPath} from './hall-section.js';
 const plan=JSON.parse(unpack(read('.cache/plan.gz'))),walk=walkHall(plan);
 const {objects,cast}=geometryIndex(false,unpack(read('.cache/hall.gz')),plan.fittings);
 const err={},groups=[],down=new Vector3(0,-1,0),up=new Vector3(0,1,0);
@@ -65,6 +65,15 @@ function route(f,points,title){
 for(let i=1;i<=7;i++){
  const points=stairPath(i),s=route(i,points,i+'F 上行');assert.equal(s.f,i+1);
  const t=route(i+1,points.reverse(),(i+1)+'F 下行');assert.equal(t.f,i)
+}
+for(const [title,p] of [['东厅',eastPath()],['西侧折梯',sidePath(-1)],['东侧折梯',sidePath(1)]])
+for(const [i,points] of [[1,p],[2,p.slice().reverse()]]){
+  const s=route(i,points,title+(i===1?'上行':'下行'));
+  assert.equal(s.f,3-i)
+}
+for(let i of [2,3]){
+  const p=wingPath(-1),s=route(i,i===2?p:p.reverse(),i===2?'中庭西侧上行':'中庭西侧下行');
+  assert.equal(s.f,5-i)
 }
 for(const q of plan.spots){
   const r=walk.spotAt(q);assert(r,q.id);

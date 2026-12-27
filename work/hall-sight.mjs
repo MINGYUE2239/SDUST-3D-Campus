@@ -5,6 +5,7 @@ import {Vector3,Quaternion} from 'three';
 import {gunzipSync} from 'node:zlib';
 import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import {geometryIndex} from './optical.mjs';
+import {leafAngle} from './hall-hinges.js';
 import {hallDoors,walkHall} from './hall-walk.js';
 import {createCollision} from './collision.js';
 import {grade,levelAt} from './terrain.js';
@@ -30,11 +31,20 @@ for(const q of poses){
   cameras.push({id:q.room,floor,facing})
 }
 for(const d of hallDoors){
-  const limit=d.f===2?4.6:9.5;
+  const limit=d.f===2?10.28:9.5;
   const pos=(t,s)=>[d.x+t*d.dx-s*d.dz,d.z+t*d.dz+s*d.dx];
   let jump=0,obstacles=new Set(),near=candidates.filter(t=>t.box.distanceToPoint(new Vector3(d.x,plan.levels[d.f]+.68,d.z-433))<limit+3);
   for(let s of [0,.31,-.31]){
     const n=Math.ceil((limit+1.07)/.078);
+   // Test entrance leaves at their live browser angle. The exported
+   // model stores closed doors, including the pair in the east hall.
+   const moving=[];
+   for(const obj of near){
+     const id=plan.components[obj.model.name]?.[1];
+     if(!id?.startsWith('swing:'))continue;
+     const m=obj.mat.elements;
+     moving.push({obj,id,angle:Math.atan2(m[8],m[10]),x:m[12],y:m[13],z:m[14],home:obj.mat.clone()})
+   }
     let state,last;
     for(let i=0;i<=n*2;i++){
       const [x,z]=pos(1.07-Math.min(i,2*n-i)/n*(limit+1.07),s);
@@ -47,7 +57,13 @@ for(const d of hallDoors){
         jump=Math.max(jump,Math.abs(y-last.y));
         const ray=new Vector3(x-last.x,y-last.y,z-last.z),len=ray.length();
         ray.normalize();
-        if(i<=n)for(const height of [.39,1.17,1.79]){
+        for(const part of moving){
+         const {obj,id,angle,x:u,y:v,z:w}=part;
+         const turn=leafAngle(id,u,w,angle,last.x,last.z-433);
+         obj.mat.makeRotationY(turn).setPosition(u,v,w);
+         obj.box.copy(obj.model.geometry.boundingBox).applyMatrix4(obj.mat)
+       }
+       if(i<=n)for(const height of [.39,1.17,1.79]){
           const hit=probe(new Vector3(last.x,last.y+height,last.z-433).addScaledVector(ray,-.18),ray,len+.18,near);
           if(hit)obstacles.add(hit[0])
         }
@@ -56,6 +72,10 @@ for(const d of hallDoors){
       if(i===n&&state?.f!==d.f)errors.push([d.x,d.name,'outside']);
       if(i===n*2&&state)errors.push([d.x,d.name,'inside']);
     }
+   for(const {obj,home} of moving){
+     obj.mat.copy(home);
+     obj.box.copy(obj.model.geometry.boundingBox).applyMatrix4(home)
+   }
   }
   if(jump>.205||obstacles.size)errors.push([d.name,d.x,'passage',jump,Array.from(obstacles)]);
   doors.push({name:d.name,x:d.x,z:d.z,jump,obstacles:Array.from(obstacles)})

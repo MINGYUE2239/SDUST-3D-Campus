@@ -5,9 +5,9 @@ import {gatePier,halfFoot,serviceFoyer} from './hall-west.mjs';
 import {PI,H,sides,room,frame,box,solid,block,plane,face,quad,pipe,cylinder,instance,mark,zone,spot,
   cream,milk,grey,black,iron,steel,alum,blue,glass,white,red,pane,lamp,metal,wood,vinyl,flat,soffit,marble,print,label} from './hall-kit.mjs';
 import {clear,beam,pier,glassWall} from './hall-shell.mjs';
-import {shrub,chair,poster,screen,table} from './hall-furniture.mjs';
+import {shrub,chair,poster,screen,table,vestibuleDoors} from './hall-furniture.mjs';
 import {turnstile} from './hall-focus.mjs';
-function machines(x,z,wide){
+export function machines(x,z,wide){
   const w=wide?1.525:.896,d=wide?1.236:1.01;
   frame(x,z-(d-(wide?.913:.776))*.5,0,()=>{
     // Service side is offset from the darker equipment bay.
@@ -125,12 +125,17 @@ export function westLobby(){
    instance('blueGate',-64.553,.012,z,z<-3?H:-H,turnstile);
    block(-64.553,z,1.589,.219)
  }
- glassWall(-66.339,-7.751,-66.339,-4.922,3.146,3);
+ // The wall turns just beyond the third blue barrier. A white
+ // return separates the service side from the west vestibule.
+ glassWall(-66.339,-6.734,-66.339,-4.922,3.146,2);
+ beam(-68.803,-6.801,-64.532,-6.801,h,'#eeece8',.142);
+ beam(-64.532,-6.801,-64.532,-10.84,h,'#eeece8',.14);
+ frame(-68.411,-2.956,-H,()=>vestibuleDoors(0,0,.802,3.171));
  glassWall(-66.339,-.995,-66.339,.633,3.146,2);
- for(const z of [-7.728,-6.851,-5.918,-4.915,-3.782,-2.188,-.988,-.147,.611])
+ for(const z of [-6.707,-5.918,-4.915,-3.782,-2.188,-.988,-.147,.611])
    box(-66.318,3.418,z,.091,.634,.044,'#28313b',metal);
- box(-66.318,3.692,-3.542,.169,.126,8.402,black,metal);
- quad(-66.362,3.412,-3.538,8.393,.556,'#49454a','茶色玻璃',H);
+ box(-66.318,3.692,-3.051,.169,.126,7.374,black,metal);
+ quad(-66.362,3.412,-3.051,7.352,.556,'#49454a','茶色玻璃',H);
  // Return walls form a light-coloured vestibule on either side of the blue lane.
  gatePier();
  beam(-66.379,.706,-64.342,.706,h,cream,.134,marble);
@@ -165,8 +170,8 @@ export function westLobby(){
    box(-66.291,3.348,u-.981*s,.089,.582,.064,black,metal)
  }
  // The middle of the door and readers stays open over the full ramp.
- for(let z of [-5.716,-.458]){
-   const w=z< -3?3.945:1.312,n=z< -3?4:1;
+ for(let z of [-5.204,-.458]){
+   const w=z< -3?2.921:1.312,n=z< -3?3:1;
    for(let i=0;i<n;i++){
      const u=z+w*((i+.5)/n-.5),b=w/n-.032;
      box(-64.56,.823,u,.036,.125,b,'#315392');
@@ -183,7 +188,7 @@ export function westLobby(){
  box(-66.277,2.886,-2.956,.056,.183,.537,'#25795b');
  quad(-66.236,2.885,-2.956,.317,.079,'#d9eeda',lamp,H);
  zone('西侧门厅',-62.88,-3.565,12.048,8.469);
- spot('westgate','西侧门厅',-58.212,-3.167,-H-.047,-.057,'VIy2bD1xr',85)
+ spot('westgate','西侧门厅',-60.838,-2.911,-H-.047,-.057,'VIy2bD1xr',85)
 }
 
 function foldingTable(w){
@@ -199,17 +204,14 @@ function foldingTable(w){
 }
 
 export function leisure(){
- const h=clear(3),cx=-54.82;
+ const h=clear(3),cx=-54.691;
  room(3,'休闲阅读空间');
- glassWall(-63.93,7.473,-57.086,7.473,h);
- glassWall(-52.118,7.473,-45.643,7.473,h);
- // The lines of dark wheeled tables and the freestanding blue divider
- // are in the foreground of the 3F reference onhfZvDog.
- plane(cx,.014,20.308,27.38,25.615,'#c4c1bb',vinyl);
+ // The west and east table banks sit either side of the central staff desk.
+ plane(cx,.014,15.569,8.162,10.811,'#d1ceca',vinyl);
  const w=1.643;
  // Each clear screen stands on a shallow, semicircular steel foot. The
  // circular edge and the separate blue band leave a view of the chairs.
- const center=-54.691,front=11.61;
+ const center=cx,front=10.11;
  for(let i=-2;i<=2;i++){
     const x=center+1.334*i;
     instance('screen:rest',x,0,front,PI,()=>{
@@ -233,66 +235,28 @@ export function leisure(){
  }
  block(center,front,6.557,.379);
  // End return at right angles to the row.
- frame(center+3.345,12.196,H,()=>{
+ frame(center+3.345,10.696,H,()=>{
    quad(0,.563,0,1.216,1.068,'#afc3cf',pane);
    box(0,.97,0,1.212,.15,.027,'#2e4a8e');
    for(let s of sides)box(s*.605,.561,0,.025,1.102,.023,'#8298a6',metal);
    block(0,0,1.25,.066)
  });
- for(let j=0;j<5;j++)for(let i=-2;i<=2;i++){
-    if(i===2&&j===4)continue;
-    const x=cx+1.784*i,z=13.287+j*1.942;
+ for(let j=0;j<5;j++)for(let i=0;i<4;i++){
+    if(i===3&&j===1)continue;
+    const x=cx+1.72*(i-1.5),z=11.517+j*1.867;
     instance('foldDesk',x,0,z,PI,()=>foldingTable(w));
     block(x,z+.271,1.657,1.186);
     for(let k of sides)chair(x+k*(.392+.016*((j+3*i+5)%3)),z+.547+.035*k,.048*k,'#3c3838','seminar',false)
  }
- // A clear lane on each side connects the public entrance to the rear.
- for(let s of sides){
-   const x=cx+s*6.724;
-   // One bay turns around the column on the left. The open aisle
-   // continues between this pier and the glass rooms.
-   const px=s===1?cx+3.847:cx-5.622,pz=s===1?21.613:18.017;
-   pier(px,pz,h,1.365,1.566);pier(x,24.495,h,1.35,1.426);
-   box(px,1.638,pz-.804,.181,.182,.041,'#9a1c18');
-   box(px,1.481,pz-.805,.163,.122,.036,alum);
-   for(let k=0;k<3;k++){
-     const z=12.614+k*6.782;
-     glassWall(cx+s*9.534,z-3.39,cx+s*9.534,z+2.158,3.15,4);
-     if(k===1){
-       const u=cx+s*9.534;
-       box(u,3.019,z-.419,.132,.147,5.34,'#493e41',metal);
-       for(let q of [-1.94,-.6]){
-         box(u,1.501,z+q,.119,3.003,.142,'#403d44',metal);
-         box(u-.047*s,2.468,z+q+.64,.145,.084,1.283,'#403d44',metal)
-       }
-       quad(u-.061*s,1.246,z-1.267,1.234,2.411,'#becbc5','磨砂隔板',-s*H);
-       for(let q of [-.821,-1.697]){
-         const kx=u-.183*s;
-         pipe([kx,.804,z+q],[kx,1.571,z+q],.023,'#201d21',metal);
-         for(let y of [.861,1.514])pipe([kx,y,z+q],[u,y,z+q],.022,'#231c19',metal)
-       }
-       if(s>0){
-         label('Room',u-.105,1.647,z-3.146,.423,.111,-H,'#a3b8c5','#b47955');
-         label('9',u-.111,1.754,z-2.778,.236,.367,-H,'#a5bdc9','#197aa5');
-       }
-     }
-     for(let i=0;i<4;i++){
-       quad(cx+s*9.478,1.271,z-2.388+i*1.296,.665,.154,'#829baf',pane,-s*H)
-     }
-   }
-   for(let j=0;j<5;j++)table(cx+s*11.393,11.821+4.316*j,H,'study',2);
-   for(let i=0;i<3;i++)table(cx+s*(2.143+3.863*i),30.085,0,'study',3);
- }
- beam(cx-7.352,26.259,cx+7.352,26.259,h,'#eeeae1');
- label('休 闲 阅 读 空 间',cx,2.793,26.125,3.279,.325,PI,'#ece9e3','#324c77');
- for(let i=-2;i<=2;i++)poster(cx+i*1.847,1.679,26.092,.887,1.198,'poster'+(i+2),PI);
- for(let x of [cx+6.921,cx-6.928]){
-   box(x,3.333,9.479,1.632,.052,4.003,'#eae6e2',soffit);
-   for(let i=-6;i<=6;i++)box(x+.058*i,3.301,9.668,.032,.012,1.047,'#8c8b86',metal)
- }
- for(let s of sides)pipe([cx+2.098+s*.162,3.219,11.752],[cx+2.098+s*.162,3.526,11.752],.006,alum,metal,6);
- box(cx+2.098,3.137,11.752,.481,.182,.061,'#488d5d');
- label('安全出口 →',cx+2.098,3.133,11.719,.426,.141,PI,'#4f9666','#effbe7');
- zone('休闲阅读空间',cx,20.24,27.474,25.93);mark('休闲阅读',cx+4.807,18.811);
+ const px=-51.285,pz=12.884;
+ pier(px,pz,h,1.206,1.15);
+ box(px,1.638,pz-.583,.181,.182,.041,'#9a1c18');
+ box(px,1.481,pz-.584,.163,.122,.036,alum);
+ beam(cx-5.586,21.049,cx+3.393,21.049,h,'#eeeae1');
+ for(let i=-2;i<=2;i++)poster(cx-.549+i*1.568,1.679,20.948,.887,1.198,'poster'+(i+2),PI);
+ for(let s of sides)pipe([cx+2.098+s*.162,3.219,10.252],[cx+2.098+s*.162,3.526,10.252],.006,alum,metal,6);
+ box(cx+2.098,3.137,10.252,.481,.182,.061,'#488d5d');
+ label('安全出口 →',cx+2.098,3.133,10.219,.426,.141,PI,'#4f9666','#effbe7');
+ zone('休闲阅读空间',cx,15.556,8.788,10.918);mark('休闲阅读',cx,16.81);
  spot('relax','休闲阅读空间',-53.82,7.315,PI-.051,-.054,'onhfZvDog',77)
 }

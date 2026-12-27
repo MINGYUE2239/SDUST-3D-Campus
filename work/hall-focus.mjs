@@ -51,7 +51,7 @@ function gateFin(){
     for(let i=0;i<4;i++)face([A[i],A[(i+1)%4],B[(i+1)%4],B[i]],'#1c1c22');
   }
 }
-function divider(x,w){
+export function divider(x,w){
   frame(x,0,0,()=>{
     block(0,0,w,.093);
     quad(0,.565,.015,w,1.083,'#cedce8',pane);
@@ -72,7 +72,7 @@ function divider(x,w){
   })
 }
 function gateColumns(s,two,h){
-  const x=s*(two?4.39:6.024),z=two?-5.746:-6.331;
+  const x=s*(two?4.39:7.968),z=two?-5.746:-7.203;
   pier(x,z,h,two?.935:1.092,1.13);
   if(two){
     box(x,1.835,z+.614,.595,3.19,.111,'#222733',metal);
@@ -82,13 +82,13 @@ function gateColumns(s,two,h){
     box(s*1.967,3.09,-10.753,4.167,.626,.473,'#ad724b',wood);
     box(s*1.978,2.751,-10.787,4.115,.061,.534,'#806049',wood);
     for(let j=0;j<3;j++)cylinder(s*(.759+j*1.212),2.712,-10.59,.051,.032,'#fffad9',12,lamp);
-    glassWall(s*4.95,-6.395,s*18.2,-6.395,3.206,11,true);
-    beam(s*4.96,-6.395,s*18.2,-6.395,h-3.2,cream,.116,flat,3.2);
-    beam(s*18.2,-6.415,s*18.2,6.62,h,cream);
+    // The three glazed recesses belong to the outer vestibule. The
+    // blinds of the reading lounge are on the far side of the gates.
+    beam(s*8.723,-.14,s*8.723,1.426,h,cream);
+    glassWall(s*8.723,.051,s*8.723,-5.124,3.267,4);
   }else{
-    // Full-height glazing and the two overhead directions behind the north gates.
-    glassWall(s*.869,z-.121, s*4.25,z-.121,3.32,3,true);
-    glassWall(s*7.544,z-.121,s*13.419,z-.121,3.32,4,true);
+    // The glazed north wall of 103 is built by the study-room module.
+    // There is one continuous transverse lobby between it and the readers.
     box(s*4.935,2.629,z+.429,1.836,.276,.07,white);
     label('图书馆   ↑',s*4.935,2.63,z+.476,1.798,.261,0,'#eae9e2','#284989');
     for(let u of sides)box(s*4.935+u*.717,3.182,z+.432,.011,.846,.012,steel,metal)
@@ -99,17 +99,19 @@ function gates(f,z){
   room(f,two?'正门门厅':'北门门厅');
   frame(0,z,two?0:PI,()=>{
     if(two)southLid();else northLid();
-    pier(0,.089,h,two?1.114:2.098,1.012);
-    mapBoard(f,0,.83,0,two);
+    // At the south entrance the plan stands well in front of the
+    // readers. The column and plan are separate from the gate line.
+    pier(0,two?.711:.089,h,two?1.114:2.098,1.012);
+    mapBoard(f,0,two?1.513:.83,0,two);
     if(!two){
       for(let k=0;k<4;k++)box(0,.193+.821*k,.601,2.092,.007,.012,'#b9b09e',marble);
       box(0,.517,.608,.361,.139,.04,'#315852');
       quad(0,.517,.632,.162,.037,'#bcdebc',lamp);
       box(0,h-.021,.176,.157,.039,.183,black,metal)
     }else{
-      for(let y=.527;y<4.32;y+=.601)box(0,y,.597,1.093,.006,.009,'#bdb4a6',marble);
-      box(0,3.818,.626,.079,.082,.072,'#e9e5df');
-      for(let s of sides)box(s*.58,2.023,.563,.032,.382,.067,'#394253',metal);
+      for(let y=.527;y<4.32;y+=.601)box(0,y,1.219,1.093,.006,.009,'#bdb4a6',marble);
+      box(0,3.818,1.248,.079,.082,.072,'#e9e5df');
+      for(let s of sides)box(s*.58,2.023,1.185,.032,.382,.067,'#394253',metal);
     }
     for(const s of sides){
       const a=two?1.14:1.373;
@@ -130,12 +132,15 @@ function gates(f,z){
       divider(s*(a+2.514),1.262);
       const gap=a-(two?.557:1.049)-.095;
       if(gap>.209)divider(s*(a-.098-gap/2),gap);
-      for(let j=0;j<2;j++)divider(s*(a+6.224+2.152*j),2.152);
+      if(two){
+        divider(s*(a+6.224),2.152);
+        divider(s*8.552,.391);
+      }else divider(s*7.374,1.131);
       gateColumns(s,two,h);
-      for(let i=0;i<2;i++)shrub(s*(two?7.281+.834*i:9.157+.783*i),-5.114,.918);
+      for(let i=0;i<2;i++)shrub(s*(two?7.281+.834*i:12.878+.783*i),-5.114,.918);
     }
-    const x=two?-9.714:-14.639;
-    for(let i=0;i<9;i++){
+    const x=two?-8.232:-14.639;
+    for(let i=0;i<(two?5:9);i++){
       instance('locker',x+i*.455,0,-2.936,0,()=>{
         box(0,1.017,0,.454,2.018,.48,'#ced5e0',metal);
         for(let j=0;j<5;j++){
@@ -145,29 +150,29 @@ function gates(f,z){
         }
       })
     }
-    block(x+1.809,-2.936,4.1,.57);
+    block(x+(two?.91:1.809),-2.936,two?2.275:4.1,.57);
     zone(two?'二层正门':'北门门厅',0,.03,30.6,13.56);
     mark('门厅',0,-1.741);
-    spot(two?'main':'north',two?'正门':'北侧门厅',0,two?5.552:7.084,0,two?-.048:-.067,two?'a34XzIaBC':'UaVfaC3Pl',two?72:78)
+    spot(two?'main':'north',two?'正门':'北侧门厅',0,two?3.667:4.356,0,two?-.078:-.067,two?'a34XzIaBC':'UaVfaC3Pl',two?87:90)
   });
 }
 // Study lounge on the 8F bridge. Modular upholstery follows concentric
 // curves. Two separate opaque booths form each edge of the sight line.
 function crescent(s){
-  const radius=4.585,back=-2.464,center=4.256,a0=-.588;
-  const cuts=[a0,-.34,-.104,.139,.388,.626,.866];
+  const radius=1.455,center=1.587;
+  const cuts=[-1.492,-.981,-.491,0,.491,.981,1.492];
   const col='#3e669f',dark='#2e5086';
   for(let j=0;j<cuts.length-1;j++){
     let a=cuts[j]+.0013,b=cuts[j+1]-.0013,m=(a+b)/2;
     const point=(t,r,y)=>{
       const a0=a+(b-a)*t;
-      return [s*(center+sin(a0)*(radius+r)),y,back+cos(a0)*(radius+r)]
+      return [s*(center+cos(a0)*(radius-r)),y,sin(a0)*(radius-r)]
     };
     const geometry=(path,c)=>{
       const sections=11;
       const row=t=>path.map(([d,y])=>{
         let factor=1;
-        if(j===0)factor=1-.154*Math.pow(t,5);
+        if(j===0)factor=.689+.157*Math.sin(t*PI*.5);
         if(j===1)factor=1-.154*Math.pow(1-t,5);
         return point(t,d*factor,y+.006*Math.sin(PI*t))
       });
@@ -186,19 +191,19 @@ function crescent(s){
     geometry([[-.004,.146],[.107,.149],[.227,.433],[.206,.774],[.194,.808],[.166,.837],[.136,.852],[.033,.85],[-.004,.831],[-.027,.786],[-.026,.356]],dark);
     for(let t of [.073,.927])for(let v of [.085,.719]){
       const [x,,z]=point(t,v,.07);
-      box(x,.074,z,.069,.145,.063,'#f2f1ef',metal,s*m);
+      box(x,.074,z,.069,.145,.063,'#f2f1ef',metal,s*(m+H));
       box(x,.018,z,.074,.026,.071,'#898783',metal,s*m)
     }
     for(let k of [.25,.75]){
       const [x,,z]=point(k,.403,.034);
-      block(x,z,(b-a)*2.68,.957,s*(a+(b-a)*k));
+      block(x,z,(b-a)*1.27,.894,s*(H-a-(b-a)*k));
     }
   }
   tally('弧形沙发',cuts.length-1)
 }
 function carrel(x,z,a,large){
   frame(x,z,a,()=>{
-    const w=large?2.128:1.722,h=large?1.795:1.819;
+    const w=large?.777:.915,h=large?1.673:1.744;
     block(0,0,w,1.062);
     instance('reading:pod'+large,0,0,0,0,()=>{
       const screen=(x,z,w,ang)=>{
@@ -232,20 +237,25 @@ function carrel(x,z,a,large){
 }
 function canopy(){
   room(8,'冥想空间与吊顶');coffer();
-  for(const s of sides){
-    crescent(s);
-    sofa(5.987*s,-9.501,0,'#3b619b',3);
-    // Low separate ottomans downstream of the curved banks.
-    frame(s*2.667,4.173,s*.248,()=>{
-      rounded(0,.289,0,1.946,.361,.72,.334,'#3c639a',textile,9);
-      for(let k of sides)for(let t of sides)box(k*.721,.062,t*.196,.065,.124,.049,alum,metal);
-      block(0,0,1.941,.714)
-    });
-    carrel(s*2.207,.085,s*H,true);
-    carrel(s*4.628,.943,0,false);
-  }
-  mark('冥想空间',0,1.07);spot('quiet','冥想空间',0,6.966,0,-.032,'ev6ESMkVi',69)
+  // Two small mirrored half-circles, each surrounded by individual acoustic
+  // study booths. The central longitudinal path opens to both doorways.
+  frame(0,-1.064,PI,()=>{
+    for(const s of sides){
+      crescent(s);
+      for(const a of [-1.326,-.44,.44,1.326]){
+        carrel(s*(1.587+2.025*cos(a)),2.025*sin(a),s*(H-a),true)
+      }
+      cylinder(1.874*s,.235,0,.223,.372,'#4972a4',32,textile);
+      cylinder(1.874*s,.433,0,.228,.045,'#5480b5',32,textile);
+      cylinder(1.874*s,.044,0,.173,.071,'#565658',20,metal);
+      block(1.874*s,0,.431,.431);
+      for(const v of [-3.292,-1.658,-.058,1.521,3.127])carrel(s*7.816,v,-s*H,false);
+      for(let k of sides)sofa(7.718*s,k*5.807,-s*H,'#3b619b',3);
+    }
+    mark('冥想空间',0,0);
+    spot('quiet','冥想空间',-.175,2.089,-.003,-.002,'ev6ESMkVi',105)
+  })
 }
 export function focalPoints(){
-  gates(1,-22.421);gates(2,23.45);atrium();canopy()
+  gates(1,-13.76);gates(2,18.81);atrium();canopy()
 }

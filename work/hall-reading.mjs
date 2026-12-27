@@ -1,6 +1,8 @@
 // Public reading areas, as seen from the north, east, south and west stops
 // of the SDUST virtual tour. Numbers 01/02/03/04 follow the visible rollups.
-import {periodicalRoom,stackPier} from './hall-periodicals.mjs';
+import {periodicalRoom} from './hall-periodicals.mjs';
+import {flanks,readingField} from './hall-bays.mjs';
+import {coreN,coreS,portalFor} from './hall-section.js';
 import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,face,cylinder,instance,mark,zone,spot,ramp,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
  pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards,print,label} from './hall-kit.mjs';
@@ -32,14 +34,19 @@ export function trolley(x,z,a=0){
   })
 }
 function mainRoom(f,s){
-  const north=s<0,h=clear(f),news=f===8&&!north,i=north?0:2,ref=refs[f][i],title=news?'南侧阅览区':(north?'北':'南')+'借阅区';
+  const north=s<0,h=clear(f),news=f===8&&!north,i=north?0:2,ref=refs[f][i],title=news?'外文图书借阅室':(north?'北':'南')+'借阅区';
   const colour=f<=5?'#f18e7c':f===6?'#eddd99':'#c2d996';
   room(f,title);
-  frame(0,north?-15.81:12.81,north?0:PI,()=>{
+  frame(0,portalFor(s),north?0:PI,()=>{
     const id=(north?'n':'s')+f;
-    plane(0,.012,-8.195,61.65,16.318,'#c9c8c7',vinyl);
-    plane(0,.013,2.101,39.862,4.303,'#d0cfce',vinyl);
-    zone(title,0,-7.954,61.72,17.018);mark(title,0,-9);
+    const inner=north?coreN-portalFor(s):portalFor(s)-coreS;
+    const back=north?22.34+portalFor(s):20.53-portalFor(s);
+    const depth=north?17.87:16.69;
+    const seam=inner+(f===4||f===7?1.18:.972);
+    plane(0,.012,(seam-back)*.5,32.86,back+seam,'#cecdcb',vinyl);
+    plane(0,.012,-(depth+back)*.5,61.65,depth-back,'#cecdcb',vinyl);
+    zone(title,0,(inner-back)*.5,32.98,back+inner);
+    zone(title,0,-(depth+back)*.5,61.65,depth-back);mark(title,0,-7.05);
     // A wide black portal, split by the directory pier in the middle.
     const post=north||news?1.822:f===5?1.227:1.425;
     const deep=north||news?1.424:1.976;
@@ -51,32 +58,32 @@ function mainRoom(f,s){
     // Compare the poles, back plates, and floor numbers individually.
     // 401 has a wide landscape display. 603 stands in front of its pier.
     if(north&&f===4){
-      frame(1.213,.287,1.195,()=>{
-        standing(f,'北阅读区',401,0,0,0,1.622,2.026)
+      frame(1.249,.227,1.458,()=>{
+        standing(f,'北阅读区',401,0,0,0,1.232,1.911)
       })
     }else if(north&&[5,6,8].includes(f)){
       for(const k of f===8?[-1,1]:[f===6?-1:1])
         standing(f,'北阅读区',f*100+1,k*1.174,.181,k*1.487)
     }else if(!(f===7&&!north)){
-      const pos=north?[1.572,.211,.056]:f===6?[.119,1.511,.007]:[f===4?-1.329:-1.361,.186,-.022];
-      standing(f,news?title:(north?'北':'南')+'阅读区',f*100+i+1,...pos,north?.778:.818);
+      const pos=north?[1.572,.211,.056]:f===6?[.119,1.511,.007]:[f===4?-1.286:-1.361,f===4?.369:.186,-.022];
+      standing(f,news?title:(north?'北':'南')+'阅读区',f*100+i+1,...pos,north?.778:f===4?.889:.818);
     }
-    const ext=f===7&&!north?1.006:!news&&(f===5||f===6||f===8)?1.191:0;
+    const ext=f===4?.634:f===7&&!north?1.006:!news&&(f===5||f===6||f===8)?1.191:0;
     for(const k of sides){
       solid(k*(6.623+ext),h*.5,0,2.342,h,.438,colour);
       box(k*(5.426+ext),h*.47,.069,.114,h*.94,.662,'#292833','黑镜钢');
       pier(k*(8.405+ext),0,h,1.115);
-      glassWall(k*(8.99+ext),0,k*22.98,0,h,10,true);
-      beam(k*22.98,0,k*30.98,0,h,milk);
+      glassWall(k*(8.99+ext),0,k*16.48,0,h,5,true);
+      beam(k*16.45,0,k*16.45,inner,h,milk,.112);
       if(f===7&&north){
         poster(k*(7.235+ext),1.657,.258,.794,1.176,'yellowIndex');
       }else{
         poster(k*(7.201+ext),1.582,.249,.621,1.097,'poster'+(f+i)%6);
       }
       if(f===7&&north){
-        box(k*(6.04+ext),2.07,.269,.949,.612,.098,'#4a3930',wood);
-        box(k*(6.04+ext),2.07,.314,.921,.589,.021,'#eee5d9',metal);
-        quad(k*(6.04+ext),2.07,.328,.885,.547,'#181624','黑镜钢')
+        box(k*(6.143+ext),2.07,.269,1.075,.612,.098,'#4a3930',wood);
+        box(k*(6.143+ext),2.07,.314,1.047,.589,.021,'#eee5d9',metal);
+        quad(k*(6.143+ext),2.07,.328,1.018,.547,'#181624','黑镜钢')
       }else{
         box(k*(6.18+ext),1.965,.278,1.173,.681,.079,'#392c30',metal);
         box(k*(6.18+ext),1.965,.321,1.122,.633,.015,'#e1ccc2',metal);
@@ -93,16 +100,19 @@ function mainRoom(f,s){
     // A very narrow polished lip at the face, with the dark surface
     // continuing horizontally behind it. The old stacked dark boxes
     // made this look like a heavy charcoal lintel in head-on views.
-    const reveal='#12111e',height=3.08,top=h-height;
-    box(0,height+top/2+.012,-.128,10.934+2*ext,top-.024,1.361,'#ebe7e7',soffit);
-    box(0,height-.013,-.121,10.953+2*ext,.051,1.377,reveal,'黑镜钢');
+    const reveal='#12111e',height=f===4?2.871:north&&f===7?2.831:3.08;
+    const thickness=f===4?.729:1.366,faceZ=.564,midZ=faceZ-thickness/2;
+    const lip=f===4?.223:north&&f===7?.194:.051,top=h-height-lip;
+    box(0,height+lip+top/2,midZ,10.934+2*ext,top,thickness,'#ebe7e7',soffit);
+    box(0,height+lip/2,midZ,10.953+2*ext,lip,thickness+.005,reveal,'黑镜钢');
+    box(0,height+.015,faceZ+.006,10.93+2*ext,.009,.009,'#8b8884',metal);
     for(let k of sides){
       const x=k*(5.345+ext);
-      solid(x,1.536,-.119,.204,3.072,1.366,reveal,'黑镜钢');
-      box(x,1.537,.564,.202,3.074,.012,'#16151e','黑镜钢');
-      box(k*(5.247+ext),1.521,.553,.009,3.047,.024,'#77787c',metal);
-      box(k*(5.234+ext),.052,-.118,.02,.091,1.357,'#252631','黑镜钢');
-      for(let z of [-.754,.505])box(k*(5.24+ext),1.539,z,.011,3.055,.008,'#282535',metal);
+      solid(x,height/2,midZ,.204,height,thickness,reveal,'黑镜钢');
+      box(x,height/2,faceZ,.202,height,.012,'#16151e','黑镜钢');
+      box(k*(5.247+ext),height/2,.553,.009,height-.024,.024,'#77787c',metal);
+      box(k*(5.234+ext),.052,midZ,.02,.091,thickness-.009,'#252631','黑镜钢');
+      for(let z of [faceZ-thickness+.041,.505])box(k*(5.24+ext),height/2,z,.011,height-.022,.008,'#282535',metal);
     }
     box(0,h-.177,-2.636,15.74,.159,3.773,'#f4f1ec',soffit);
     for(let j=-5;j<=5;j++){
@@ -116,56 +126,13 @@ function mainRoom(f,s){
         plane(x,h-.268,-4.113,.395,.366,'#fffef7',lamp,true)
       }
     }
-    if(news){
-      // South wing is not visible behind the 8F camera. Retain the study
-      // furniture without assigning a second periodical display here.
-      for(let j=-7;j<=7;j++)for(let k=0;k<5;k++){
-        box(j*4.103,h-.105,-1.736-3.015*k,.653,.025,.657,alum,metal);
-        plane(j*4.103,h-.12,-1.736-3.015*k,.604,.603,'#fffef3',lamp,true)
-      }
-      for(let x of [-27.7,-20.4,-13.51,-5.018,5.018,13.51,20.4,27.7])for(let j=0;j<4;j++)table(x,-2.76-j*3.783,0,'green');
-      // Pale full-height service wall with a pair of setbacks.
-      for(let s of sides){
-        pier(s*3.334,-15.668,h,1.016,.828);
-        for(let j=0;j<6;j++)box(s*3.334,.326+.606*j,-15.246,1.004,.006,.014,'#c5c4bb',metal);
-        for(let k=0;k<6;k++)box(s*(.714+k*1.576),h-.151,-13.12,.383,.096,.372,'#8d8b84',metal)
-      }
-      for(let k=-15;k<=15;k++)box(k*.611,h-.069,-8.443,.011,.016,14.833,'#aca9a4',metal);
-      for(let k=0;k<24;k++)box(0,h-.069,-1.089-k*.611,18.621,.015,.012,'#b3afa8',metal);
-      // The verified display cases are visible from the north entrance.
-    }else{
-      // Low reading lamps along the window. Open cross aisles break up long stacks.
-      for(let t=-7;t<=(f===8?0:7);t++)table(t*3.916,-14.488,0,f>6?'green':'study');
-      for(let s of sides){
-        const start=s>0?7.34:7.21;
-        for(let l=0;l<13;l++){
-          if(f===8&&s>0)continue;
-          const x=s*(start+l*1.653);
-          if((f===4||f===7)&&l===5)continue;
-          for(let j=0;j<2;j++){
-            stack(x,-4.13-j*5.851,5,H,l+f+j+i);
-          }
-        }
-        // Short banks at the back face the viewer in 4F, 5F and 7F.
-        // A clear return aisle separates the desk from this bank.
-        if((f===7&&!north)||(!north&&f!==7)||(f===4&&north)){
-          for(const v of [-8.804,-11.29])stack(s*2.112,v,4,0,f+i)
-        }else for(let j=0;j<3;j++)stack(s*(.879+j*1.695),-9.725,5,H,j+f);
-        if(f!==8||s<0)pier(s*19.29,-6.983,h,.765);
-      }
-      if((f===4||f===5||f===6||f===7)&&north){
-        solid(.121,.537,-6.092,2.269,1.061,.914,'#cc9b71',wood);
-        box(.121,1.095,-6.092,2.401,.064,.964,white);
-        deskScreen(.512,1.119,-6.08);trolley(-1.657,-6.052)
-      }else if(f===8){
-        trolley(-1.674,-6.052);shrub(1.439,-5.87,.993)
-      }
-      if(north&&f>=5&&f!==7)spot(id,title,f===6?.256:.366,f===8?4.431:3.882,.014,-.033,ref,77);
-      else if(!north&&f===5)spot(id,title,-2.039,3.889,.084,-.022,ref,79);
-      else if(!north&&f===6)spot(id,title,-.616,3.834,.047,-.066,ref,75);
-      else if(!north&&f===7)spot(id,title,2.315,3.651,.026,-.043,ref,83);
-      else spot(id,title,(north?1:-1)*(f===7?4.196:3.196),3.651,(north?.062:-.053),-.017,ref,79);
-    }
+    readingField(f,s,h,trolley);
+    // The guide positions belong to the gallery, on the atrium side of
+    // the black portal. The centre post is offset in the two south views.
+    const [u,v]=(north?[[3.59,-12.318],[.343,-11.821],[.488,-12.031],[4.649,-12.396],[.461,-11.577]]:
+      [[2.457,9.464],[1.212,10.086],[.716,9.968],[-1.776,9.768]])[f-4]||[];
+    if(!news)spot(id,title,-s*u,Math.abs(v-portalFor(s)),f===4&&north?-.096:0,f===6&&!north?-.119:-.082,ref,f===4&&north?98:f===6&&!north?96:86);
+    else spot('foreign',title,3.09,2.87,-.02,-.061,'',73);
     if(!news){
       // Suspended centre slats below the white ceiling grid.
       for(let j=-34;j<=34;j++)for(let k=-4;k<=4;k++){
@@ -323,13 +290,13 @@ function rearLanding(x,z,a=0){
 // The gallery ceiling is continuous over the centre aisle. At both sides
 // parallel wood baffles sweep out toward the corners around the rear piers.
 function galleryCeiling(h){
-  const hw=6.783,d=10.05,side=3.36;
+  const hw=9.51,d=5.621,side=3.36;
   box(0,h-.005,0,hw*2,.094,d*2,'#363035');
-  for(let j=-6;j<=6;j++)box(0,h+.009,1.528*j,hw*2,.029,.039,'#4a4e52',metal);
+  for(let j=-3;j<=3;j++)box(0,h+.009,1.528*j,hw*2,.029,.039,'#4a4e52',metal);
   for(let i=-19;i<=19;i++)box(i*.172,h-.105,0,.025,.072,d*2,'#996f4d',wood);
   for(let k of sides){
-    for(let i=0;i<20;i++){
-      const u=i/19,dx=side+.098+u*(hw-side-.118);
+    for(let i=0;i<35;i++){
+      const u=i/34,dx=side+.098+u*(hw-side-.118);
       const p=t=>[k*(dx+.723*Math.sin(u*PI)*Math.sin(.50*t)),t];
       for(let j=0;j<18;j++){
          const [x,z]=p(-d+j*2*d/18),[x2,z2]=p(-d+(j+1)*2*d/18);
@@ -337,9 +304,9 @@ function galleryCeiling(h){
              i%5===3?'#a47852':'#946747',wood,Math.atan2(x2-x,z2-z))
       }
     }
-    for(let u of [.51,1.891,3.206,4.064,5.138,6.211]){
-      for(let j=-3;j<=3;j++){
-        let v=2.853*j,du=u>side?.723*Math.sin(PI*(u-side)/(hw-side)):0;
+    for(let u of [.51,1.891,3.206,4.134,5.315,6.612,7.917,8.925]){
+      for(let j=-2;j<=2;j++){
+        let v=2.295*j,du=u>side?.723*Math.sin(PI*(u-side)/(hw-side)):0;
         const x=k*(u+du*Math.sin(.50*v)),a=Math.atan(.50*k*du*Math.cos(.50*v));
         instance('strip:gallery',x,h-(u>side?.216:.175),v,a,()=>{
           box(0,0,0,.134,.039,1.741,'#bdbdbd',metal);
@@ -352,14 +319,14 @@ function galleryCeiling(h){
 function classical(f,s){
   const painted=s>0,title=painted?'山科画院':'山科书院';
   room(f,title);
-  frame(s*24.001,-1.5,painted?PI:0,()=>{
+  frame(s*23.845,-1.072,-s*H,()=>{
     const h=clear(f);
-    plane(0,.014,0,13.754,25.34,'#c9c6c4',vinyl);
-    zone(title,0,0,13.557,23.58);mark(title,.242,-3.643);
-    galleryCeiling(h);
+    plane(0,.014,-.775,19.198,12.089,'#c9c6c4',vinyl);
+    zone(title,0,-.396,19.158,10.145);mark(title,.242,-.315);
+    frame(0,-1.149,0,()=>galleryCeiling(h));
     // Hardwood niches frame an open central bay. A gap by each rear pier
     // allows circulation between the open atrium side and the far aisle.
-    const rear=painted?-6.813:-8.271;
+    const rear=painted?-3.288:-3.054;
     chineseCase(.029,rear,painted?8.195:7.35,0,false,!painted);
     for(const k of sides){
       const x=k*(painted?4.663:4.141);
@@ -370,44 +337,49 @@ function classical(f,s){
         for(let j=-8;j<=8;j++)box(x+t*.364,1.509+j*.061,rear+1.095,.037,.027,.009,'#ba3c3c',flat);
         for(let j=-6;j<=6;j++)box(x+j*.061,1.509+t*.512,rear+1.095,.029,.038,.009,'#ba3c3c',flat);
       }
-      chineseCase(k*6.597,painted?.086:1.277,painted?8.853:9.239,k<0?H:-H,true);
+      chineseCase(k*7.944,.428,5.105,k<0?H:-H,true);
       if(!painted){
         for(let j=0;j<3;j++){
-          timberBench(k*5.697,-2.362+j*2.241,k*H);
-          tea(k*5.015,-2.357+j*2.241,.466,1.593,.516);
+          timberBench(k*6.74,-1.053+j*1.985,k*H);
+          tea(k*6.059,-1.047+j*1.985,.466,1.593,.516);
         }
-        poster(k*1.431,1.684,9.528,1.076,1.891,'scroll'+(k+1),PI,true)
+        poster(k*1.431,1.684,-3.401,1.076,1.891,'scroll'+(k+1),PI,true)
       }else{
-        if(k<0)table(k*4.219,1.914,H,'classic',2);
-        for(let j=0;j<2;j++)chair(k*3.962,4.055+j*.911,-k*H,'#743124','chinese')
+        if(k<0)table(k*5.953,2.528,H,'classic',2);
+        for(let j=0;j<2;j++)chair(k*3.962,2.461+j*.911,-k*H,'#743124','chinese')
       }
     }
-    beam(-3.184,9.649,3.185,9.649,h,milk,.16);
+    // Beyond the central screen the two end passages join the outer
+    // aisle. The tall return shelving is visible from the side, too.
+    for(let k of sides){
+      chineseCase(k*4.84,-6.744,7.52,0,true);
+      timberBench(k*3.293,-5.194,0);
+    }
     if(painted){
       // Paired benches and narrow long tables sit beside the left pier.
-      timberBench(-4.03,-3.411,-H,'red');
-      tea(-4.636,-3.431,.47,1.806,.536);
-      chair(-3.22,-4.943,-H,'#653329','chinese');
-      tea(-3.687,-4.982,.337,.869,.462);
-      timberBench(.04,-1.294,H,'blue');
-      tea(-.545,-.767,.444,1.493,.577);
-      inscriptionBarrier('院 畫 科 山',-5.693,-5.081);
-      rearLanding(-5.992,-7.762);
+      timberBench(-4.277,-.793,-H,'red');
+      tea(-4.897,-.801,.47,1.806,.536);
+      chair(-3.252,-1.943,-H,'#653329','chinese');
+      tea(-3.75,-1.986,.337,.869,.462);
+      timberBench(.247,.257,H,'blue');
+      tea(-.341,.434,.444,1.493,.577);
+      inscriptionBarrier('院 畫 科 山',-5.648,-1.973);
+      rearLanding(-6.003,-4.343);
     }else{
       // Two coplanar writing tops on rectangular feet with three fine
       // uprights in each return. Four bentwood chairs face the entrance.
-      tea(0,-.909,5.143,1.347,.827);
-      for(let i of [-1.421,-.474,.474,1.421])chair(i,-2.239,PI,'#743728','chinese');
-      for(let k of sides)tea(k*4.151,-6.803,.833,.498,.55);
-      inscriptionBarrier('院 書 科 山',-2.225,4.895);
-      rearLanding(-5.775,-8.914);
+      tea(0,1.518,4.597,1.247,.816);
+      for(let i of [-1.421,-.474,.474,1.421])chair(i,.516,PI,'#743728','chinese');
+      for(let k of sides)tea(k*4.151,-1.541,.833,.498,.55);
+      inscriptionBarrier('院 書 科 山',-2.225,4.135);
+      rearLanding(-5.775,-4.58);
     }
-    const z=painted?-2.283:-5.168;
+    const z=painted?-.728:-1.8;
     box(0,2.952,z,2.427,.579,.092,'#7f3929',wood);
     print(painted?'painting':'academy',0,2.953,z+.052,2.343,.549);
     for(const k of sides)pipe([k*.97,3.209,z],[k*.97,h,z],.009,iron);
-    if(painted)spot('paint',title,-2.274,1.272,.121,.022,refs[4][1],70);
-    else spot('academy',title,.16,7.305,.014,-.066,refs[4][3],71)
+    if(painted)spot('paint',title,-1.536,1.441,-.047,-.06,refs[4][1],87);
+    else spot('academy',title,.12,5.584,.003,-.061,refs[4][3],84)
   })
 }
 function tea(x,z,w,d,h){
@@ -436,98 +408,9 @@ function tea(x,z,w,d,h){
     }
   })
 }
-function sideRoom(f,s){
-  const code=s>0?1:3,h=clear(f),is8=f===8;
-  const title=s>0?(is8?'东阅览区':'东借阅区'):'西借阅区';
-  room(f,title);
-  frame(s*25.626,-1.5,s>0?PI:0,()=>{
-    ceiling(-5.414,-10.05,5.376,10.05,h,is8?'louvers':'slats',is8?2.13:2.78,is8);
-    plane(0,.011,0,10.394,26.489,'#cbc9c6',vinyl);
-    zone(title,0,0,10.52,22.789);mark(title,-.936,1.234);
-    if(s<0){
-      glassWall(5.204,-8.32,5.204,8.373,h,12);
-      for(let q of sides)if(f!==6||q<0)sofa(4.681,q*4.254,-H,'#706656')
-    }else{
-      for(let i of sides)glassWall(5.204,i*3.123,5.204,i*8.304,h,4)
-    }
-    if(!is8){
-      for(let i=0;i<5;i++){
-        const x=(i-2.5)*1.417;
-        const profile=s<0&&f===6?['','science','vacantR','vacantL',''][i]:
-          s>0&&f===5?['','buff','white','white','buff'][i]:
-          s<0&&f===7?['','azure','azure','','white'][i]:
-          s>0&&f===7?['','azure','azure','white','white'][i]:'';
-        if(f!==6||s>0||i!==4)stack(x,4.649,8,H,i+f,'standard',profile);
-        stack(x,-4.35,8,H,2*i+f);
-      }
-      // Asymmetric placement lets the view down the stacks read through.
-      const u=s>0?(f===5?-.771:.719):(f===6?-.689:.702);
-      if(!(f===7&&s>0)){
-        const pos=s>0?(f===5?8.697:8.948):f===6?8.663:f===5?8.777:8.612;
-        standing(f,s>0?'东阅读区':'西阅读区',f*100+code+1,u,pos,-.041*u,.861)
-      }
-      if(f===7&&s<0){
-        for(const [x,z,c] of [[-1.715,7.677,'#578489'],[-1.909,7.241,'#616976'],[-.265,7.832,'#e4c867']]){
-          frame(x,z,.113,()=>{
-            box(0,.019,0,.234,.037,.313,c,flat);
-            box(0,.042,0,.213,.011,.302,'#faf5e0');
-            box(.001,.053,-.069,.164,.014,.093,'#bd5c40')
-          })
-        }
-      }
-      if(f===6&&s<0){
-        // Lift surround and stainless centre-opening leaves, visible from
-        // the 604 aisle. This closed alcove has no through-navigation.
-        frame(3.767,5.191,-H,()=>{
-          const stone='深啡洞石';
-          beam(-3.567,0,3.51,0,h,'#e5dfd9',.147);
-          for(const s of sides)beam(s<0?-3.567:3.51,0,s<0?-3.567:3.51,-1.44,h,'#e9e7e4',.123);
-          box(0,2.941,.138,3.968,.821,.237,'#6b5f5c',stone);
-          for(let j=0;j<6;j++)box(0,2.561+j*.153,.258,3.966,.007,.006,'#544846',metal);
-          mapBoard(6,-2.448,.126);
-          for(let s of sides){
-             box(s*1.57,1.272,.155,.807,2.562,.279,'#716460',stone);
-             box(s*1.179,1.246,.242,.078,2.493,.322,'#544847',stone);
-             box(s*1.109,1.215,.176,.072,2.421,.196,'#332d30',metal);
-             box(s*.531,1.213,.119,1.052,2.418,.081,s===1?'#97908b':'#827c77','电梯门钢');
-             box(s*.009,1.218,.164,.011,2.414,.009,'#383438',metal);
-             box(s*1.634,1.652,.239,.414,3.302,.311,'#6a5d59',stone);
-             box(s*1.843,1.657,.312,.021,3.289,.189,'#867975',stone);
-             for(let j=1;j<=8;j++)box(s*1.632,j*.413,.396,.406,.005,.015,'#514945',stone);
-          }
-          box(0,2.489,.186,2.294,.127,.241,'#393133',metal);
-          box(0,2.492,.319,.587,.101,.025,'#29263b');
-          label('6F',0,2.492,.336,.231,.082,0,'#1b253e','#c9dcfd');
-          box(0,.017,.265,2.311,.032,.358,iron,metal);
-          box(-1.318,1.269,.316,.138,.419,.061,'#919194',metal);
-          for(let i of [-1,1])pipe([-1.318,1.276+i*.091,.355],[-1.318,1.276+i*.091,.376],.033,'#416d8a',metal,12);
-          block(0,.236,3.971,.387);
-        })
-      }
-      for(let x of [-2.896,.004,3.116])table(x,-11.889,0,f===7?'green':'study');
-      spot(s>0?'e'+f:'w'+f,title,s<0&&f===6?.143:-.004,10.755,s<0&&f===6?.047:0,-.193,refs[f][code],70)
-    }else{
-      for(let j=0;j<4;j++){
-        stack(.091,6.161-j*4.164,2,0,j,'open');
-        table(s<0?-3.444:-3.576,(s<0?6.187:5.452)-j*3.567,0,'green',4);
-        if(s<0&&!j)for(let k=0;k<5;k++){
-          box(-3.727,.783+k*.024,5.866,.276,.022,.193,'#f1e4ca',flat,.063*k);
-          box(-3.727,.795+k*.024,5.866,.283,.005,.196,['#9f4835','#4c63a6','#e1daaa','#bfb77c','#3b6e98'][k],flat,.063*k)
-        }
-        if(s<0||j<1||j>2)table(2.827,6.47-j*4.223,0,'green',2)
-      }
-      // The roller shades and woven emblems are part of the window bay.
-      stackPier(-1.871,-(s>0?1:-1)*10.89,h);
-      if(s>0)spot('e8',title,-1.631,8.967,.055,-.102,refs[f][code],73);
-      else spot('w8',title,-1.63,-9.001,PI+.029,-.113,refs[f][code],73)
-    }
-    pier(-4.24,11.121,h,.888);
-    mapBoard(f,-4.235,11.612)
-  })
-}
 export function readingRooms(){
   for(let f=4;f<=8;f++)for(let s of sides){
     mainRoom(f,s);if(f===8&&s>0)periodicalRoom();
-    if(f===4)classical(f,s);else sideRoom(f,s);
+    if(f===4)classical(f,s);else flanks(f,s,refs);
   }
 }
