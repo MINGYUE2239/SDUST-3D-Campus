@@ -1,3 +1,4 @@
+import {marketFloor} from './market-plan.js';
 // Common surface evaluator for the GLB, walking controller and regression checks.
 // Mapzen's SRTM samples are surface heights. Keep the main courts level. Blend
 // graded terraces into the sampled ridge, not into the library, pond or pitch.
@@ -132,6 +133,9 @@ export function trailLevel(data,x,z,h){
  return best
 }
 export function levelAt(data,x,z){
+ if(data.street&&z<-905&&x>40&&x<148){
+    const h=marketFloor(x,z);if(h!==undefined)return h
+ }
  // A 40 cm paving raster cannot resolve the 32 cm stepping stones.
  // Keep their own top level over the short joints, then ease into the
  // abutment at either end. Water exclusion stays in the collision map.

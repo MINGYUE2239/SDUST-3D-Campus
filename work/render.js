@@ -1,8 +1,9 @@
+import {marketLight,streetContacts} from './market-light.js';
 import * as T from 'three';
 import {U,skyGLSL} from './atmosphere.js';
 import {grade} from './terrain.js';
 import {winterTwigs,twigs,winterTint} from './winter-leaf.js';
-const groundShade={value:null},heightMap={value:null};
+const groundShade={value:null},heightMap={value:null},precinctOcclusion={value:null};
 export function makeGroundShade(data){
  // A low-frequency physical terrain channel keeps contact darkening and
  // tree lighting local to the ground in the hilly western precinct.
@@ -14,6 +15,10 @@ export function makeGroundShade(data){
  const elevation=new T.DataTexture(field,W,H,T.RedFormat);
  elevation.minFilter=elevation.magFilter=T.LinearFilter;elevation.needsUpdate=true;
  heightMap.value=elevation;
+ if(data.street){
+   const t=new T.CanvasTexture(streetContacts(data));t.flipY=false;t.anisotropy=3;
+   precinctOcclusion.value=t
+ }
  const c=document.createElement('canvas');c.width=4096;c.height=2048;
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
  g.setTransform(1.33,0,0,1.33,2460,1420);
@@ -380,6 +385,8 @@ const extinction=`
 `;
 export function finishMaterial(original,map,obj){
  const tex=obj.userData.tex||original.name;
+ const name=obj.userData.kind||obj.userData.proto||'';
+ const market=name.startsWith('北门小吃街／')||name.startsWith('proto_street'),passage=name.endsWith('渭河路过街地道');
  const category=original.name==='点支玻璃雨篷'?'canopy':original.name==='名人园 · 铸铜'?'bronze':original.name==='镀膜玻璃'?'glass':tex==='树叶与树皮'?'leaf':tex==='湖水'?'water':
   /^(J1 铝窗|银边窗|天光窗|砖楼窗|暗铜窗|公寓 · 阳台门窗|庭院窗格|研究院玻璃)/.test(tex)?'window':tex==='草甸'?'grass':tex==='西海岸 · 周边用地'?'valley':['石板','沥青','花岗岩铺面','人行道 · 透水砖','道路 · 侧石','广场拼花','南门混凝土地面','名人园 · 麻石方砖','名人园 · 冰裂纹'].includes(tex)?'paving':
   tex==='庭院灯罩'?'lamp':tex.startsWith('标识_')?'sign':tex==='小叶黄杨'?'shrub':'solid';
@@ -393,7 +400,7 @@ export function finishMaterial(original,map,obj){
  const phenologyKey=plant.startsWith('proto_lilyBloom')?'waterFlower':plant.startsWith('proto_lilyPads')?'pads':
     tex==='红苋花毯'||plant==='proto_carpet'?'carpet':'';
  const enamel=tex==='砚湖 · 不锈钢'?'steel':tex==='砚湖 · 琉璃瓦'?'roof':tex==='砚湖 · 朱漆'?'glaze':'';
- mat.customProgramCacheKey=()=>category+extra+herb+phenologyKey+enamel;
+ mat.customProgramCacheKey=()=>category+extra+herb+phenologyKey+enamel+(market?(passage?'passage':'market')+tex:'');
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,U,{shadeMap:groundShade,heightMap});
    shader.vertexShader='varying vec3 wP;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',stamp);
@@ -420,7 +427,13 @@ export function finishMaterial(original,map,obj){
       outgoingLight=outgoingLight*.41+outdoor(reflect(v,n))*vec3(.39,.56,.59)*(.6+edge);
       diffuseColor.a+=.41*edge;`,bronze:castMetal+dust,glass:glazing,window:windowGlass,water:lakes,leaf:leaf+extraLeaf+dust,grass:ground+garden+dust,valley:ground+valley+dust,paving:ground+wet+dust,solid:neutral+entryLights+flowerTint+dust,
      lamp:'outgoingLight+=night*vec3(1.8,1.32,.82);',sign:'outgoingLight+=night*diffuseColor.rgb*.89;',shrub:ground+dust}[category];
-   shader.fragmentShader=head+reflectedFacade+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(wP.y<lakeCut || (streetClip>.5 && dot(vec4(wP,1.),streetWall)<.093))discard;').replace('#include <opaque_fragment>',custom+seasonTint+(category==='leaf'?winterTint:'')+'\n#include <opaque_fragment>');
+   const finish=market?marketLight(tex,passage,category==='glass'):'';
+   if(finish.includes('precinctOcclusion')){
+      shader.uniforms.precinctOcclusion=precinctOcclusion;
+      shader.fragmentShader='uniform sampler2D precinctOcclusion;\n'+shader.fragmentShader
+   }
+   const base=market&&category==='sign'?'':market&&passage&&category==='solid'?neutral:custom;
+   shader.fragmentShader=head+reflectedFacade+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(wP.y<lakeCut || (streetClip>.5 && dot(vec4(wP,1.),streetWall)<.093))discard;').replace('#include <opaque_fragment>',base+finish+seasonTint+(category==='leaf'?winterTint:'')+'\n#include <opaque_fragment>');
  };
  return mat;
 }

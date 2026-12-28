@@ -8,10 +8,11 @@ import sys
 
 base = Path(bpy.data.filepath).parent
 scene = bpy.context.scene
-poses = json.loads((base/'视角.json').read_text(encoding='utf-8'))
+street = '--street' in sys.argv
+poses = json.loads((base/('北门小吃街视角.json' if street else '视角.json')).read_text(encoding='utf-8'))
 cameras = {o.name: o for o in scene.objects if o.type == 'CAMERA'}
 assert len(cameras) == len(poses)
-assert scene.camera == cameras[poses[0]['name']]
+assert scene.camera == cameras[poses[1 if street else 0]['name']]
 assert scene.unit_settings.scale_length == 1
 for q in poses:
     cam = cameras[q['name']]
@@ -27,16 +28,34 @@ for q in poses:
     assert abs(angle-p['yfov']) < .0001
 
 inside = [q for q in poses if q['kind'] == '馆内']
-floors = bpy.data.collections['11 · 图书馆室内'].children
-assert len(floors) == 13, [c.name for c in floors]
-assert {q['floor'] for q in inside} == set(range(1, 9))
-for p in inside:
-    o = cameras[p['name']]
-    assert o.get('楼层') == p['floor'] and o.get('室内点位') == p['room']
-for number in range(1, 9):
-    c = floors[f'{number:02d}F · 公共空间']
-    assert any(o.type == 'LIGHT' for o in c.all_objects)
-    assert any(o.type == 'MESH' and o.get('楼层') == number for o in c.all_objects)
+if street:
+    floors = []
+    stores = [q for q in poses if q['kind'] == '店招']
+    assert len(cameras) == 19 + len(stores)
+    assert len(stores) == 22
+    for i, q in enumerate(stores):
+        assert cameras[q['name']]['网页店招'] == '?shop=' + str(i)
+        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 208)
+    rows = bpy.data.collections['41 · 北门小吃街']
+    counts = json.loads((base/'北门小吃街模型检查.json').read_text(encoding='utf-8'))
+    single = {(o.get('分区'),o.get('门面')) for o in rows.all_objects if o.get('门面')}
+    assert len(single) == counts['cabins'] + counts['bays'] == scene['可编辑门面数'], len(single)
+    assert any('正新鸡排' in s for r,s in single)
+    assert any('蜜雪冰城' in s for r,s in single)
+    assert any('驴肉火烧' in s for r,s in single)
+    assert all(len({o.get('门面') for o in c.objects if o.get('门面')}) <= 1 for c in rows.children_recursive)
+    assert len([o for o in rows.all_objects if o.type == 'LIGHT']) == 10
+else:
+    floors = bpy.data.collections['11 · 图书馆室内'].children
+    assert len(floors) == 13, [c.name for c in floors]
+    assert {q['floor'] for q in inside} == set(range(1, 9))
+    for p in inside:
+        o = cameras[p['name']]
+        assert o.get('楼层') == p['floor'] and o.get('室内点位') == p['room']
+    for number in range(1, 9):
+        c = floors[f'{number:02d}F · 公共空间']
+        assert any(o.type == 'LIGHT' for o in c.all_objects)
+        assert any(o.type == 'MESH' and o.get('楼层') == number for o in c.all_objects)
 images = [i for i in bpy.data.images if i.source == 'FILE']
 missing = [i.name for i in images if not i.packed_file or not i.size[0] or not i.size[1]]
 assert not missing and images, missing
@@ -61,7 +80,9 @@ report = {'cameras': len(cameras), 'packed': len(images), 'instances': instances
           'libraryViews': len(inside), 'libraryCollections': len(floors),
           'objects': len(scene.objects), 'prototypeGroups': len(scatter), 'version': bpy.app.version_string}
 print('CHECKED', report, flush=True)
-(base/'Blender检查.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+if street:
+    report['editable'] = len(single)
+(base/('北门小吃街工程检查.json' if street else 'Blender检查.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
 if '--still' in sys.argv:
     scene.render.resolution_percentage = 50
     scene.eevee.taa_render_samples = 8

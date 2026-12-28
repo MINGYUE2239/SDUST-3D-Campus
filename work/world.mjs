@@ -25,6 +25,7 @@ import {roofs} from './roofs.mjs';
 import {visits} from './visits.mjs';
 import {bakeWalks} from './navigation.mjs';
 import {district} from './district.mjs';
+import {market,marketViews} from './market.mjs';
 import {downstream,riverfront,riverWater} from './riverfront.mjs';
 import {forests,canopy} from './foliage.mjs';
 import {buildForecourt} from './forecourt.mjs';
@@ -61,6 +62,10 @@ for(let cat of ['buildings','roads','waters','greens','sports','plazas','waterwa
   for(let item of data[cat]){item.p=item.p.map(tr);item.c=tr(item.c);item.holes=item.holes.map(h=>h.map(tr))}
 }
 data.pois.forEach(i=>i.p=tr(i.p));
+// The OSM footway ends at the former stair landing. Cut it back to
+// the surveyed portal to keep the paving outside the stair well.
+const northApproach=data.roads.find(q=>q.id===1465498699);
+if(northApproach)northApproach.p[0]=[42.39,-911];
 alignWalks(data);squareBeds(data);
 const lake=prepareLake(data);
 const closed=p=>p.concat([p[0]]);
@@ -510,6 +515,7 @@ for(const [type,x,z,turn] of [
  if(!tree)throw Error('Missing tree beside path '+x+' '+z);
  tree[5]+=turn
 }
+market(data,blocks);
 drape();
 import {bakePaving} from './bake-paving.mjs';
 data.paving=bakePaving(api.batches.values());
@@ -545,7 +551,7 @@ data.places.push({name:'繁星广场舞台',x:-.376,z:-694.12,yaw:3.134,pitch:-.
 // pavement parallel to the road instead, clear of the door approach.
 const c6=data.places.find(q=>q.name==='GC6');
 c6.x-=.639;
-yanViews(data);
+yanViews(data);marketViews(data);
 data.navigation=bakeWalks(data);
 console.log('trees',trees.length,'blocks',blocks.length,'prototypes',api.instances.length);
 writeFileSync('modeldata.json',JSON.stringify(data));

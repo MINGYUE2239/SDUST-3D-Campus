@@ -16,6 +16,7 @@
 - 天空取自 Greg Zaal 和 Jarod Guest 的 [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)，按 [CC0](https://polyhaven.com/license) 使用。仓库内为压缩后的天空贴图。
 - 图书馆平层和细部的参考为[美丽科大云浏览](https://yyl.sdust.edu.cn/)“图书馆室内”、[校方照片](https://jijian.sdust.edu.cn/info/1151/2529.htm)及[项目层高资料](https://www.governbond.org.cn/uploadFiles/37/attachFiles/202503/46bc9354-2985-4aab-816f-ddde340eb178.pdf#page=7)。图书馆导览包含模型截图、手工标记与参考链接，不附原始全景或活动照片。叠加的用户照片只在当前页面处理。图书封面、提示牌、展板和显示屏图案为简化重绘。详见[馆内说明](LIBRARY.md)。
 - 砚湖及红亭的参考照片和校方报道列于[砚湖说明](YAN-LAKE.md)。砚湖导览保留原站链接与模型取景。馆内展板使用的校园小图由模型截图排版生成，见[生成脚本](work/make-exhibits.mjs)。
+- 北门地道和小吃街参考了校方全景、街景组照、公开图集与地图轮廓。来源、日期和估算范围见[北门小吃街说明](NORTH-STREET.md)。街区页面、模型与核对表使用重绘的招牌和模型截图，未附原站照片、人物或私人联系方式。店名与品牌标识仅用于识别场景，相关权利归原权利人，未表示商户认可或合作关系。
 - 校园实景仅用于观察和估算。外观参考资料及未核实部分见[建模说明](MODELING.md)。仓库中的预览图由三维场景渲染生成。
 - 首版宣传片《漫步山科大》配乐采用原创编曲和 [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound) 的 CC0 钢琴与尼龙吉他单音采样。环境音通过脚本合成。
 

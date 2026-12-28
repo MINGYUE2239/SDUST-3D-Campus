@@ -12,7 +12,9 @@ import {pathfinder} from './hall-path.js';
 import {hallInterface} from './hall-ui.js';
 let compose;
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {drawMap} from './map.js';
+import {storeWalk} from './market-doors.js';
+import {inMarket} from './market-plan.js';
+import {drawMap,toNorth} from './map.js';
 import {showEvidence} from './evidence-panel.js';
 import {makeGroundShade,finishMaterial} from './render.js';
 import {env,U,precipitation,skyDome,setDaylight} from './atmosphere.js';
@@ -34,7 +36,7 @@ const canvas=$('view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.
 let data,renderer,sky,sun,hemi,fade,tagOn=true,mode='fly',tour=false,selected=-1,t=0,route,routeLength;
 const start=views[1];
 const p={...start};
-let walkFov=67;
+let walkFov=67,doorViews=[],activeShop=-1;
 let keys=new Set(),stick=[0,0],lift=0,drag=null,touchDist=0,pinch=new Map(),counter=0,modal=null,unmap=null,active=true,need=true;
 let lastMap=0,lastInput=0,taglist=[],cacheShadow=[1e4,1e4,0],shadowCasts=true;
 const cast=new T.Raycaster(),clock=new T.Clock();
@@ -108,21 +110,46 @@ function tryStep(x,z){
 let blocked,safe,test,flight,journeys,currentTrip,flightIndex=-1,walkingEase=0;
 function msg(html,ms=4600){$('tip').innerHTML=html;$('tip').classList.remove('idle');clearTimeout(fade);fade=setTimeout(()=>$('tip').classList.add('idle'),ms)}
 function hint(){msg(mode==='fly'?'拖动转向 <span>·</span> WASD 移动 <span>·</span> 滚轮拉近 <span>·</span> Q / E 升降':'WASD 行走 <span>·</span> 拖动转向 <span>·</span> 滚轮看细节 <span>·</span> F 鸟瞰',6000)}
+function jumpStore(i){
+ const q=doorViews[i];
+ if(!q)return;
+ closeSettings();closeSheet();
+ teleport(q.x,q.z,q.yaw,q.pitch,q.place);
+ walkFov=q.fov;activeShop=i;
+ updateUI();
+ msg('<span>'+q.group+'</span>'+q.name+'　·　模型估位',2300)
+}
+function nextStore(dir){
+ if(!doorViews.length)return;
+ if(activeShop>=0)return jumpStore((activeShop+dir+doorViews.length)%doorViews.length);
+ const distance=q=>hypot(q.x-p.x,q.z-p.z);
+ jumpStore(doorViews.reduce((best,q,i)=>distance(q)<distance(doorViews[best])?i:best,0))
+}
+function storeControls(){
+ const near=!tour&&!indoors&&mode==='walk'&&inMarket(p.x,p.z)&&doorViews.length>0;
+ if(!near)activeShop=-1;
+ $('dock').classList.toggle('market',near);
+ $('dock').classList.toggle('atShop',activeShop>=0);
+ if(activeShop>=0){
+   $('shopCount').textContent=(activeShop+1)+' / '+doorViews.length;
+   $('location').textContent=doorViews[activeShop].name;
+ }
+}
 function updateUI(){
  document.body.classList.toggle('inside',!!indoors);
  if(guide)guide.status(indoors);
  $('fly').setAttribute('aria-pressed',mode==='fly');$('walk').setAttribute('aria-pressed',mode==='walk');
  $('lift').classList.toggle('shown',mode==='fly');
  $('location').textContent=tour?currentTrip.name:flightIndex>=0?views[flightIndex].name:mode==='fly'?'自由航拍':data.places[selected]?.name||(selected===501||selected===502?'图书信息中心':'自由漫步');
- localStatus();
- for(let b of all('#dock button'))b.classList.toggle('selected',selected===+b.dataset.idx);
+ localStatus();storeControls();
+ for(let b of all('#dock [data-idx]'))b.classList.toggle('selected',selected===+b.dataset.idx);
  $('tour').innerHTML=icon(tour?'pause':'play')+(tour?'停止漫游':indoors?'馆内漫游':'自动漫游');
  $('tour').classList.toggle('active',tour);$('tourPick').hidden=tour;$('pace').hidden=!tour;$('tourProgress').style.display=tour?'block':'none';need=true;
 }
 function stopTour(){if(tour){tour=false;updateUI()}}
 function reset(){closeSettings();landing()}
 function teleport(x,z,yaw=0,pitch=.045,id=-1){
- indoors=null;
+ activeShop=-1;indoors=null;
  walkFov=67;
  overviewLens=airLens=0;stopTour();flightIndex=-1;jump=vy=walkingEase=0;mode='walk';[p.x,p.z]=safe(x,z);p.y=height(p.x,p.z)+1.77;p.yaw=yaw;p.pitch=pitch;selected=id;
  updateUI();lastMap=-1e5;
@@ -155,7 +182,7 @@ function toggleTour(){
    const id=indoors.f===1?'woodstair':indoors.f===2?(p.z+433>12?'atrium':'vessel'):indoors.f===3?'academy':indoors.f<8?'quiet':'atrium';
    indoorTravel(library.plan.spots.find(q=>q.id===id));return
  }
- startTrip(journeys[0])
+ startTrip(journeys[inMarket(p.x,p.z)?p.z< -944?21:20:0])
 }
 function runTour(dt){
  if(currentTrip.indoor){guidedStep(dt);return}
@@ -165,6 +192,25 @@ function runTour(dt){
  t=Math.min(1,t+dt*speed*factor/routeLength*clamp(Math.sqrt(left/3.8),.17,1));
  const q=route.pose(t*routeLength,clamp(speed*1.9,3,11.5));
  let yaw=q.yaw,pitch=q.pitch;
+ // On the northbound side look across to the apartment, then swing
+ // toward the noodle shops on the way back. Ease in before the last stop.
+ if(id===21||id===22){
+   const on=(x,w)=>Math.exp(-Math.pow(x/w,2));
+   const west=q.z< -961&&q.z> -994&&q.x<88.5&&q.x>85;
+   if(west){
+     yaw+=-.54*on(q.z+973.9,4.51)+.27*on(q.z+981,3.11)-.453*on(q.z+989.26,3.608);
+     pitch+=.121*on(q.z+977,17.5)
+   }
+   if(id===21&&q.x>94&&q.z<-972){
+      yaw-=.571*on(q.z+980,6.5);pitch+=.151*on(q.z+979,7)
+   }
+   if(id===22&&q.z< -1020&&q.x>=99){
+      yaw-=.87*on(q.x-115,7.2)+1.14*on(q.x-128.2,6.4);pitch+=.089*on(q.x-115,8.6)
+   }
+   if(id===21&&q.x>99){
+      yaw-=.741*on(q.x-107,5.2);pitch+=.169*on(q.x-107,5.7)
+   }
+ }
  if(id===0){
    pitch=.081+.301*Math.pow(clamp((t-.76)/.24,0,1),1.5)+.027*cos(t*PI*5);
    const dest=t<.176?0:t<.421?1:t<.642?92:t<.894?2:3;
@@ -173,8 +219,8 @@ function runTour(dt){
    const k=clamp((t-.92)/.08,0,1);
    pitch=lerp(q.pitch,.31,k);yaw=lerp(q.yaw,1.599,k)
  }else if(currentTrip.target){
-   const target=currentTrip.target,k=clamp(1-left/6.45,0,1);
-   pitch=lerp(q.pitch,target.pitch,k);
+   const target=currentTrip.target,k=clamp(1-left/(id===21?9.83:id===22?12.83:6.45),0,1);
+   pitch=lerp(pitch,target.pitch,k);
    yaw+=k*atan2(sin(target.yaw-yaw),cos(target.yaw-yaw))
  }
  const dy=yaw-p.yaw;
@@ -326,7 +372,7 @@ function drawScene(now){
  if(!indoors)refreshWater(now,env.quality,env.minutes+env.weather*2000+env.season*12000);
  if(!indoors)refreshStreet(now,mode==='walk'?env.quality:0,env.minutes+env.weather*2000+env.season*12000);
  compose(scene,env.quality>=2);
- if(track){track.hall=indoors?{...indoors,room:library.current(indoors.f,p.x,p.z+433)}:null;track.size=[canvas.width,canvas.height];track.frames++;track.position=[p.x,p.y,p.z];track.mode=mode;track.quality=env.quality;track.time=env.minutes;track.jump=jump;track.lake=U.lakeOn.value;track.reflection=U.streetOn.value;track.clockHands=faceHands.length;track.flightIndex=flightIndex;track.destination=selected;track.trip=tour?currentTrip.name:null;track.travel=t;track.clearance=mode==='fly'?p.y-flight.top(p.x,p.z):null}
+ if(track){track.shop=activeShop;track.orientation=[p.yaw,p.pitch];track.hall=indoors?{...indoors,room:library.current(indoors.f,p.x,p.z+433)}:null;track.size=[canvas.width,canvas.height];track.frames++;track.position=[p.x,p.y,p.z];track.mode=mode;track.quality=env.quality;track.time=env.minutes;track.jump=jump;track.lake=U.lakeOn.value;track.reflection=U.streetOn.value;track.clockHands=faceHands.length;track.flightIndex=flightIndex;track.destination=selected;track.trip=tour?currentTrip.name:null;track.travel=t;track.clearance=mode==='fly'?p.y-flight.top(p.x,p.z):null}
 }
 
 function updateShadow(){
@@ -395,7 +441,7 @@ const shortcuts=[
 let atlas='places',filter='',mapView={zoom:1},directions=false,planWalk,suppressMapClick=false;
 const normalize=s=>s.trim().toLowerCase().replace(/[·\s、号楼\-_]/g,'');
 const region={
- '地标':'广场 图书馆 校门', '教学':'教学 科研', '生活':'生活 服务', '园林':'园林 山景 湖畔', '文体':'运动 文体 文化', '道路':'街景'
+ '小吃街':'小吃街', '地标':'广场 图书馆 校门', '教学':'教学 科研', '生活':'生活 服务', '园林':'园林 山景 湖畔', '文体':'运动 文体 文化', '道路':'街景'
 };
 function redraw(){
  if(modal!=='mapModal')return;
@@ -436,6 +482,10 @@ function runFilter(){
  $('places').hidden=!walking;
  $('noResults').hidden=visible!==0;
  $('indexScroll').scrollTop=0;
+ const streetOnly=first&&mapView.ids.size>0&&[...mapView.ids].every(i=>data.places[i].type==='小吃街');
+ if(streetOnly&&!mapView.street){
+   mapView={...mapView,street:true,zoom:12,center:toNorth(83,-971)}
+ }else if(!streetOnly&&mapView.street)mapView={...mapView,street:false,zoom:1,center:null};
  for(const b of all('#classes button'))b.setAttribute('aria-pressed',b.value===filter);
  redraw()
 }
@@ -536,7 +586,7 @@ function setupPlaces(){
    if(q.estimated){let n=document.createElement('em');n.textContent='估位';b.append(n)}
    b.onclick=()=>visit(i);$('places').append(b)
  });
- for(let [id,x,y,z,ic] of [[3,0,70,-433,'book'],[2,-80,24,-298,'campus'],[1,0,14,-103,'square'],[0,0,15,0,'gate'],[4,-241,6,-716,'lake'],[5,556,10,-458,'lake'],[6,259,8,-658,'sport'],[12,-617,8,-409,'sport'],[7,-379,27,-589,'campus'],[8,0,16,-608,'campus'],[18,-140,52,-52,'campus'],[17,-850,12,-180,'pin'],[15,-1534,97,-382,'campus'],[16,871,53,-332,'campus'],[21,1042,64,-546,'campus'],[60,720,42,-579,'home'],[20,1097,11,-447,'gate'],[14,0,9,-902,'gate'],[9,-333,25,-264,'campus'],[33,406,26,-319,'campus'],[24,0,22,-728,'campus'],[57,-955,34,22,'home'],[13,614,9,-256,'sport'],[55,-1715,12,-210,'gate'],[11,508,24,-591,'home'],[10,-448,22,-605,'home']]){
+ for(let [id,x,y,z,ic] of [[3,0,70,-433,'book'],[2,-80,24,-298,'campus'],[1,0,14,-103,'square'],[0,0,15,0,'gate'],[4,-241,6,-716,'lake'],[5,556,10,-458,'lake'],[6,259,8,-658,'sport'],[12,-617,8,-409,'sport'],[7,-379,27,-589,'campus'],[8,0,16,-608,'campus'],[18,-140,52,-52,'campus'],[17,-850,12,-180,'pin'],[15,-1534,97,-382,'campus'],[16,871,53,-332,'campus'],[21,1042,64,-546,'campus'],[60,720,42,-579,'home'],[20,1097,11,-447,'gate'],[14,0,9,-902,'gate'],[192,90.02,7.6,-956.1,'pin'],[9,-333,25,-264,'campus'],[33,406,26,-319,'campus'],[24,0,22,-728,'campus'],[57,-955,34,22,'home'],[13,614,9,-256,'sport'],[55,-1715,12,-210,'gate'],[11,508,24,-591,'home'],[10,-448,22,-605,'home']]){
   const el=document.createElement('div');el.className='tag';
   const b=document.createElement('button');b.innerHTML=icon(ic)+data.places[id].name;b.onclick=()=>go(id);
   el.append(b,document.createElement('i'));$('tags').append(el);taglist.push({id,el,pos:new T.Vector3(x,Math.max(hill(x,z)+y,flight.top(x,z)+1.45),z)})
@@ -566,7 +616,7 @@ function closeSheet(){
 function showSheet(id){
  closeSettings();if(modal===id){closeSheet();return}
  closeSheet();modal=id;clearInput();$(id).hidden=false;
- if(id==='mapModal'){mapView={zoom:1};directions=false;tab('places');$('atlas').scrollTop=0}
+ if(id==='mapModal'){mapView={zoom:1};directions=false;tab('places');if(inMarket(p.x,p.z)){filter='小吃街';runFilter()}$('atlas').scrollTop=0}
  if(id==='help')showEvidence(data,p,selected,flightIndex,mode,indoors?.f,library?.plan?.spots);
  $(id).querySelector('.close').focus({preventScroll:true});
 }
@@ -577,6 +627,10 @@ function zoom(d){
  need=true
 }
 function bind(){
+ $('openStore').onclick=()=>nextStore(1);
+ $('prevStore').onclick=()=>nextStore(-1);
+ $('nextStore').onclick=()=>nextStore(1);
+ $('leaveStore').onclick=()=>{activeShop=-1;walkFov=67;updateUI();hint()};
  $('home').onclick=reset;$('fly').onclick=()=>switchMode('fly');$('walk').onclick=()=>switchMode('walk');
  $('how').onclick=()=>showSheet('help');$('miniWrap').onclick=()=>indoors?hallGuide():showSheet('mapModal');
  $('tour').onclick=toggleTour;$('tourPick').onclick=()=>{if(indoors){hallGuide();return}showSheet('mapModal');tab('routes')};bindSettings();
@@ -607,6 +661,9 @@ function bind(){
    if(k.startsWith('Arrow')||k==='Home')e.preventDefault();
    if(!e.repeat){
      if(k==='Space'&&mode==='walk'&&!indoors&&settings.hidden&&e.target.tagName!=='INPUT'&&!tour&&!jump&&!vy){e.preventDefault();vy=4.1}
+     if((k==='BracketLeft'||k==='BracketRight')&&mode==='walk'&&!indoors&&!tour&&inMarket(p.x,p.z)){
+       nextStore(k==='BracketLeft'?-1:1);return
+     }
      if(k==='KeyF')switchMode(mode==='fly'?'walk':'fly');
      if(k==='KeyL')$('toggleTags').click();
      if(k==='KeyU'){closeSettings();document.body.classList.toggle('hideHUD');lastMap=-1e6;need=true}
@@ -651,7 +708,7 @@ function bind(){
      x=p.x+u*r.direction.x;z=p.z+u*r.direction.z;
      if(p.y+u*r.direction.y<=height(x,z)+.117)break;
    }
-   if(inside(x,z,data.boundary)||Math.abs(x)<50&&z<45&&z>-30)teleport(x,z,p.yaw,.045)
+   if(inMarket(x,z)||inside(x,z,data.boundary)||Math.abs(x)<50&&z<45&&z>-30)teleport(x,z,p.yaw,.045)
  });
  const joy=$('stick');
  function jmove(e){const b=joy.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.max(34,hypot(x,y));stick=[x/m,-y/m];joy.firstChild.style.transform='translate('+stick[0]*30+'px,'+(-stick[1]*30)+'px)'}
@@ -689,6 +746,10 @@ function advance(dt){
        if(!blocked(p.x,p.z+dz/count))p.z+=dz/count
      }
    }
+   if(activeShop>=0&&hypot(doorViews[activeShop].x-p.x,doorViews[activeShop].z-p.z)>3){
+     activeShop=-1;updateUI()
+   }
+   if(!indoors&&$('dock').classList.contains('market')!==inMarket(p.x,p.z))storeControls();
    localStatus();
    if(!jump){p.y=lerp(p.y,height(p.x,p.z)+1.77,1-Math.exp(-dt*18));walkingEase=1}
    if(selected>=500||selected!==-1&&hypot(data.places[selected].x-p.x,data.places[selected].z-p.z)>41){selected=-1;updateUI()}
@@ -701,8 +762,17 @@ function frame(now){
  if(tour){runTour(dt);need=true}else advance(dt);
  sim(dt,now);
  if(!need){if(now-lastMap>110&&lastMap>0&&lastMap<lastInput){drawMini();lastMap=now}return}need=false;lastInput=now;
- if(mode==='fly'){p.x=clamp(p.x,-1810,1190);p.z=clamp(p.z,-995,370);p.y=Math.max(flight.clearance(p.x,p.z),p.y)}
+ if(mode==='fly'){p.x=clamp(p.x,-1810,1190);p.z=clamp(p.z,-1050,370);p.y=Math.max(flight.clearance(p.x,p.z),p.y)}
  camera.fov=mode==='walk'?Math.max(walkFov,selected===3&&camera.aspect<.85&&walkFov>=58?78:0):lerp(Math.max(airLens,camera.aspect<1?67:48),overviewLens||60,clamp((p.y-470)/1030,0,1));camera.near=mode==='fly'?clamp((p.y-hill(p.x,p.z))*.006,.21,3.9):indoors?.041:.12;camera.updateProjectionMatrix();
+ // Hold a minimum horizontal angle for close signs in portrait. Apply
+ // scroll/pinch zoom relative to the fitted view, never changing position.
+ if(activeShop>=0&&camera.aspect<1){
+   const door=doorViews[activeShop];
+   const halfWidth=door.group==='天和公寓沿街'?.56:door.group==='街口转角'?.257:.408;
+   const fit=360/Math.PI*Math.atan(halfWidth/camera.aspect);
+   camera.fov=clamp(walkFov*Math.max(1,fit/door.fov),24,107);
+   camera.updateProjectionMatrix()
+ }
  camera.position.set(p.x,p.y,p.z);camera.rotation.set(p.pitch,-p.yaw,0,'YXZ');
  if(proof){
    const lens=Object.values(lenses).find(q=>q.pose?mode==='walk'&&selected===q.place:q.i===flightIndex);
@@ -747,6 +817,7 @@ async function startScene(){
  if(track)track.rooms=Object.fromEntries(library.plan.spots.map(q=>[q.id,q.f]));
  data=JSON.parse(new TextDecoder().decode(raw));
  ({blocked,safe,test}=createCollision(data));
+ doorViews=storeWalk(data.street);
  flight=airspace(data);journeys=excursions(data);
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',logarithmicDepthBuffer:true});
  renderer.setPixelRatio(pixelRatio());renderer.setSize(innerWidth,innerHeight,false);
@@ -773,11 +844,16 @@ async function startScene(){
     const id=params.get(key);
     return /^(0|[1-9][0-9]{0,3})$/.test(id)&&Number(id)<size?Number(id):-1
  }
+ const shopId=viewParam('shop',doorViews.length);
  const placeId=viewParam('place',data.places.length),shotId=viewParam('flight',views.length),journeyId=viewParam('walk',journeys.length);
+ if(params.get('time')==='evening'){env.minutes=1080;lighting()}
+ if(params.get('time')==='night'){env.minutes=1190;lighting()}
  if(params.has('room')&&hallCamera(params.get('room'))){}
+ else if(shopId>=0)jumpStore(shopId);
  else if(placeId>=0)go(placeId);
  else if(shotId>=0)viewAt(shotId);
  else if(journeyId>=0)startTrip(journeys[journeyId]);
+ else if(document.querySelector('meta[name="sdust-start"]')?.content==='street')go(192);
  else landing();
  document.body.dataset.ready='yes';
  frame(performance.now());$('loading').style.opacity=0;$('loading').style.pointerEvents='none';setTimeout(()=>$('loading').hidden=true,600);

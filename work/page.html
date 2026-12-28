@@ -143,6 +143,12 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 @media(max-width:820px){#hallSheet header{padding:15px 16px 12px}#hallSheet h2{font-size:18px}#hallBody{margin:0 14px;gap:10px;min-height:255px;grid-template-columns:1fr 211px}#hallBar{padding:12px 15px}#hallList button{gap:5px;padding:6px;font-size:12px}#hallList .toStop{min-width:53px;padding:5px}#hallFloor{padding:0 14px 12px;gap:5px}#hallFloor button{padding:0 4px;font-size:13px}#hallBar button{padding:0 6px}#hallBar p{font-size:11px}}
 @media(max-width:630px){#hallBody{display:flex;flex-direction:column;min-height:0}#hallFloorbox{min-height:190px;height:31vh;flex-shrink:1}#hallList{display:grid;grid-template-columns:1fr 1fr;min-height:95px;max-height:28vh;gap:4px;flex-shrink:1}#hallList div{min-height:37px}#hallList button{font-size:11px}#hallList b{width:17px;height:17px;font-size:10px;flex-shrink:0}#hallList .toStop{min-width:31px;font-size:0}#hallList .toStop svg{width:17px;height:17px}#hallBar{flex-direction:column-reverse;gap:7px}#hallBar div{width:100%}#hallBar button{flex:1}#hallBar p{align-self:flex-start}#hallSheet header p{font-size:11px}#hallSheet h2 span{font-size:10px;padding-left:8px}.inside #dock button{padding:0 5px}#dock button{padding:0 6px}}
 @media(max-width:385px){#hallList{grid-template-columns:1fr}#hallList .toStop{font-size:12px}#dock button{padding:0 4px}}
+#dock #openStore,#dock .storeNav,#dock.market [data-idx="501"],#dock.market [data-idx="502"],#dock.market.atShop [data-idx]{display:none}
+#dock.market:not(.atShop) #openStore,#dock.atShop .storeNav{display:flex}
+#dock #openStore,#dock #nextStore{background:#dff0bf;color:#173c33;font-weight:650}
+#dock.market [data-idx="505"]{color:inherit;background:none}
+#dock #shopCount{font-size:12px;font-weight:550;align-items:center;justify-content:center;min-width:53px;font-variant-numeric:tabular-nums;opacity:.9}
+@media(max-width:370px){#dock.atShop button{font-size:11px;padding:0 4px}#dock #shopCount{min-width:40px;font-size:11px}}
 </style></head>
 <body>
 <canvas id="view" tabindex="0" aria-label="可自由移动的山东科技大学青岛校区三维模型"></canvas>
@@ -151,7 +157,13 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 <nav id="modes" class="hud bar glass" aria-label="视角"><button id="fly" aria-pressed="true" title="鸟瞰 · F" data-ico="fly">鸟瞰</button><button id="walk" aria-pressed="false" title="步行 · F" data-ico="walk">步行</button></nav>
 <div class="tools hud bar glass"><button id="home" class="icon" title="回到图书信息中心 · Home" aria-label="回到图书信息中心" data-ico="home"></button><button class="icon on" id="toggleTags" data-ico="pin" title="地标名称 · L" aria-label="切换地标名称"></button><button class="icon" id="light" data-ico="sun" title="光影与天气 · T" aria-label="光影与天气" aria-controls="weatherPanel" aria-expanded="false"></button><div class="vline"></div><button id="fullscreen" class="icon" data-ico="expand" title="全屏" aria-label="全屏"></button><button class="icon" id="how" data-ico="help" title="操作与说明 · H" aria-label="操作与说明"></button></div>
 <button class="hud glass" id="miniWrap" title="打开校园地图 · M" aria-label="打开校园地图"><canvas id="mini"></canvas><span class="miniFoot"><span data-ico="map"></span><span id="mapTitle">校园地图</span><span class="key">M</span></span></button>
-<nav id="dock" class="hud bar glass" aria-label="地标快选"></nav>
+<nav id="dock" class="hud bar glass" aria-label="地标快选">
+<button id="openStore" title="就近看店招 · [ / ]">看店招</button>
+<button class="storeNav" id="prevStore" title="上一家 · [">‹ 上一家</button>
+<span class="storeNav" id="shopCount" aria-live="polite"></span>
+<button class="storeNav" id="nextStore" title="下一家 · ]">下一家 ›</button>
+<button class="storeNav" id="leaveStore">自由逛</button>
+</nav>
 <div id="tip"></div>
 <aside hidden id="weatherPanel" class="glass hud" aria-label="光影与天气">
 <header><h2>光影与天气</h2><button id="done" data-ico="close" aria-label="收起"></button></header>
@@ -209,7 +221,7 @@ body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 <div>显示地标与界面<span><kbd>L</kbd> 地标　<kbd>U</kbd> 界面</span></div>
 <div>回到初始视角<span><kbd>Home</kbd>　或点右上角房屋</span></div>
 <p>手机上用左下摇杆移动，拖动画面转向。打开地图可选地标、楼号、航拍和路线。自动漫游时可调速，移动或再次点按即可停止。</p>
-<p>以米为单位重建校区及图书馆一至八层的公共区域。室内参考山科云游览和校方实拍，部分房间的位置与进深、家具数量、窗数、楼号、背立面、植被和高程仍为估算。仅供虚拟漫游。</p>
+<p>以米为单位重建校区及图书馆一至八层的公共区域。室内参考山科云游览和校方实拍，部分房间的位置与进深、家具数量、窗数、楼号、背立面、植被和高程仍为估算。北门外的小吃街按不同日期的实拍建模，摊位数量、位置和店面尺寸有推估。仅供虚拟漫游。</p>
 <p>本项目为非官方作品。地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，依照 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 使用。地形参考 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey。部分校外楼体取自 <a href="https://doi.org/10.6084/m9.figshare.27992417" target="_blank" rel="noopener">CMAB</a>（Zhang、Zhao、Long，2025，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>），已裁切、转投影、简化及估高。天空来自 <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a>（CC0）。</p>
 <p class="refs"><a href="https://jijian.sdust.edu.cn/info/1169/2279.htm" target="_blank" rel="noopener">校方总平面图</a><a href="https://jijian.sdust.edu.cn/info/1151/2529.htm" target="_blank" rel="noopener">图书馆竣工实拍</a><a href="https://www.sdust.edu.cn/info/1034/6759.htm" target="_blank" rel="noopener">图书信息中心资料</a><a href="https://zs.sdust.edu.cn/info/1049/4496.htm" target="_blank" rel="noopener">学校官方云游览</a></p>
 <p class="refs"><a href="https://news.sdust.edu.cn/info/1132/78446.htm" target="_blank" rel="noopener">南门与中轴</a><a href="https://www.guanhai.com.cn/p/97057.html" target="_blank" rel="noopener">校园航拍</a><a href="https://library.qust.edu.cn/info/1042/3274.htm" target="_blank" rel="noopener">图书馆入口</a><a href="https://news.sdust.edu.cn/info/1137/57676.htm" target="_blank" rel="noopener">餐厅实拍</a><a href="https://jijian.sdust.edu.cn/info/1167/2362.htm" target="_blank" rel="noopener">学生公寓</a></p>

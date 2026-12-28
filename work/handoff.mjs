@@ -7,10 +7,10 @@ import {createCanvas,loadImage} from '@napi-rs/canvas';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const work=dirname(fileURLToPath(import.meta.url)),repo=dirname(work),out=resolve(repo,'outputs');
-const target=resolve(process.argv[2]||join(out,'图书馆与砚湖实景精修版'));
+const target=resolve(process.argv[2]||join(out,'青岛校区与北门小吃街'));
 assert(!existsSync(target),'Please choose a new destination');
-const pages=['砚湖导览.html','图书馆导览.html','打开校园漫游.html','校园图册.html','实拍对照.html'];
-const projects=['图书馆室内外.blend','图书馆室内外.glb','青岛校区建模工程.blend','山东科技大学青岛校区.glb','视角.json'];
+const pages=['小吃街导览.html','砚湖导览.html','图书馆导览.html','打开校园漫游.html','校园图册.html','实拍对照.html'];
+const projects=['北门小吃街.blend','北门小吃街.glb','北门小吃街视角.json','图书馆室内外.blend','图书馆室内外.glb','青岛校区建模工程.blend','山东科技大学青岛校区.glb','视角.json'];
 const interior=[
  ['atrium','中庭服务台'],['main','正门与闸机'],['woodstair','西厅木阶梯'],
  ['auditorium','千人报告厅'],['vessel','孔子观欹'],['academy','山科书院'],
@@ -42,18 +42,18 @@ function copy(file,name){
 const utf8=(name,str)=>write(path(name),str);
 const index=poses.filter(q=>q.room);
 assert.equal(index.length,63);assert(json('馆内导览检查').floorPlans.every(q=>q.samples===index.length));assert.equal(json('馆内导览检查').plates.length,44);
-assert.equal(json('图册检查').links,239);assert.equal(json('对照页检查').points,420);
+assert.equal(json('图册检查').links,258);assert.equal(json('对照页检查').points,420);
 const lib=json('图书馆工程检查');
 assert.equal(lib.cameras,index.length+10);assert.equal(lib.first,index.find(c=>c.room==='atrium').index);
 assert.equal(json('Blender检查').cameras,poses.length);
 const audit=json('图书馆GLB导入检查');
 const footing=json('沿途高度检查'),walks=json('漫游路线视线检查'),eyes=json('视线检查');
-assert(!eyes.errors.length&&!eyes.uneven.length&&eyes.views===192);
-assert(!footing.off.length&&footing.paths.length===43);
-assert(walks.tours===20&&!walks.intersections);
+assert(!eyes.errors.length&&!eyes.uneven.length&&eyes.views===208);
+assert(!footing.off.length&&footing.paths.length===50);
+assert(walks.tours===23&&!walks.intersections);
 assert(!json('馆内几何检查').errors.length&&!json('馆内实测').errors.length);
 assert(!json('图册检查').errors.length&&!json('馆内导览检查').errors.length);
-assert.equal(json('paths').destinations,192);
+assert.equal(json('paths').destinations,208);
 const lake=json('砚湖导览检查'),walked=json('逐区实走检查');
 assert(!lake.errors.length&&lake.stops.length===12&&lake.plates.length===5);
 assert.equal(walked.issues,0);assert.equal(walked.count,250);
@@ -63,8 +63,18 @@ for(const name of ['glTF检查','图书馆glTF检查']){
  const m=json(name);assert.equal(m.issues.numErrors,0);assert.equal(m.issues.numWarnings,0);
  assert.equal(m.sha256,hash(join(out,m.file)));if(name==='图书馆glTF检查')assert.equal(audit.sha256,m.sha256)
 }
+const market=json('小吃街导览检查'),street=json('北门小吃街模型检查');
+assert.equal(market.views.length,19);assert.equal(market.shops.length,22);
+assert.equal(market.errors.length,0);assert.equal(street.errors,0);
+assert.equal(street.cameras,json('北门小吃街视角').length);
+assert.equal(json('北门小吃街工程检查').cameras,street.cameras);
 for(const f of pages){
- const dest=copy(join(out,f),f);
+ const dest=path(f);
+ if(f==='小吃街导览.html'){
+   const guide=read(join(out,f),'utf8');
+   assert(guide.includes('北门小吃街漫游.html'));
+   utf8(f,guide.replaceAll('北门小吃街漫游.html','打开校园漫游.html'))
+ }else copy(join(out,f),f);
  assert(!/(?:[c-d]:[\\/]+Users[\\/]|file:\/\/\/)/i.test(read(dest,'utf8')),f)
 }
 for(const f of projects)copy(join(out,f),'建模工程/'+f);
@@ -77,8 +87,11 @@ for(const name of readdirSync(join(out,'几何核对'))){
  copy(join(out,'几何核对',name),'资料与校验/几何核对/'+name)
 }
 const folder='资料与校验/';
-const rename={'docs/':'../打开校园漫游.html','docs/lake.html':'../砚湖导览.html','docs/compare.html':'../实拍对照.html','docs/index.html':'../打开校园漫游.html','docs/library.html':'../图书馆导览.html','docs/catalog.html':'../校园图册.html','media/library-atrium.jpg':'../预览图/I013_中庭服务台.jpg'};
-for(const name of ['LIBRARY.md','LIBRARY-FIELD.md','YAN-LAKE.md','SURVEY.md','MODELING.md','NOTICE.md']){
+for(const name of ['北门小吃街门面核对表.csv','北门小吃街核对.json','北门小吃街视角.json']){
+ copy(join(out,name),folder+'几何核对/'+name)
+}
+const rename={'docs/market.html':'../小吃街导览.html','docs/':'../打开校园漫游.html','docs/lake.html':'../砚湖导览.html','docs/compare.html':'../实拍对照.html','docs/index.html':'../打开校园漫游.html','docs/library.html':'../图书馆导览.html','docs/catalog.html':'../校园图册.html','media/library-atrium.jpg':'../预览图/I013_中庭服务台.jpg'};
+for(const name of ['NORTH-STREET.md','LIBRARY.md','LIBRARY-FIELD.md','YAN-LAKE.md','SURVEY.md','MODELING.md','NOTICE.md']){
  const text=read(join(repo,name),'utf8')
    .replaceAll('](https://mingyue2239.github.io/SDUST-3D-Campus/','](docs/')
    .replace(/\]\((?!http)([^)]+)\)/g,(m,key)=>{
@@ -97,8 +110,13 @@ for(const [file,name] of outdoor)copy(join(out,file),'预览图/'+name+'.jpg');
 for(let floor=1;floor<=8;floor++)copy(join(out,'hall-maps',floor+'F.png'),'预览图/楼层位置图/'+floor+'F.png');
 for(const file of ['馆内取景核对.jpg','图书馆工程抽查.png','Blender抽查P185.png'])copy(join(out,file),'预览图/'+file);
 const summary=json('几何核对/馆内取景核对');
-const instructions=`山东科技大学青岛校区    图书馆与砚湖实景精修版
+const instructions=`山东科技大学青岛校区    青岛校区与北门小吃街
 ────────────────────────
+
+从「小吃街导览.html」选择日景、夜景和店招
+拖动预览图中线比对昼夜。点“找店招”可直接前往 22 个门面或摊位。
+从“选路线”进入北门地道，穿过渭河路后步行逛街。按 [ 和 ] 切换店招。
+照片来自不同时间，店铺排序和尺寸含估算，详见资料与校验下的 NORTH-STREET.md。
 
 从「砚湖导览.html」进入湖畔
 挑选岸边或空中的机位，或选择“踏石入红亭”，沿汀步自动走进亭子。
@@ -107,7 +125,7 @@ const instructions=`山东科技大学青岛校区    图书馆与砚湖实景�
 从「图书馆导览.html」进入馆内
 选 1F–8F 查看楼层位置图。点击编号切换预览，扇形表示镜头朝向。
 点“走进中庭”或下方房间图片，浏览器会从对应位置进入 3D 模型。
-请在同一文件夹保留五个网页，使用支持 WebGL 2 的 Chrome 或 Edge。
+请在同一文件夹保留全部网页，使用支持 WebGL 2 的 Chrome 或 Edge。
 若从压缩包打开，请先解压到同一目录。首次启动需解码模型，请等几秒。
 
 在馆内
@@ -148,12 +166,13 @@ const instructions=`山东科技大学青岛校区    图书馆与砚湖实景�
 const projectGuide=`
 
 建模工程
+  北门小吃街.blend / .glb  独立街区含 41 台相机，详见北门小吃街视角.json。
   图书馆室内外.blend       推荐 Blender 4.4。默认第 13 帧，左右键换镜头。
   第 1–63 帧为室内，第 64–73 帧为外景。独立机位可按小键盘 0 查看。
   图书馆室内外.glb         馆内外、前庭及 73 台相机。一层楼面为局部零点。
   青岛校区建模工程.blend    含图书馆的全校工程。
   山东科技大学青岛校区.glb  全校交换文件。各构件使用米制，保留相机和材质。
-  视角.json                校园坐标下的 305 台相机，X 向东，Y 向上，Z 向南。
+  视角.json                校园坐标下的 324 台相机，X 向东，Y 向上，Z 向南。
 
 “预览图”包含八张楼层位置图、室内和室外预览及 Blender 抽查图。
 “资料与校验”中 LIBRARY.md 对应楼层索引，SURVEY.md 对应逐处依据。
@@ -185,7 +204,7 @@ async function sheet(isHall){
  txt('S D U S T     /     Q I N G D A O',pad+134,64,'600 23px Arial',accent);
  txt(isHall?'图书馆室内导览':'砚湖与红亭',pad+131,130,'bold 61px '+serif);
  txt('山东科技大学青岛校区',W-pad,77,'500 37px '+sans,fg,'right');
- txt(isHall?'1 — 8 层公共空间     /     63 个视点':'192 个地面视点     /     47 个航拍视点',W-pad,136,'27px '+sans,jade,'right');
+ txt(isHall?'1 — 8 层公共空间     /     63 个视点':'208 个地面视点     /     50 个航拍视点',W-pad,136,'27px '+sans,jade,'right');
  for(const [j,[image,id,label]] of cards.entries()){
    const im=await loadImage(join(out,image));
    const x=pad+(j%2)*(w+gap),y=202+(j>>1)*(h+gap);

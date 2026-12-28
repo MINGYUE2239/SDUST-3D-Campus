@@ -4,16 +4,17 @@ import {Euler,Quaternion} from 'three';
 import {views,overview} from './airspace.js';
 import {levelAt} from './terrain.js';
 import {auditoriumFloor} from './hall-section.js';
-export function viewpoints(data,aspect=16/9,hall=null){
- const out=[];
- function add(kind,index,label,q,fov,estimated=false){
+export function cameraPose(data,aspect,kind,index,label,q,fov,estimated=false){
     const {x,y,z,pitch,yaw}=q,eye=y??levelAt(data,x,z)+1.77;
-    const tag=kind==='馆内'?'I':kind==='航拍'?'F':kind==='楼号'?'D':kind==='近景'?'L':'P';
+    const tag=kind==='店招'?'S':kind==='馆内'?'I':kind==='航拍'?'F':kind==='楼号'?'D':kind==='近景'?'L':'P';
     const name=tag+String(index).padStart(3,'0')+' · '+label+(estimated?'（估位）':'');
     const rot=new Quaternion().setFromEuler(new Euler(pitch,-yaw,0,'YXZ'));
-    out.push({name,kind,index,estimated,position:[x,eye,z],rotation:rot.toArray(),
-      perspective:{aspectRatio:aspect,yfov:fov*Math.PI/180,znear:kind==='馆内'?.041:y===undefined?.12:.21,zfar:9650}})
- }
+    return {name,kind,index,estimated,position:[x,eye,z],rotation:rot.toArray(),
+      perspective:{aspectRatio:aspect,yfov:fov*Math.PI/180,znear:kind==='馆内'?.041:y===undefined?.12:.21,zfar:9650}}
+}
+export function viewpoints(data,aspect=16/9,hall=null){
+ const out=[];
+ const add=(...args)=>out.push(cameraPose(data,aspect,...args));
  views.forEach((q,i)=>{
    if(i===1){
      const {v,lens}=overview(data,aspect);add('航拍',i,q.name,v,lens)

@@ -7,5 +7,6 @@
 /docs/lake.html -text -diff linguist-generated=true
 /docs/compare.html -text -diff linguist-generated=true
 /docs/catalog.html -text -diff linguist-generated=true
+/docs/market.html -text -diff linguist-generated=true
 /docs/library.html -text -diff linguist-generated=true
 /work/geo/*.json -text -diff linguist-vendored=true

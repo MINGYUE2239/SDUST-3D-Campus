@@ -1,3 +1,4 @@
+import {marketIds} from './market.mjs';
 // Neighbourhood context. Keep the two sources separate and prefer explicit OSM
 // outlines to remotely detected roofs. Nothing here replaces a campus building.
 import osm from './geo/district.json' with {type:'json'};
@@ -72,7 +73,7 @@ function sortBuildings(data){
    const H=p.map(v=>horizon(...v)),low=min(...H),high=max(...H);
    if(high-low>max(8,.68*h))return;
    const levels=q.floors||max(1,round(h/(plant?6.5:3.27)));
-   const obj={p,x,z,h,A,levels,plant,home,low,high,b,detected};
+   const obj={id:q.id,p,x,z,h,A,levels,plant,home,low,high,b,detected};
    all.push(obj);seen.add(obj)
  };
  for(const q of osm.records.filter(q=>q.kind==='building'))add(q,false);
@@ -187,6 +188,7 @@ function skyline(data,all,seen,streets,blocks,tree){
    group(detected?'周边／屋顶推演':'周边／沿街建筑');
    let roof=plant?pick(['#bac1bf','#93a7ac','#7f989e','#799db3','#567da2','#b9bcaf']):home?pick(['#ac7967','#b19783','#a8aba5','#a38378']):pick(['#b7b7af','#959fa0','#b5b5a8']);
    let wall=plant?pick(['#b8bfc2','#cbc9b8','#a8b9c7','#ced3d6']):home?pick(['#d2bab1','#dcd2bb','#d4cbbf','#caaea0']):'#c8cbd0';
+   if(!detected&&marketIds.has(q.id)||detected&&x>36&&x<150&&z< -944&&z> -1030)continue;
    const top=high+h;
    poly(p,top,roof);
    for(let j=0;j<p.length;j++){
@@ -196,7 +198,7 @@ function skyline(data,all,seen,streets,blocks,tree){
      const edge=[a,low-1.2,b],end=[u,low-1.2,v];
      face([edge,end,[u,top,v],[a,top,b]],wall,plant?finish:facade,[[0,vert],[count,vert],[count,0],[0,0]],false,[.63,.63,1,1])
    }
-   if(!(b[0]>1178||b[1]>312||b[2]<-1803||b[3]<-978))blocks.push({p,holes:[]})
+   if(!(b[0]>1178||b[1]>312||b[2]<-1803||b[3]<-978&&!(x>30&&x<170&&b[3]>-1042)))blocks.push({p,holes:[]})
  }
  function plant(x,z,k,near){
    if(inside(x,z,data.boundary)||water.some(q=>inside(x,z,q.p)))return;

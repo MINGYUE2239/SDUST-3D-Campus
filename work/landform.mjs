@@ -1,3 +1,4 @@
+import {stairHoles} from './market-plan.js';
 import polygonClipping from 'polygon-clipping';
 import earcut from 'earcut';
 import {b5,excavation} from './b-dimensions.js';
@@ -14,7 +15,7 @@ export function buildTerrain(areaTexture,lake){
  // Cut only the flat triangles below the court. Preserve the original terrain
  // outside them and its UV registration with the surrounding orthophoto.
  const well=excavation();
- const cuts=[{p:well,x:b5.x,z:b5.z,w:20,d:11}];
+ const cuts=[{p:well,x:b5.x,z:b5.z,w:20,d:11},...stairHoles];
  if(lake)cuts.push({p:lake,x:-276,z:-737,w:89,d:90});
  function clipCourt(tri){
    if(tri.some(p=>Math.abs(p[1]+.029)>.0001))return [tri];

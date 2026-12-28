@@ -73,7 +73,10 @@ export const views=[
  orbit('北门至圆厅的步行轴线',.461,116.273,-725.329,-.358,3.62,-790.197,22),
  {name:'砚湖南岸向北',x:-237.9368,y:66.4308,z:-583.2293,yaw:-.0093,pitch:-.547,fov:45.75,place:4},
  {name:'砚湖红亭近景',x:-219.52,y:9.237,z:-716.18,yaw:.833,pitch:-.273,fov:38,place:185},
- {name:'从北汊看砚湖全景',x:-348.5923,y:45.0716,z:-841.6011,yaw:2.4767,pitch:-.4306,fov:63.9,place:188}
+ {name:'从北汊看砚湖全景',x:-348.5923,y:45.0716,z:-841.6011,yaw:2.4767,pitch:-.4306,fov:63.9,place:188},
+ {...orbit('北门与小吃街',7.44,42.6,-918.81,73.44,1.5,-959.48,192),fov:58},
+ {...orbit('俯瞰公寓与两列摊位',90.197,39.62,-944.057,90.908,.207,-977.373,196),fov:62},
+ {...orbit('沿街看八号楼',98.551,15.935,-943.529,116.463,3.311,-962.42,197),fov:54}
 ];
 export function airspace(data){
  const {cell,w,h,x0,z0,spans}=data.roofs,n=w*h;
@@ -131,7 +134,7 @@ export function airspace(data){
    for(let i=0;i<hops;i++){
      const x=p.x,y=p.y,z=p.z;
      function target(s){
-       const X=max(-1810,min(1190,x+s*dx)),Z=max(-995,min(370,z+s*dz));
+       const X=max(-1810,min(1190,x+s*dx)),Z=max(-1050,min(370,z+s*dz));
        const Y=max(clearance(X,Z),min(1920,y+s*dy));
        if(hypot(X-x,Y-y,Z-z)>budget+.0001)return false;
        p.x=X;p.z=Z;p.y=Y;return true

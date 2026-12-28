@@ -1,29 +1,24 @@
-# 山东科技大学青岛校区 3D 漫游 · v1.4.0
+# 山东科技大学青岛校区 3D 漫游 v1.5.0 · 北门小吃街
 
-**[进入图书馆二层中庭](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)**　｜　[按楼层浏览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)　｜　[校园漫游](https://mingyue2239.github.io/SDUST-3D-Campus/)　｜　[砚湖导览](https://mingyue2239.github.io/SDUST-3D-Campus/lake.html)
+**[打开小吃街导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)**　｜　**[从校内穿过北门地道](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=20)**　｜　**[夜游小吃街](https://mingyue2239.github.io/SDUST-3D-Campus/?place=199&time=night)**　｜　[校园首页](https://mingyue2239.github.io/SDUST-3D-Campus/)
 
-## 在图书馆走一圈
+沿渭河路地道走进天和公寓沿街、八号楼南侧和横街摊棚。小吃街导览可在 19 个位置对比白天和夜晚。点「找店招」直达 22 处商铺或摊位，按 `[` 和 `]` 切换，按 `F` 飞到上空。手机上可用「上一家」「下一家」。
 
-从二层服务台抬头看悬梯和采光顶，按 `M` 选择楼层。点“步行”可沿通道和楼梯前往，点房间名可直接到达。按 `Esc` 随时接管，按 `F` 切换到校园航拍。手机可点左上角楼层图。
+[![北门小吃街夜景，点击进入漫游](https://raw.githubusercontent.com/MINGYUE2239/SDUST-3D-Campus/v1.5.0/media/north-street-night.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=199&time=night)
 
-- **新增 7 处停靠点**　从[东厅木阶梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair)到三层的[新书区](https://mingyue2239.github.io/SDUST-3D-Campus/?room=room302)、[8 号研讨室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=room8)和三段展陈回廊，再到八层的[外文图书借阅室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=foreign)。1 至 8 层共 63 个参观点。
-- **按实景核对**　对照学校云浏览的 44 处室内全景与公开照片，调整一层门厅、二层中庭及活动室、三层研讨区与上层借阅区。按 `H` 查看身边的实景来源与推估部分。详见[逐区记录](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.4.0/LIBRARY-FIELD.md)。
-- **通行检查**　对 250 条路线进行模型碰撞测试，核对各层导览图、楼梯、房门和室内外切换。
+本次新增 16 个步行视角、3 个航拍视角和 3 条路线。保留[图书馆 1 至 8 层](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)和[砚湖红亭](https://mingyue2239.github.io/SDUST-3D-Campus/lake.html)。全校共 208 个步行视角、50 个航拍视角和 23 条自动漫游路线。
 
 ## 下载
 
-| 文件 | 内容 |
+| 文件 | 用途 |
 | --- | --- |
-| [SDUST-Offline.zip](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.4.0/SDUST-Offline.zip) | 离线漫游和导览。完整解压后打开 `走进图书馆.html` 或 `打开校园漫游.html` |
-| SDUST-Campus.html | 约 114 MiB，单文件 3D 漫游，可直接在 Chrome 或 Edge 中打开 |
-| SDUST-Library.blend | 图书馆独立工程，Blender 4.4 默认第 13 帧，1 至 63 帧为室内，64 至 73 帧为外景 |
-| SDUST-Library.glb | 图书馆和前庭，73 台相机，一层楼面为局部基准 |
-| SDUST-Campus.blend | 全校工程，内嵌贴图及 305 台相机 |
-| SDUST-Campus.glb | 全校交换模型，单位为米 |
-| SHA256SUMS.txt | 以上六个文件的 SHA-256 校验值 |
+| [SDUST-Offline.zip](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-Offline.zip) | 完整解压后在 Chrome 或 Edge 中打开 `小吃街导览.html` 或 `打开校园漫游.html`，保留同目录的其他网页 |
+| [SDUST-Campus.html](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-Campus.html) | 单文件漫游，约 123 MiB，含小吃街、校园和图书馆 |
+| [SDUST-North-Street.blend](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-North-Street.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-North-Street.glb) | 独立小吃街，41 台相机。Blender 4.4 工程内含 17 张贴图和 110 个可编辑门面与摊位模块 |
+| [SDUST-Campus.blend](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-Campus.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-Campus.glb) | 全校模型，含北门周边与 324 台相机，单位为米 |
+| [SDUST-Library.blend](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-Library.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SDUST-Library.glb) | 独立图书馆和前庭，63 个室内视角和 10 个外景视角，沿用 v1.4.0 |
+| [SHA256SUMS.txt](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.5.0/SHA256SUMS.txt) | 以上 8 个下载文件的 SHA-256 校验值 |
 
-本项目为非官方校园可视化。室内尺寸、家具及部分房间布局由公开图像推估，未经现场测绘。图书馆第 9 至 13 层仅表现中庭可见部分，地下层与其他楼宇室内未开放。
+本项目为非官方实景重建。店招和摊位来自不同时间的照片，部分间距、尺寸和位置为估算。模块数仅供建模使用，不能代表营业商户数。图书馆仅开放 1 至 8 层主要公共区。参见[小吃街资料与估算范围](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.5.0/NORTH-STREET.md)和[全校核对记录](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.5.0/SURVEY.md)。
 
-[首版宣传片](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.0.0)仍可下载，对应 v1.0.0 画面。
-
-地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。地形参考 Mapzen Terrain Tiles / USGS。周边建筑使用了裁切和简化的 [CMAB](https://doi.org/10.6084/m9.figshare.27992417) 数据（Zhang、Zhao、Long，2025，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。天空来自 [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)（CC0）。其他来源及使用范围见 [NOTICE.md](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.4.0/NOTICE.md)。
+地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。地形参考 Mapzen Terrain Tiles / USGS。周边建筑使用了裁切和简化的 [CMAB](https://doi.org/10.6084/m9.figshare.27992417) 数据（Zhang、Zhao、Long，2025，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。天空来自 [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)（CC0）。其他来源及使用范围见 [NOTICE.md](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.5.0/NOTICE.md)。

@@ -3,7 +3,7 @@
 import {unit,width,tileId} from './paving-height.js';
 import {grade} from './terrain.js';
 const {abs,min,max,round,ceil,floor}=Math;
-const X0=-1828,X1=1218,Z0=-1022,Z1=398;
+const X0=-1828,X1=1218,Z0=-1058,Z1=398;
 const west=ceil(X0/unit),east=floor(X1/unit),north=ceil(Z0/unit),south=floor(Z1/unit);
 export function bakePaving(batches){
  const tiles=new Map();let hits=0,faces=0;

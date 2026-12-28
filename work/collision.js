@@ -1,3 +1,4 @@
+import {marketLimit} from './market-plan.js';
 // A single collision implementation for the viewer, route planner and tests.
 // Coordinates are in metres. Index at build/startup, not per animation frame.
 import {deckSurface,inside} from './terrain.js';
@@ -38,7 +39,7 @@ export function createCollision(data){
  }
  const none=[];
  function test(x,z,pad=0){
-   if(x<-1800||x>1175||z<-975||z>310)return 'limit';
+   if(x<-1800||x>1175||z<-975&&!(data.street&&marketLimit(x,z))||z>310)return 'limit';
    if(abs(x)>15.27&&abs(x)<33.01&&z<-395&&z>-401)return 'library';
    let wet=0,bridge=false;
    const entries=table.get(key(floor(x/cell),floor(z/cell)))||none;
@@ -68,7 +69,7 @@ export function createCollision(data){
  }
  function blocked(x,z){return !!test(x,z)}
  function safe(x,z){
-  x=max(-1780,min(1160,x));z=max(-962,min(300,z));
+  x=max(-1780,min(1160,x));z=max(data.street&&marketLimit(x,z)?-1035:-962,min(300,z));
   if(!blocked(x,z))return [x,z];
   for(let r=.7;r<160;r+=1.05){
     const n=min(132,16+floor(r*1.58));

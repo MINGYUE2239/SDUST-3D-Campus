@@ -4,7 +4,7 @@
 
 ![图书馆二层 · 中庭服务台](media/library-atrium.jpg)
 
-本页适用于 v1.4.0。在线可从[二层中庭](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)进入。下载离线包后完整解压，打开 `走进图书馆.html`，或从校园漫游按 `6` 到正门。
+本页适用于 v1.4.0 和 v1.5.0。在线可从[二层中庭](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)进入。下载离线包后完整解压，打开 `走进图书馆.html`，或从校园漫游按 `6` 到正门。
 
 ## 先走一圈
 

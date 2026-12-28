@@ -3,7 +3,7 @@ import {grade} from './terrain.js';
 import {bridges} from './river.js';
 const contours=[];
 const N = .1921, C = Math.cos(N), S = Math.sin(N);
-const toNorth = (x, z) => [C*x + S*z, -S*x + C*z];
+export const toNorth = (x, z) => [C*x + S*z, -S*x + C*z];
 const toWorld = (x, z) => [C*x - S*z, S*x + C*z];
 const tau = 2*Math.PI;
 const cache = new WeakMap();
@@ -148,6 +148,20 @@ function drawBase(g,data,x,z,k,w,h,ratio,large) {
       line({p:[[u,t],[u,b]]},'#fffaf0',a===.5?11:6);
     }
     g.restore();
+  }
+  if(data.street){
+    const {rings,kiosks,paths}=data.street;
+    for(let p of rings)polygon(g,{p},'#c9a68f','#fff7e9',.71*px);
+    if(k>.47)for(let {start:[a,b],a:r,width,depth,style} of kiosks){
+       const c=Math.cos(r),s=Math.sin(r);
+       const p=[[0,0],[0,-depth],[width,-depth],[width,0]].map(([u,v])=>[a+u*c+v*s,b+v*c-u*s]);
+       polygon(g,{p},style===1||style===3?'#608ba2':'#c88744','#fff0d9',.411*px)
+    }
+    if(k>.39){
+      line({p:paths[0]},'#fffaf0',Math.max(1.58,2.85*px));
+      g.setLineDash([4.21*px,2.44*px]);
+      line({p:paths[0]},'#876043',1.31*px);g.setLineDash([])
+    }
   }
   const buildings=data.buildings||[];
   g.save();g.translate(1.8*px,2.5*px);
@@ -299,7 +313,7 @@ export function drawMap(canvas,data,player,large=false,view=null) {
   if(canvas.height!==height)canvas.height=height;
   let state=cache.get(canvas);
   if(!state||state.data!==data||state.large!==large||state.w!==w||state.h!==h||state.ratio!==ratio||state.zoom!==view?.zoom){
-    const [l,t,r,b]=bounds(data.boundary.map(p=>toNorth(...p)));
+    const [l,t,r,b]=bounds((data.street?data.boundary.concat([[61,-1051],[148,-1044]]):data.boundary).map(p=>toNorth(...p)));
     const k=large?(view?.zoom||1)*Math.min((w-Math.min(70,w*.115))/(r-l),(h-Math.min(72,h*.15))/(b-t)):w/480;
     const layer=document.createElement('canvas');
     const bw=large?w:Math.ceil(w*2.2),bh=large?h:Math.ceil(h*2.3);

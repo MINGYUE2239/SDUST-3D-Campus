@@ -45,6 +45,6 @@ for(const tour of excursions(data)){
 }
 const summary={metres:r(paths.reduce((r,d)=>r+d.length,0)),tours:paths.length,segments:paths.reduce((r,d)=>r+d.segments,0),intersections:paths.reduce((r,d)=>r+d.hits.length,0)};
 console.log(summary);writeFileSync('../outputs/漫游路线视线检查.json',JSON.stringify({...summary,paths},null,2)+'\n');
-assert.equal(paths.length,20);
-assert.equal(paths.at(-1).name,'踏石入红亭');
+assert.equal(paths.length,23);
+assert.deepEqual(paths.slice(19).map(p=>p.name),['踏石入红亭','从北门到小吃街','小吃街两侧店铺','横街到北段摊位']);
 assert.equal(summary.intersections,0,'Eye-level collision on automatic walk');

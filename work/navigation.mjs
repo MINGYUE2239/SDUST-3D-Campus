@@ -4,7 +4,7 @@ import {createCollision,inside,segmentDistance2} from './collision.js';
 import {grade} from './terrain.js';
 const {min,max,ceil,floor,abs}=Math;
 export function bakeWalks(d){
- const step=1.6,x0=-1792,z0=-968,w=1852,h=796;
+ const step=1.6,x0=-1792,z0=-1056,w=1852,h=851;
  const grid=new Uint8Array(w*h).fill(41),{test}=createCollision(d);
  const xy=i=>x0+i*step,zz=i=>z0+i*step;
  function raster(a,b,c,e,cost,where){

@@ -1,10 +1,14 @@
 {
   "name": "sdust-3d-campus",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "license": "MIT",
   "scripts": {
     "build": "node --max-old-space-size=6144 world.mjs && node hall-build.mjs && node pack.mjs && node verify.mjs",
+    "market:build": "node check-market.mjs && node market-entry.mjs && node market-glb.mjs && node market-register.mjs",
+    "market:gallery": "node check-tours.mjs && node capture-market.mjs && node check-market-doors.mjs && node market-gallery.mjs",
+    "test:market": "node check-market.mjs && node check-market-clearance.mjs && node check-market-doors.mjs && node check-market-web.mjs",
+    "test:market-gallery": "node check-market-gallery.mjs",
     "library:glb": "node library-glb.mjs",
     "test:glb": "node --max-old-space-size=5120 glb-check.mjs",
     "test:hall": "node verify-hall.mjs && node hall-clearance.mjs && node hall-room-walks.mjs && node hall-sight.mjs",

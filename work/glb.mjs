@@ -23,7 +23,8 @@ export function encode(viewer,cameras,hall=null){
     const shelter=kind.endsWith('／点支玻璃雨篷');
     const enamel=kind==='proto_yanHips'?'砚湖 · 琉璃瓦':kind==='proto_yanPosts'?'砚湖 · 朱漆':kind.endsWith('汀步 · 不锈钢扶手')?'砚湖 · 不锈钢':null;
     const inside=kind.startsWith('图书馆室内／')?kind.split('／').at(-1):hall?.components[kind]?.[0];
-    const glazing=kind.includes('镀膜玻璃'),key=inside?'室内 · '+inside+(tex?' · '+tex:''):shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':enamel||tex;
+    const street=kind.startsWith('北门小吃街／')||kind.startsWith('proto_street');
+    const glazing=kind.includes('镀膜玻璃'),key=street?(kind.endsWith('渭河路过街地道')?'地道 · ':'北街 · ')+(glazing?'镀膜玻璃':tex||'建筑'):inside?'室内 · '+inside+(tex?' · '+tex:''):shelter?'点支玻璃雨篷':glazing?'镀膜玻璃':bronze?'名人园 · 铸铜':enamel||tex;
     if(materials.has(key))return materials.get(key);
     let mat={name:tex||'建筑与景观',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:tex==='湖水'?.32:.87}};
     if(tex){
@@ -37,6 +38,12 @@ export function encode(viewer,cameras,hall=null){
       }
       mat.pbrMetallicRoughness.baseColorTexture={index:images.get(tex)};
       if(mask){mat.alphaMode='MASK';mat.alphaCutoff=.38}
+    }
+    if(street&&!viewer)mat.name=key.replace('北街 · 北街 · ','北街 · ');
+    if(street&&tex==='北街 · 顶灯')mat.emissiveFactor=[1,.92,.81];
+    if(street&&tex?.startsWith('标识_北街')){
+      mat.emissiveTexture=mat.pbrMetallicRoughness.baseColorTexture;
+      mat.emissiveFactor=[.235,.213,.183]
     }
     if(inside){
       mat.name=key;
@@ -68,7 +75,7 @@ export function encode(viewer,cameras,hall=null){
       mat.name=enamel;
       Object.assign(mat.pbrMetallicRoughness,{metallicFactor:steel?.83:.031,roughnessFactor:steel?.234:.386})
     }
-    if(glazing){mat.name='镀膜玻璃';mat.pbrMetallicRoughness.metallicFactor=.48;mat.pbrMetallicRoughness.roughnessFactor=.17}
+    if(glazing){mat.name=street&&!viewer?'北街 · 镀膜玻璃':'镀膜玻璃';mat.pbrMetallicRoughness.metallicFactor=.48;mat.pbrMetallicRoughness.roughnessFactor=.17}
     const i=gl.materials.push(mat)-1;materials.set(key,i);return i;
   }
   let total=0;

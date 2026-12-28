@@ -9,14 +9,16 @@ import json
 import math
 from pathlib import Path
 import struct
+import sys
 from tempfile import TemporaryDirectory
 
 import bpy
 from mathutils import Vector
 
 base = Path(__file__).resolve().parent.parent / 'outputs'
-source = base / '山东科技大学青岛校区.glb'
-destination = base / '青岛校区建模工程.blend'
+street = '--street' in sys.argv
+source = base / ('北门小吃街.glb' if street else '山东科技大学青岛校区.glb')
+destination = base / ('北门小吃街.blend' if street else '青岛校区建模工程.blend')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -58,7 +60,7 @@ def import_geometry():
 
 placements = import_geometry()
 scene = bpy.context.scene
-scene.name = '山东科技大学 · 青岛校区'
+scene.name = '山东科技大学 · 北门小吃街' if street else '山东科技大学 · 青岛校区'
 scene.unit_settings.system = 'METRIC'
 scene.unit_settings.scale_length = 1
 scene.render.engine = 'BLENDER_EEVEE_NEXT'
@@ -74,7 +76,7 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGB'
 scene.render.film_transparent = False
-scene.render.filepath = '//校园鸟瞰.png'
+scene.render.filepath = '//小吃街渲染.png' if street else '//校园鸟瞰.png'
 scene['重复构件数'] = sum(map(len, placements.values()))
 scene['长度单位'] = '米'
 category = {}
@@ -113,12 +115,14 @@ def category_for(label):
     return '60 · 广场与景观'
 
 
-camera_info = {v['name']: v for v in json.loads((base/'视角.json').read_text(encoding='utf-8'))}
+poses = base / ('北门小吃街视角.json' if street else '视角.json')
+camera_info = {v['name']: v for v in json.loads(poses.read_text(encoding='utf-8'))}
 originals = list(scene.objects)
 bpy.context.view_layer.update()
 transforms = {o.name: o.matrix_world.copy() for o in originals}
 masters = {}
 principal = None
+street_parts = sorted({m.get('kind', '').split('／')[1] for m in originals if m.get('kind', '').startswith('北门小吃街／')})
 for obj in originals:
     if obj.type == 'EMPTY':
         continue
@@ -141,12 +145,16 @@ for obj in originals:
         obj['视点编号'] = q['index']
         if q['estimated']:
             obj['说明'] = '位置为推估'
+        if q['kind'] == '店招':
+            path += '/' + q['section']
+            obj['网页店招'] = '?shop=' + str(q['shop'])
+            obj['依据视点'] = q['sourcePlace']
         if q['kind'] == '馆内':
             obj['楼层'] = q['floor']
             obj['室内点位'] = q['room']
             obj['参考场景'] = q['reference'] or '补充视角'
             path += f"/{q['floor']:02d}F · 馆内镜头"
-        if obj.name.startswith('F000'):
+        if obj.name.startswith('F048' if street else 'F000'):
             principal = obj
     elif obj.name in placements:
         path = '90 · 原型库'
@@ -155,6 +163,19 @@ for obj in originals:
         _, number, layer, *_ = obj.get('kind', obj.name).split('／')
         obj['楼层'] = int(number)
         path = library_floor(number) + f'/{number}F · {layer}'
+    elif label == '北门小吃街':
+        pieces = obj.get('kind', obj.name).split('／')[1:]
+        if pieces[-1] == '镀膜玻璃':
+            pieces.pop()
+        part = pieces[0]
+        path = '41 · 北门小吃街/' + part
+        obj['街区'] = label
+        obj['分区'] = part
+        if len(pieces) > 1:
+            # Collection names are global and capped at 63 UTF-8 bytes.
+            tag = f'{street_parts.index(part)+1:02d}'
+            path += '/' + tag + ' · ' + pieces[1]
+            obj['门面'] = pieces[1]
     elif label == '砚湖':
         part = obj.get('kind', obj.name).split('／')[-1]
         sub = '红亭' if part.startswith('红亭 · ') else part
@@ -439,38 +460,59 @@ o = bpy.data.objects.new('东南日照', sun)
 folder('00 · 镜头与日光').objects.link(o)
 o.location = (300, -240, 540)
 o.rotation_euler = Vector((-.67, .46, -1)).to_track_quat('-Z', 'Y').to_euler()
-# One luminaire per large zone, with a short falloff to avoid lighting other floors.
-for storey, (alt, h) in enumerate(zip((.6, 6, 12, 17, 22, 27, 32, 37), (4.24, 4.97, 4.13, 4.13, 4.13, 4.13, 4.13, 4.13)), 1):
-    centres = [(x, z) for x in (-21, 0, 21) for z in (-21.8, .1, 19.5) if x or z or storey in (1, 2, 8)]
-    if storey <= 3:
-        centres.extend((x, z) for x in (-51, 51) for z in (-13., 7.))
-    for i, (x, z) in enumerate(centres):
-        a = bpy.data.lights.new(f'{storey:02d}F · 漫射灯组 {i+1:02d}', 'AREA')
-        a.energy = 232 if storey != 2 else 216
+if not street:
+    # One luminaire per large zone, with a short falloff to avoid lighting other floors.
+    for storey, (alt, h) in enumerate(zip((.6, 6, 12, 17, 22, 27, 32, 37), (4.24, 4.97, 4.13, 4.13, 4.13, 4.13, 4.13, 4.13)), 1):
+        centres = [(x, z) for x in (-21, 0, 21) for z in (-21.8, .1, 19.5) if x or z or storey in (1, 2, 8)]
+        if storey <= 3:
+            centres.extend((x, z) for x in (-51, 51) for z in (-13., 7.))
+        for i, (x, z) in enumerate(centres):
+            a = bpy.data.lights.new(f'{storey:02d}F · 漫射灯组 {i+1:02d}', 'AREA')
+            a.energy = 232 if storey != 2 else 216
+            a.shape = 'RECTANGLE'
+            a.size, a.size_y = 16, 14
+            a.color = (1, .964, .894)
+            a.use_custom_distance, a.cutoff_distance = True, 14.5
+            a.use_shadow = False
+            a.specular_factor = .14
+            light = bpy.data.objects.new(a.name, a)
+            light.location = (x, 433-z, alt+h)
+            folder(library_floor(storey) + f'/{storey:02d}F · 室内布光').objects.link(light)
+    # The rising seating bowl reaches the height of the floor above. The three
+    # fittings are assigned to the same editable collection as its stage.
+    for j, (z, w, d, e) in enumerate([(9.4, 13, 6.3, 540), (17.8, 23, 10, 520), (29.5, 22.6, 11, 479)]):
+        name = ('台口', '前排', '后排')[j]
+        a = bpy.data.lights.new('1F · 报告厅' + name, 'AREA')
+        a.energy = e
         a.shape = 'RECTANGLE'
-        a.size, a.size_y = 16, 14
-        a.color = (1, .964, .894)
-        a.use_custom_distance, a.cutoff_distance = True, 14.5
+        a.size, a.size_y = w, d
+        a.color = (1, .847, .679) if j == 0 else (1, .927, .852)
+        a.use_custom_distance, a.cutoff_distance = True, 14
         a.use_shadow = False
         a.specular_factor = .14
         light = bpy.data.objects.new(a.name, a)
-        light.location = (x, 433-z, alt+h)
-        folder(library_floor(storey) + f'/{storey:02d}F · 室内布光').objects.link(light)
-# The rising seating bowl reaches the height of the floor above. The three
-# fittings are assigned to the same editable collection as its stage.
-for j, (z, w, d, e) in enumerate([(9.4, 13, 6.3, 540), (17.8, 23, 10, 520), (29.5, 22.6, 11, 479)]):
-    name = ('台口', '前排', '后排')[j]
-    a = bpy.data.lights.new('1F · 报告厅' + name, 'AREA')
-    a.energy = e
-    a.shape = 'RECTANGLE'
-    a.size, a.size_y = w, d
-    a.color = (1, .847, .679) if j == 0 else (1, .927, .852)
-    a.use_custom_distance, a.cutoff_distance = True, 14
-    a.use_shadow = False
-    a.specular_factor = .14
-    light = bpy.data.objects.new(a.name, a)
-    light.location = (54.93, 433-z, 10.35)
-    folder(library_floor(1) + '/01F · 室内布光').objects.link(light)
+        light.location = (54.93, 433-z, 10.35)
+        folder(library_floor(1) + '/01F · 室内布光').objects.link(light)
+if street_parts:
+    # Local falloff keeps the underground lighting inside the tunnel.
+    for i, (x, z) in enumerate([(64.4, 911.4+j*5.04) for j in range(8)] + [(60.4, 910.94), (68.4, 946.4)]):
+        light_data = bpy.data.lights.new(f'地道漫射 {i+1:02d}', 'AREA')
+        light_data.shape = 'RECTANGLE'
+        light_data.size, light_data.size_y = 4.2, 3.8
+        light_data.energy, light_data.color = 133, (1, .944, .844)
+        light_data.use_custom_distance = True
+        light_data.cutoff_distance = 6.35
+        light_data.use_shadow = False
+        light_data.specular_factor = .17
+        obj = bpy.data.objects.new(light_data.name, light_data)
+        obj.location = (x, z, -1.975)
+        folder('41 · 北门小吃街/地道布光').objects.link(obj)
+    if street:
+        scene['场景说明'] = '独立街区，世界坐标与校园一致。米制。门宽及摊位位置为照片推估。'
+        scene['可编辑门面数'] = len({(o.get('分区'), o.get('门面')) for o in scene.objects if o.get('门面')})
+        for i in (192, 196, 197, 198, 204, 205):
+            cam = next(o for o in scene.objects if o.type == 'CAMERA' and o.name.startswith('P%03d' % i))
+            cam['快捷检索'] = '北门小吃街'
 bpy.ops.object.select_all(action='DESELECT')
 bpy.context.view_layer.update()
 for screen in bpy.data.screens:
@@ -491,12 +533,13 @@ for screen in bpy.data.screens:
         v.shading.studiolight_background_blur = .62
         v.lens = 27
         reg = v.region_3d
-        reg.view_distance = 197
-        reg.view_location = (0, 433, 26)
+        reg.view_distance = 85 if street else 197
+        reg.view_location = (90., 979., 4.4) if street else (0, 433, 26)
         reg.view_rotation = principal.matrix_world.to_quaternion()
         reg.view_perspective = 'PERSP'
 
-bpy.data.texts.new('关于青岛校区.txt').write(f"""山东科技大学 · 青岛校区与图书馆室内
+if not street:
+    bpy.data.texts.new('关于青岛校区.txt').write(f"""山东科技大学 · 青岛校区与图书馆室内
 长度单位为米。X 轴大致向东，Y 轴从南大门指向北门，Z 轴向上。
 在“00 · 镜头与日光”中可选 {len(camera_info)} 个镜头。F 开头为航拍，P 为步行，D 为公寓楼号，L 为图书馆近景，I 为馆内镜头。
 “11 · 图书馆室内”按楼层分组。1 至 8 层为公共空间，9 层以上只延续中庭可见的上部结构。
@@ -515,6 +558,27 @@ https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 https://registry.opendata.aws/terrain-tiles/
 校外轮廓 CMAB（Zhang, Zhao & Long, 2025），已裁剪、重投影、简化。CC BY 4.0
 https://doi.org/10.6084/m9.figshare.27992417  https://creativecommons.org/licenses/by/4.0/
+""")
+if street_parts:
+    bpy.data.texts.new('关于北门小吃街.txt').write("""山东科技大学青岛校区 · 北门小吃街
+场景按米制建模。世界坐标与校区一致。X 向东，Y 沿校区中轴向北，Z 向上。
+在“41 · 北门小吃街”中可切换各排门面、摊位、地道和街巷设施。
+在独立街区工程内，展开各排集合即可分别选择每家店面和摊位。公用招牌图集已打包。
+F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。P192 至 P207 为步行镜头。
+独立街区工程内另有 S001 至 S022，按街段分组，与网页的「找店招」顺序一致。
+选中镜头后按 Ctrl 与小键盘 0 切换活动相机。小键盘 0 可在相机和透视视图之间切换。
+地道的楼梯、店面进深、部分门宽、招牌字形、移动摊位和数量按多时点实景估计。
+正新鸡排招牌间宽度约 3.05 米，挂牌为 4 米。九号楼、东段摊棚按街拍和全景作背景推估。
+仅供虚拟参观，不能当作实测图纸或当前商户名录。
+公开参考
+学校云浏览  https://yyl.sdust.edu.cn/
+八号楼组照  https://qd.58.com/shangpu/89407795245532x.shtml
+公寓与摊位  https://qd.58.com/shangpu/86699993793500x.shtml
+条纹棚图集  https://www.douyin.com/video/7473361539278359865
+北门地道  https://news.sdust.edu.cn/info/1158/81934.htm
+地图数据 © OpenStreetMap contributors，ODbL 1.0  https://www.openstreetmap.org/copyright
+天空贴图 Kloofendal 48d Partly Cloudy，Greg Zaal 和 Jarod Guest，Poly Haven CC0
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 """)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(destination), compress=True)
