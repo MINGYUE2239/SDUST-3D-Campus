@@ -2,7 +2,8 @@
 // Rows of the same construction have their own shutter states, serving
 // counters and stock. Names are opt-in, never filled from a menu generator.
 import {relief} from './market-letters.mjs';
-import {island} from './market-plan.js';
+import {island,wallSigns,southSigns,laneSigns,gableRow,returnRow,pitch,inscription} from './market-plan.js';
+import {serviceWindow,dualWindow,cargoTrike,returnHatch} from './market-counter.mjs';
 import {PI,face,group,tone} from './mesh.mjs';
 import {frame,seeded} from './site-kit.mjs';
 import {fill,disc,dash,print,glyph,title,lines,comic,bowls,menu,setType} from './market-print.mjs';
@@ -43,9 +44,10 @@ function fabric(F,w,d,red=false){
 function lettering(F,w,name,striped,i){
  const y=striped?2.892:2.811,c=striped?'#d58c29':i%7===5?'#e6ab35':'#d98a25',h=striped?.568:.581;
  F.b(0,y,.036,w-.013,h,.159,c);
- if(name==='桥頭排骨'||name==='特色炒米粉'){
-   print(F,'巷中金属底板',0,y,.126,w-.105,h-.049,c,()=>{},136);
-   relief(F,name,0,y+.016,.126,w*(name==='桥頭排骨'?.686:.84),.339,.039)
+ if(name&&(striped||name==='桥頭排骨'||name==='特色炒米粉')){
+   print(F,striped?'蓝亭灯槽':'巷中金属底板',0,y,.126,w-.105,h-.049,c,()=>{},78,false);
+   const k=name==='桥頭排骨'?.686:striped?Math.min(.912,.178*name.length):.84;
+   relief(F,name,0,y+.003,.129,w*k,name.length>=7?.29:.337,.039)
  }else if(name)print(F,'亭头'+name,0,y,.126,w-.105,h-.049,c,(g,W,H)=>{
    glyph(g,name,W/2,93,Math.min(W*.917,177*name.length),126,'#fff7e2','SimHei','bold',9)
  },135);
@@ -56,7 +58,7 @@ function lettering(F,w,name,striped,i){
    for(let k=0;k<5;k++)F.b((R()-.5)*w*.88,y+(R()-.5)*.319,.12,.011,.013,.009,'#805b36')
  }
 }
-function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false){
+function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false,hood=false){
  const base=.154,steelBlue=striped?blue:'#3f4545',v=-d*.5;
  F.b(0,1.458,-d+.045,w,2.581,.089,steelBlue);
  F.b(0,.217,v,w,.132,d,'#5f6662');
@@ -68,7 +70,7 @@ function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false){
     F.b(a*(w/2-.084),1.537,.048,.146,2.742,.111,striped?blue:iron);
     F.b(a*(w/2-.119),1.641,.098,.041,1.55,.044,alloy)
  }
- lettering(F,w,name,striped,i);
+ lettering(F,w,inscription(name),striped,i);
  if(!name)trim(F,w,i,striped);
  const t=striped?2.621:2.445;
  F.b(0,2.399,.023,w-.139,.253,.177,steelBlue);
@@ -76,7 +78,8 @@ function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false){
  F.b(0,.658,-.145,w-.135,.955,.371,steelBlue);
  if(striped){
     for(let k=0;k<7;k++)F.b(w*(k-3)*.13,.664,.053,.131*w,.793,.054,k%2?yellow:'#1966ad');
-    fabric(F,w-.081,.513+R()*.406);
+    if(hood)flatAwning(F,w-.071,hood===2?.321:.698,i,true);
+    else fabric(F,w-.081,.513+R()*.406);
  }else{
     print(F,'彩绘挡板'+i%3,0,.641,.063,w-.244,.882,'#e3b388',comic,164,false);
     flatAwning(F,w-.012,eaves?1.354+R()*.384:name?.636:.675+R()*.54,i,eaves)
@@ -86,10 +89,17 @@ function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false){
  for(let a of [-1,1])F.link([a*w*.337,.814,.042],[a*w*.337,1.092,.271],.014,iron,5);
  const shut=quiet||name==='上海特色鸡柳'||(!name&&i%9===5&&striped);
  if(shut){
-   shutter(F,0,.031,1.719,w-.224,1.114);
-   if(i%3)F.b(.056,1.573,.091,.168,.069,.041,'#844433');
+   const part=name==='上海特色鸡柳';
+   shutter(F,0,.031,part?1.873:1.719,w-.224,part?.806:1.114);
+   if(part){
+     F.b(0,1.32,-.191,w-.23,.327,.054,graphite);
+     F.b(0,1.89,.114,.38,.164,.019,'#b84737');
+     for(let i=-2;i<=2;i++)F.b(i*.062,1.888,.127,.028,.067,.013,'#ded2b2')
+   }
+   if(i%3&&!part)F.b(.056,1.573,.091,.168,.069,.041,'#844433');
    return
  }
+ if(striped&&name&&serviceWindow(F,w,d,name))return;
  if(i%5===2)shutter(F,0,.04,2.138,w-.251,.395);
  F.b(0,1.581,-d+.102,w-.16,1.66,.056,i%2?'#635652':'#887358');
  F.b(0,1.219,-d+.288,w-.223,.056,.372,tin);
@@ -123,22 +133,41 @@ function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false){
  }
 }
 function bank(data,block,row,start,a,width,n,depth,style,titles={},offset=0){
- const F=frame(...start,a,block),w=width/n;
- F.block(width/2,-depth/2+.048,width,depth+.101);
- data.street.kiosks.push({row,start,a,width,n,depth,style,titles});
+ const F=frame(...start,a,block);
+ const rowData={row,start,a,width,n,depth,style,titles};
+ if(row===returnRow){
+    // A real break, with a folded hose, separates 地瓜坊 from 一品串串香.
+    const widths=[2.67,2.71,2.58,2.54,2.64,2.57,2.79,2.81,2.96];
+    let u=0;
+    rowData.spans=widths.map((w,i)=>{
+       if(i===7)u+=.73;
+       const pos=u+w/2;u+=w;return [pos,w]
+    });
+    if(Math.abs(width-u)>.001)throw Error('South pitch '+u);
+    F.block(9.25,-depth/2+.048,18.5,depth+.101);
+    F.block(22.115,-depth/2+.048,5.77,depth+.101)
+ }else F.block(width/2,-depth/2+.048,width,depth+.101);
+ data.street.kiosks.push(rowData);
  group('北门小吃街／'+row);
  for(let i=0;i<n;i++){
     if(data.editable)group('北门小吃街／'+row+'／'+String(i+1).padStart(2,'0')+' '+(titles[i]||'摊位'));
-    const X=F.sub(w*(i+.5),0);
-    if(style===1&&i>=n-2){
+    const [u,w]=pitch(rowData,i),X=F.sub(u,0);
+    if(row===returnRow&&i>=n-2){
       endBooth(X,w,depth,i===n-1)
+    }else if(row==='冰糖葫芦转角'){
+      dualWindow(X,w,depth);
+      tanghulu(X)
     }else if(style===2){
       X.b(0,1.362,-depth/2,w-.041,2.419,depth,'#424440');
       X.b(0,2.641,-depth/2,w-.021,.151,depth+.09,'#635e5b');
       X.b(0,2.58,.166,w,.061,.34,warm);
       shutter(X,0,.054,1.384,w-.12,2.249);
       X.b(0,2.189,.23,w-.046,.116,.476,'#393a36')
-    }else foodStand(X,w,depth,style===1||style===3,i+offset,titles[i]||'',style===3&&i%5===2,style===4)
+    }else{
+      const blue=style===1||style===3||style===5||style===6;
+      const hood=style===5?i<5:style===6?i===6?2:1:row==='横街内排'&&i<=10;
+      foodStand(X,w,depth,blue,i+offset,titles[i]||'',style===3&&i%5===2&&!titles[i],style===4,hood)
+    }
  }
  if(data.editable)group('北门小吃街／'+row);
  for(let k=0;k<Math.ceil(width/5);k++)cable(F,[k*5,2.711,-.409],[Math.min(width,k*5+5),2.676,-.449],.179,.016,iron,6);
@@ -175,44 +204,42 @@ function bollard(F,x,z,a){
 export function stalls(data,block){
  // Independent gaps at both ends let a walker choose either frontage.
  const {west,east,north,south}=island;
- const len=south-north,w1=1.527,w2=east-west-w1-.011;
- const W=bank(data,block,'巷中西窗',[west,north],-PI/2,len,9,w1,0,{8:'桥頭排骨',7:'特色炒米粉'},3);
- bank(data,block,'巷中东窗',[east,south],PI/2,len,9,w2,0,{},12);
- const A=bank(data,block,'街口西亭',[84.333,-952.087],PI/2,10.658,4,2.449,0,{},14);
- const C=bank(data,block,'街口东亭',[93.478,-963.208],-PI/2,10.64,4,2.458,0,{},5);
+ const len=south-north,w1=east-west;
+ const W=bank(data,block,'巷中西窗',[west,north],-PI/2,len,6,w1,0,{5:'桥頭排骨',4:'特色炒米粉'},3);
+ const A=bank(data,block,'街口西亭',[84.333,-952.087],PI/2,2.452,1,2.449,0,{},14);
+ const C=bank(data,block,'街口东亭',[93.478,-955.686],-PI/2,3.118,1,2.458,0,{},5);
  bank(data,block,'横街临路排',[81.872,-954.539],PI,43.372,14,2.445,3,{},2);
- bank(data,block,'横街内排',[41.55,-958.766],0,35.609,12,1.992,3,{},5);
- bank(data,block,'横街公寓侧',[77.159,-962.55],PI,31.613,10,1.751,2);
- // West end of no. 8 is the pale wall with a blue/yellow vendor run.
- bank(data,block,'八号楼西墙蓝黄亭',[97.436,-986.336],-PI/2-.0077,22.79,7,2.211,3,{},1);
- // Raised corrugated shutters enter the edges of the two opposing
- // photographs. Estimate the pitch and depth without adding shop names.
- bank(data,block,'渭河路北侧摊',[125.694,-955.817],PI-.0095,25,8,3.762,4,{},19);
+ bank(data,block,'横街内排',[41.55,-958.766],0,39.639,13,2.565,3,laneSigns,5);
+ bank(data,block,'横街公寓侧',[80.54,-962.55],PI,34.994,11,1.193,2);
+ bank(data,block,gableRow,[97.436,-986.336],-PI/2-.0077,22.79,8,2.211,5,wallSigns,1);
+ const V=bank(data,block,returnRow,[125.694,-955.817],PI-.0095,25,9,3.762,6,southSigns,19);
+ const K=bank(data,block,'冰糖葫芦转角',[84.333,-958.766],PI/2,3.24,1,3.142,3,{0:'冰糖葫芦'},7);
  // Return faces are independent from the printed customer side.
  group('北门小吃街／棚背与通风口');
- returnPanels(frame(95.944,-963.315,PI,block),2.491,1,'#95938b');
- returnPanels(frame(96.064,-952.576,PI/2,block),10.555,5,'#9d9b94');
- returnPanels(frame(99.555,-959.035,PI,block),2.327,1,'#657478');
- returnPanels(frame(97.214,-958.981,-PI/2,block),3.052,1,'#ad9483');
- returnPanels(frame(84.33,-962.822,PI,block),2.431,1,'#5a7196');
- returnPanels(frame(77.247,-958.803,PI/2,block),1.916,1,'#8c8b85');
+ returnPanels(frame(95.944,-955.724,PI,block),2.491,1,'#95938b');
+ returnPanels(frame(96.012,-952.576,PI/2,block),3.136,2,'#9d9b94');
+ returnPanels(frame(84.33,-954.563,PI,block),2.431,1,'#5a7196');
  returnPanels(frame(125.686,-952.036,PI/2,block),3.791,2,'#888b89');
- // The gallery records the order in two groups. Their location along
- // the warehouse return is an estimate, not a measured stall address.
- const N=bank(data,block,'北段条纹棚',[102.621,-1027.948],-.0093,29.116,9,2.138,1,
-   {2:'凉皮卷饼',3:'上海特色鸡柳',4:'煎饼果子',7:'一品串串香',8:'驴肉火烧'},1);
+ returnPanels(frame(east+.04,south,PI/2,block),len,6,'#5084a9');
+ for(const k of [1,3,5]){
+    const D=frame(east+.195,south-len*(k+.5)/6,PI/2,block);
+    D.b(0,1.267,.006,.979,2.205,.091,steel);
+    D.b(0,1.221,.065,.901,2.074,.06,'#deded5');
+    D.g(0,1.762,.104,.749,.782,.029,'#35474d');
+    D.b(-.371,1.018,.133,.035,.191,.043,graphite);
+    D.b(0,2.43,.025,1.08,.112,.189,tin)
+ }
  group('北门小吃街／街口零摊与公示板');
  backPanel(frame(west+w1/2,south+.096,0,block),w1-.025,true,'#dc9727');
- backPanel(frame(east-w2/2,south+.096,0,block),w2-.022,false,'#e6a327');
  backPanel(frame(94.676,-952.487,0,block),2.371,false,'#b22a28');
  backPanel(frame((west+east)/2,north-.081,PI,block),east-west-.054,false,'#555257');
  // Two contrasting returns in the close portrait of the street entrance.
- fabric(A.sub(3.745,0),2.112,.527);
- fabric(C.sub(9.371,.046),2.198,.74,true);
- const Rside=A.sub(5.421,.243);
+ fabric(A.sub(1.193,0),2.112,.527);
+ fabric(C.sub(1.477,.046),2.198,.74,true);
+ const Rside=A.sub(2.378,.243);
  Rside.b(0,1.535,0,.29,2.307,.301,'#97271d');
  for(let j=0;j<5;j++)Rside.b(0,2.363-j*.369,.16,.109,.077,.016,'#e29d2c');
- sandwich(A,6.142,1.131,false);
+ sandwich(A,2.326,.833,false);
  entranceProps(frame(0,0,0,block));
  hoarding(frame(38.471,-952.063,0,block),43.392);
  const S=frame(0,0,0,block);
@@ -222,19 +249,24 @@ export function stalls(data,block){
  parked(S,94.313,-951.515,.026,4,.16);
  parked(S,91.622,-943.176,.136,4,.16,.831);
  parked(S,93.058,-954.819,1.865,2,.144,.893);
- parked(W,14.809,.921,-.28,1,.143,.87);
- parked(W,10.242,.833,.267,0,.143,.888);
+ parked(W,9.832,.878,-.28,1,.143,.87);
+ parked(W,4.741,.833,.267,0,.143,.888);
  easel(S,east-.421,south+.785,.944,0,.143,.163);
- easel(W,18.138,.964,1.029,0,.143,.483);
- parked(N,11.601,1.143,.079,2,.149,.823);
- for(let i=0;i<2;i++)bollard(N,20.328+i*3.453,2.476+i*.31,.072+i*.323);
- // Yellow kiosk at the bend visible looking west along the shop side.
- const K=bank(data,block,'冰糖葫芦转角',[99.54,-955.731],PI/2,3.24,1,2.282,0,{0:'冰糖葫芦'},7);
- if(data.editable)group('北门小吃街／冰糖葫芦转角／01 冰糖葫芦');
- tanghulu(K.sub(1.624,0));
- for(let i of [-1,1])K.b(1.62+i*1.484,1.412,.573,.051,2.443,.061,tin);
- for(let j=0;j<2;j++)bollard(K,j?.974:2.697,1.812,0);
- group('北门小吃街／街口零摊与公示板');
+ easel(W,8.342,.964,1.029,0,.143,.483);
+ // Across the *mouths*, not in front of each shop. Preserve a walking gap.
+ for(const [x,z,a] of [[99.424,-960.725,.009],[99.549,-958.266,.045],[99.687,-956.583,-.046]])
+    bollard(S,x,z,PI/2+a);
+ for(let j=0;j<2;j++)bollard(K,j?.513:2.957,1.681,.061*j);
+ // A hose and pails sit in the break between the two raised cabins.
+ V.b(18.876,1.36,-1.636,.723,2.49,.09,'#898d89');
+ cable(V,[18.39,2.27,.132],[19.313,1.042,.183],.124,.029,scarlet);
+ V.disc(18.781,.383,-.34,.15,.112,.315,steel,12);
+ V.disc(18.963,.297,-.736,.204,.184,.291,'#7f9fac',12);
+ V.b(21.272,.249,.412,4.19,.207,.822,'#877b70');
+ V.b(21.272,.347,.423,4.21,.054,.842,'#b4a38a');
+ V.b(20.671,.201,.971,2.773,.094,.251,'#97785b');
+ V.block(21.272,.412,4.19,.81);
+ cargoTrike(S.sub(92.117,-985.497,-PI/2+.092));
  // Displays on the far side of the service lane opposite the real hatch.
  easel(S,112.18,-957.159,1.354,1,.166,PI+.246);
  parked(S,110.824,-956.825,-.174,1,.156,.935);
@@ -355,7 +387,7 @@ function entranceProps(F){
  F.b(73.722,1.017,-951.128,4.701,.044,.049,'#d3a728');F.block(73.722,-951.128,4.731,.205)
 }
 
-// The right photograph of the northern booths shows two different structures.
+// The right photograph shows two different structures opposite Gu Ming.
 // The last has a full-height white door and a blue water barrel, the other
 // has a half-height service shutter, no fabric and a yellow/blue plinth.
 function endBooth(F,w,d,door){
@@ -368,13 +400,14 @@ function endBooth(F,w,d,door){
    F.b(a*(w*.5-.064),1.439,.071,.099,2.542,.116,'#1e5e89');
    for(let i=0;i<6;i++)F.b(a*(w*.5-.067),.397+i*.428,.138,.041,.041,.014,tin)
  }
- const xs=door?[-1.107,1.104]:[-1.439,1.432];
+ const xs=door?[-1.053,1.018]:[-1.243,1.247];
  for(let a of xs)for(let j=0;j<6;j++){
     const v=.496+j*.409;
-    F.b(a,v,.027,door?.743:.211,.387,.07,trim);
-    F.b(a,v+.178,.057,door?.743:.211,.034,.024,blue)
+    F.b(a,v,.027,door?.643:.211,.387,.07,trim);
+    F.b(a,v+.178,.057,door?.643:.211,.034,.024,blue)
  }
  if(door){
+   returnHatch(F,w,d);
    const H=F.sub(-.14,0);
    H.b(0,1.322,.097,1.421,2.31,.177,'#d0cebf');
    H.b(0,1.274,.194,1.191,2.167,.047,'#efede7');
@@ -386,7 +419,7 @@ function endBooth(F,w,d,door){
    print(H,'驴火小黄贴',1.122,1.406,.096,.691,.515,'#eecc4c',title('火 烧','#442d1a','STXingkai',.454),114,false);
    for(let j of [-1,1])H.b(0,.205,.458+j*.129,1.389,.114,.247,'#9a7b58');
    for(let j=-3;j<=3;j++)H.b(j*.166,.263,.443,.017,.006,.476,'#6c5b47');
-   const x=1.718;
+   const x=1.654;
    F.disc(x,.505,.444,.249,.263,.631,'#1258a4',14);
    for(let h of [.223,.669,.734])F.disc(x,h,.444,.269,.268,.024,'#0a4589',14);
    F.disc(x,.856,.444,.184,.246,.107,'#2366bb',13);
@@ -409,7 +442,7 @@ function endBooth(F,w,d,door){
  F.b(0,y,.042,w-.017,.641,.227,'#bd7b2e');
  for(let s of [-1,1])F.b(0,y+s*.316,.087,w-.017,.03,.273,steelGrey);
  const name=door?'驴肉火烧':'一品串串香';
- print(F,'北棚'+name,0,y,.169,w-.102,.616,door?'#d18b29':'#d98b22',title(name,'#f7efde','SimHei',.641,1.389),201);
+ print(F,'沿路端头'+name,0,y,.169,w-.102,.616,door?'#d18b29':'#d98b22',title(name,'#f7efde','SimHei',.641,1.389),201);
  if(door){
    const G=F.sub(-w*.51-.04,.21);
    G.b(0,1.145,0,.051,1.893,.045,'#775d39');

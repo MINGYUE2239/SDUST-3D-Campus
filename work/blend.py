@@ -123,6 +123,43 @@ transforms = {o.name: o.matrix_world.copy() for o in originals}
 masters = {}
 principal = None
 street_parts = sorted({m.get('kind', '').split('／')[1] for m in originals if m.get('kind', '').startswith('北门小吃街／')})
+# Cross-reference model slots with the public source register. Split shopfronts
+# such as 05A/05B keep their structural bay labels in the Blender outliner.
+by_piece, by_shop = {}, {}
+if street:
+    units = json.loads((base/'北门小吃街门面核对表.json').read_text(encoding='utf-8'))
+    aliases = {'公寓底商与街角': '天和公寓沿街', '八号楼沿街立面': '八号楼南面'}
+    by_shop = {u['id']: u for u in units if u['id'] is not None}
+    groups = {}
+    for item in originals:
+        bits = item.get('kind', '').split('／')
+        if len(bits) >= 3 and bits[0] == '北门小吃街' and bits[2] != '镀膜玻璃':
+            groups.setdefault(bits[1], set()).add(bits[2])
+    for part, names in groups.items():
+        line = [u for u in units if u['row'] == aliases.get(part, part)]
+        assert len(line) == len(names), (part, len(line), len(names))
+        for key, u in zip(sorted(names), line):
+            assert not u['name'] or key.endswith(' ' + u['name']), (part, key, u['name'])
+            by_piece[part, key] = u
+    assert len(by_piece) == len(units)
+
+
+def street_info(obj, unit):
+    obj['核对表街段'] = unit['row']
+    obj['核对表格位'] = unit['slot']
+    obj['模型面宽米'] = unit['width']
+    obj['沿排顺序'] = unit['angle']
+    obj['相邻格位'] = unit['from'] + ' ← 本格 → ' + unit['to']
+    obj['核对状态'] = unit['tag']
+    obj['实景线索'] = unit['detail']
+    obj['不确定项'] = unit['gap']
+    obj['来源日期'] = unit['date']
+    obj['参考链接'] = unit['refs'][0][1]
+    if unit['cam']:
+        obj['镜头前缀'] = unit['cam']
+        obj['网页店招'] = unit['href']
+
+
 for obj in originals:
     if obj.type == 'EMPTY':
         continue
@@ -149,6 +186,7 @@ for obj in originals:
             path += '/' + q['section']
             obj['网页店招'] = '?shop=' + str(q['shop'])
             obj['依据视点'] = q['sourcePlace']
+            street_info(obj, by_shop[q['shop']])
         if q['kind'] == '馆内':
             obj['楼层'] = q['floor']
             obj['室内点位'] = q['room']
@@ -176,6 +214,8 @@ for obj in originals:
             tag = f'{street_parts.index(part)+1:02d}'
             path += '/' + tag + ' · ' + pieces[1]
             obj['门面'] = pieces[1]
+            if street:
+                street_info(obj, by_piece[part, pieces[1]])
     elif label == '砚湖':
         part = obj.get('kind', obj.name).split('／')[-1]
         sub = '红亭' if part.startswith('红亭 · ') else part
@@ -510,7 +550,7 @@ if street_parts:
     if street:
         scene['场景说明'] = '独立街区，世界坐标与校园一致。米制。门宽及摊位位置为照片推估。'
         scene['可编辑门面数'] = len({(o.get('分区'), o.get('门面')) for o in scene.objects if o.get('门面')})
-        for i in (192, 196, 197, 198, 204, 205):
+        for i in range(192, 213):
             cam = next(o for o in scene.objects if o.type == 'CAMERA' and o.name.startswith('P%03d' % i))
             cam['快捷检索'] = '北门小吃街'
 bpy.ops.object.select_all(action='DESELECT')
@@ -564,8 +604,10 @@ if street_parts:
 场景按米制建模。世界坐标与校区一致。X 向东，Y 沿校区中轴向北，Z 向上。
 在“41 · 北门小吃街”中可切换各排门面、摊位、地道和街巷设施。
 在独立街区工程内，展开各排集合即可分别选择每家店面和摊位。公用招牌图集已打包。
-F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。P192 至 P207 为步行镜头。
-独立街区工程内另有 S001 至 S022，按街段分组，与网页的「找店招」顺序一致。
+F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。P192 至 P212 为步行镜头。
+独立街区工程内另有 S001 至 S048，编号与网页的 shop 参数相差 1。S029 是八号楼西山墙的旭日小香锅。
+在独立街区选中门面或店招镜头，可在物体自定义属性中查看核对表格位、相邻关系和来源。
+例如公寓原有 05 号结构跨的 05A 和 05B 是两个门面，对应核对表第 5、6 格。
 选中镜头后按 Ctrl 与小键盘 0 切换活动相机。小键盘 0 可在相机和透视视图之间切换。
 地道的楼梯、店面进深、部分门宽、招牌字形、移动摊位和数量按多时点实景估计。
 正新鸡排招牌间宽度约 3.05 米，挂牌为 4 米。九号楼、东段摊棚按街拍和全景作背景推估。
@@ -575,6 +617,7 @@ F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。P192 至 P2
 八号楼组照  https://qd.58.com/shangpu/89407795245532x.shtml
 公寓与摊位  https://qd.58.com/shangpu/86699993793500x.shtml
 条纹棚图集  https://www.douyin.com/video/7473361539278359865
+三路实走  https://www.bilibili.com/video/BV1SNHseAEtM/ （2024 年发布，店铺可能已更换）
 北门地道  https://news.sdust.edu.cn/info/1158/81934.htm
 地图数据 © OpenStreetMap contributors，ODbL 1.0  https://www.openstreetmap.org/copyright
 天空贴图 Kloofendal 48d Partly Cloudy，Greg Zaal 和 Jarod Guest，Poly Haven CC0

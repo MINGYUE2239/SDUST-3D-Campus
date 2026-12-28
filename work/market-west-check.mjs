@@ -35,7 +35,9 @@ export function westProjection(street,project,rank,fmt){
  const row=street.kiosks.find(k=>k.row==='巷中西窗');
  const x0=west[0].xz[0]-.036,u0=-west[0].xz[1]-west[0].width/2;
  const width=row.start[0]-x0;
- const boundaries=west.map(b=>-b.xz[1]-b.width/2-u0);
+ // Points describe structural joints, not every sub-tenant.
+ const boundaries=west.filter((b,i)=>!i||west[i-1].structural!==b.structural).map(b=>-b.xz[1]-b.width/2-u0);
+ assert.equal(boundaries.length,11);
  const samples=[],photos=[],all=[];
  for(const {photo,cam,points} of shots){
    const errors=[];

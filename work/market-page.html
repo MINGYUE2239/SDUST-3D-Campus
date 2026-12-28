@@ -71,14 +71,15 @@ a.start:hover{background:#226654}.rail{position:relative;display:flex;flex-direc
 #plan .jump{display:inline-flex;align-items:center;padding:8px 11px;border-radius:7px;color:var(--ink);background:#eff1eb;text-align:left}
 #plan .jump + .jump{margin-left:4px}
 .heading{font-size:21px;font-weight:700;margin:26px 0 15px}
-.routegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.routegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .route{padding:17px 18px;display:flex;align-items:center;gap:14px;border-radius:13px;transition:background .13s}
 .route:hover{background:#fff5e9;border-color:#bd7958}
 .route .nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .route h3{font-size:16px}.route small{font-size:13px;color:var(--dim)}.route p{font-size:12px;color:var(--dim);margin-top:5px}
 .route .arrow{margin-left:auto;color:var(--green);flex:none}
 .mark{display:grid;place-items:center;width:38px;height:38px;flex:none;font-size:14px;border-radius:50%;background:#e4eee5;font-weight:700;color:var(--green)}
-.route:nth-child(2) .mark{background:#fce2d3;color:#973f1c}.route:nth-child(3) .mark{background:#e2eaf3;color:#214e70}
+.route:nth-child(2) .mark{background:#fce2d3;color:#973f1c}.route:nth-child(4) .mark{background:#ebe3f5;color:#643a70}
+.route:nth-child(3) .mark{background:#e2eaf3;color:#214e70}
 .explain{margin-top:22px;padding:21px 23px;display:grid;grid-template-columns:1.15fr 1fr;gap:38px}
 .explain h3{font-size:16px;margin-bottom:9px}.explain p{font-size:14px;line-height:1.8;color:#3c4f49}.explain .minor{font-size:13px;color:var(--dim);margin-top:5px}
 #refs{display:flex;gap:7px 15px;flex-wrap:wrap;margin:11px 0 0}#refs a{font-size:13px;color:var(--edge);border-bottom:1px solid #ead2bf}
@@ -88,16 +89,74 @@ footer a{text-decoration:underline}
 @media(min-width:960px) and (max-width:1170px){.stage{grid-template-columns:minmax(0,1fr) 285px}.intitle h2{font-size:19px}.route{padding:14px 10px;gap:9px}.route .nm{gap:3px}.route p{line-height:1.65}.route h3{font-size:15px}.route .arrow{display:none}.intitle p{font-size:12px}.data{gap:14px}}
 @media(max-width:959px){.stage{display:flex;flex-direction:column;gap:12px}.railbox{min-height:258px}.rail[data-tab=plan] .railbox{min-height:428px}.tabs button{padding:11px 0 9px}.routegrid{grid-template-columns:1fr;gap:9px}.explain{grid-template-columns:1fr;gap:23px}.route{padding:14px}.heading{margin-top:22px}#list{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px}#plan{max-width:490px;margin:auto;padding:11px}#minimap{width:300px;margin:auto}.data{gap:15px}.data span{display:block;font-size:12px}.data b{display:block}}
 @media(max-width:630px){.top{padding:14px 0;gap:9px}.top b{font-size:14px}.top small{display:none}.top .icon{height:31px;width:31px}.top nav{font-size:12px;gap:13px}.intro{padding:20px 0 15px}.intro p{font-size:13px}.data{display:none}.intitle{padding:13px;gap:6px}.intitle h2{font-size:17px}.intitle p{font-size:11px}a.start{font-size:13px;padding:12px 13px;gap:3px}.railbox{min-height:222px}#list{display:block}#list button{padding:6px}.chip{font-size:10px;padding:4px 7px;top:10px;left:9px}.chip.right{right:9px}.pick{bottom:9px}#bar span{width:31px;height:31px}.pick button{padding:4px 8px;min-width:51px}.explain{padding:17px}#minimap{max-width:100%}footer{font-size:11px}.route .arrow{width:17px}.route h3{font-size:15px}.route .nm{gap:6px}}
+
+#review{scroll-margin:15px;padding-top:1px}
+#review .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 12px}
+#review .heading{margin:0}
+#review .head small{color:var(--dim);font-size:13px}
+#review .card{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);background:var(--paper);border-radius:18px;border:1px solid var(--line);overflow:hidden}
+#review figure{margin:0;display:flex;flex-direction:column;min-width:0;background:#133c35;color:#fff9e7;align-self:stretch;justify-content:center}
+#referenceRender{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#review figcaption{padding:11px 19px;color:#e3eee8;display:flex;justify-content:space-between;font-size:12px;gap:10px;flex-wrap:wrap}
+#review .copy{min-width:0;padding:20px clamp(17px,2.1vw,32px);display:flex;justify-content:center;flex-direction:column;gap:11px}
+#review .context{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#647069}
+#tag{background:#f5ebd0;border-radius:6px;padding:3px 8px;color:#764119;font-weight:650}
+#review h3{font-size:clamp(19px,1.74vw,28px);line-height:1.38}
+#review p{font-size:14px;line-height:1.71;color:#2e473e}
+#review p.muted{font-size:13px;color:var(--dim)}
+#review .actions,#refForShop{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#review .actions{margin-top:3px}
+#refForShop a{font-size:13px;color:#16604e;border-bottom:1px solid #9dbab1;padding:1px 0;overflow-wrap:anywhere}
+#refForShop a:hover{color:var(--edge)}
+#review .actions a,#review .actions button{font-size:13px;border-radius:9px;font-weight:650;padding:9px 14px;border:1px solid #cfd8d0}
+#review .actions a{background:#174e40;color:white;border-color:transparent}
+#review .actions button:hover{background:#f4eee0}
+#review .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 11px}
+#review select,#shopFind{min-width:0;border:1px solid #ccdad2;background:#fffefa;padding:8px 10px;font-size:14px;border-radius:9px;color:var(--ink);font-family:inherit}
+#shopFind{width:calc(100% - 10px);margin:0 5px 11px;position:sticky;top:-7px;z-index:1}
+#review .tools label{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:10px}
+#direction{margin-left:auto;color:var(--dim);font-size:13px}
+#strip{grid-column:1/-1;border-top:1px solid var(--line);padding:13px 16px 16px;display:flex;gap:7px;overflow:auto;scrollbar-width:thin;scrollbar-color:#bfcbc5 transparent;background:#fcfbf7}
+#strip button{min-width:90px;flex:1 0 auto;font-size:13px;letter-spacing:.015em;padding:8px 11px;border:1px solid #d7e1d8;background:#eff4ec;border-radius:8px;white-space:nowrap}
+#strip small{display:block;font-size:11px;line-height:1.32;margin-bottom:4px;opacity:.75;font-weight:400;font-variant-numeric:tabular-nums}
+#strip button.blank{color:#6d756f;background:transparent;border-style:dashed}
+#strip button.active{background:var(--green);color:white;border-color:var(--green)}
+#strip button:hover{border-color:var(--edge)}
+#shopMapNote{font-size:12px;color:var(--dim);margin:7px 1px}
+#review select:focus-visible{outline:2px solid var(--edge)}
+#shopFind:focus{outline-offset:-2px}
+#shops a span{display:flex;flex-direction:column;line-height:1.34}
+#shops a span small{font-size:11px;font-weight:400;margin-top:5px;color:#5e716b}
+#shops a.unknown{color:#7a5a38}
+@media(max-width:960px){#review .card{grid-template-columns:1fr}#review .copy{gap:9px}#strip{grid-row:2;padding:10px}#review figure{grid-row:1}#review figure img{max-height:460px;object-fit:contain}#review .head{display:block}}
+@media(max-width:600px){#review .tools{display:grid;grid-template-columns:1fr;gap:7px}#review .tools select{flex:1;max-width:100%}#direction{margin-left:0}#review figcaption{padding:7px 11px;font-size:11px}#review .actions a,#review .actions button{padding:8px 11px}.top nav{gap:10px;font-size:12px}}
+
+@media(max-width:410px){.top{flex-wrap:wrap}.top nav a:last-child{display:none}.top nav{gap:12px}.top nav a{white-space:nowrap}.top b{font-size:13px}}
+#strip{overscroll-behavior-inline:contain}#strip button:focus-visible{outline-offset:-2px}
+
+#unitMap{width:100%;display:block;aspect-ratio:16/9;max-height:540px;background:#f4f1e8;font-family:inherit}
+#unitMap [role=button]{cursor:pointer;outline:none}
+#unitMap [role=button]:hover polygon,#unitMap [role=button]:focus-visible polygon{stroke:#a33d1c;stroke-width:3;fill:#ffd99a}
+#unitMap text,#unitMap .guide{pointer-events:none}
+#mapControls{display:flex;gap:7px;align-items:center;margin:6px 14px 12px}
+#mapControls button{font-size:13px;color:#fff;display:flex;align-items:center;justify-content:center;padding:6px 14px;border-radius:7px;border:1px solid #82a99c;font-weight:600}
+#mapControls button[aria-pressed=true]{color:#1b473b;background:#eff7ed;border-color:#eff7ed}
+#mapControls button:focus-visible{outline-color:#f9c36b}
+#mapLegend{font-size:12px;color:#d8e9de;margin:0 16px 8px}
+#nearby{display:flex;flex-wrap:wrap;gap:4px 9px;font-size:13px;color:var(--dim)}
+#nearby button{color:#125542;border-bottom:1px solid #adbfaf;letter-spacing:.02em;font-size:13px}
+#nearby button:hover{color:#a5431e}
+@media(max-width:600px){#mapControls{margin:4px 9px 9px}#mapControls button{flex:1;padding:7px 3px;font-size:12px}#mapLegend{margin:0 11px 9px;font-size:11px}}
 [hidden]{display:none!important}</style></head>
 <body><main>
 <header class="top">
 <div class="icon"><svg viewBox="0 0 32 32" fill="none" width="25" stroke="#fff7d7" stroke-width="1.6" stroke-linejoin="round"><path d="M6 15v12h20V15M3 15l4-9h18l4 9M9 15l2-9m10 9-2-9m-4 9V6M3 15q3 5 6 0 3 5 6 0 3 5 6 0 4 5 8 0M10 27v-5h9v5"/></svg></div>
 <div><b>山东科技大学</b><small>青岛校区　/　三维漫游</small></div>
-<nav><a href="#tours">自动漫游</a><a href="#notes">实景依据</a></nav>
+<nav><a href="#review">逐店核对</a><a href="#tours">自动漫游</a><a href="#notes">实景依据</a></nav>
 </header>
 <section class="intro">
 <div><h1>北门小吃街</h1><p>从北门穿过渭河路地道，逛逛天和工业园的街角和摊棚。</p></div>
-<div class="data"><span><b>16</b>步行视点</span><span><b>03</b>航拍视点</span><span><b>03</b>漫游路线</span></div>
+<div class="data"><span><b>21</b>步行视点</span><span><b>03</b>航拍视点</span><span><b>04</b>漫游路线</span></div>
 </section>
 <div class="stage">
 <section class="view">
@@ -114,10 +173,10 @@ footer a{text-decoration:underline}
 </div>
 </section>
 <aside class="rail" data-tab="list">
-<div class="tabs"><button data-tab="list" aria-pressed="true">选视点<span>19</span></button><button data-tab="plan" aria-pressed="false">看位置</button><button data-tab="shops" aria-pressed="false">找店招<span id="nshops"></span></button></div>
+<div class="tabs"><button data-tab="list" aria-pressed="true">选视点<span>24</span></button><button data-tab="plan" aria-pressed="false">看位置</button><button data-tab="shops" aria-pressed="false">找店招<span id="nshops"></span></button></div>
 <div class="railbox">
 <div id="list" aria-label="街区视点"></div>
-<div id="shops" hidden aria-label="店招索引"><p>按模型街段排列，点店名直接走到门前。部分位置为估算，店铺可能已更换。</p></div>
+<div id="shops" hidden aria-label="店招索引"><p>按模型街段排列，点店名直接走到门前。部分位置为估算，店铺可能已更换。</p><input id="shopFind" type="search" aria-label="查找店铺或街段" placeholder="搜索店名、品类或街段"><p id="emptyShop" hidden>没有对应记录</p></div>
 <div id="plan" hidden>
 <svg id="minimap" viewBox="0 0 152 162" role="group" aria-label="街区方位示意图"></svg>
 <p>虚线是地道路线。点圆点可切换视点，短线指向模型中的机位。</p>
@@ -126,6 +185,31 @@ footer a{text-decoration:underline}
 </div>
 </aside>
 </div>
+<section id="review" aria-labelledby="auditHeading">
+<div class="head"><h2 class="heading" id="auditHeading">逐店核对</h2><small>模型共 119 格。虚线格没有独立店招机位。</small></div>
+<div class="tools">
+ <label>街段<select id="whichRow"></select></label>
+ <label>定位<select id="whichShop"></select></label>
+ <div id="direction"></div>
+</div>
+<div class="card">
+ <figure>
+  <img id="referenceRender" alt="">
+  <svg id="unitMap" hidden viewBox="0 0 864 486" role="group" aria-label="门面方位图，点色块切换格位"></svg>
+  <figcaption><span id="sceneCap"></span><span id="camCap"></span></figcaption>
+  <div id="mapLegend" hidden>橙色为当前格，深绿色为有机位的门面，灰色为待核或侧面。深色边朝街，格深仅示意。</div>
+  <div id="mapControls" role="group" aria-label="选择对照方式"><button data-m="photo">模型图</button><button data-m="near">看相邻</button><button data-m="wide">看全街</button></div>
+ </figure>
+ <div class="copy" aria-live="polite">
+  <div class="context"><span id="tag"></span><span id="sourceDate"></span></div>
+  <h3 id="checkName"></h3><p id="checkSeen"></p><p class="muted" id="checkLimit"></p>
+  <div id="nearby"></div><div id="refForShop"></div>
+  <div class="actions"><button id="leftUnit">← 前一格</button><button id="rightUnit">后一格 →</button><a id="thisDoor">到店前 ↗</a></div>
+ </div>
+ <div id="strip" aria-label="同排门面"></div>
+</div>
+<div id="shopMapNote">画面为模型渲染。街照的网页更新时间与拍摄时间有区别，实走视频发布于 2024 年，抖音图集发布于 2025 年。点击资料链接可查看原页面。</div>
+</section>
 <h2 id="tours" class="heading">选一段路走走</h2>
 <section class="routegrid" id="paths"></section>
 <section class="explain" id="notes">
@@ -138,7 +222,7 @@ footer a{text-decoration:underline}
 </main>
 <script>
 'use strict';
-const {rows,paths,refs,points,rings,shops}=/*__DATA__*/;
+const {rows,paths,refs,points,rings,shops,inventory}=/*__DATA__*/;
 const $=id=>document.getElementById(id);
 const qs=s=>document.querySelectorAll(s);
 const base='北门小吃街漫游.html?';
@@ -152,7 +236,7 @@ function shape(kind,values,parent=map){
 const xy=([x,z])=>[x-5,z+1051];
 // Legible tap targets for clustered views. Lines terminate at actual
 // model positions. Display offsets never change a camera or route.
-const layout={192:[78.5,104],195:[89,107],196:[78.7,77.3],199:[81.8,87.6],207:[90.5,78.4],198:[98.7,87.65],206:[100.5,101.8],197:[110.9,93.13],203:[122.1,92.1],201:[67.5,95.26]};
+const layout={192:[78.5,104],195:[89,107],196:[75,77],199:[84,87],207:[93,67],198:[101,86],206:[79,96],197:[113,93],203:[125,92],201:[67,95.26],202:[93,78],205:[99,99],208:[83,48],209:[55,85],210:[93,56],211:[102,31],212:[27,80],200:[82,61],204:[81,27]};
 const labelPos=q=>layout[q.key]||xy([q.x,q.z]);
 function coords(ps){return ps.map(xy).map(p=>p.join(',')).join(' ')}
 function textAt(x,y,s,a={}){
@@ -163,9 +247,9 @@ function plan(){
  shape('path',{d:'M-10 122H170M16 0V164',stroke:'#dedfd8','stroke-width':'15',fill:'none'});
  shape('path',{d:'M-10 122H170M16 0V157',stroke:'#fffdf0','stroke-dasharray':'5 3','stroke-width':'.9',fill:'none'});
  for(let p of rings)shape('polygon',{points:coords(p),fill:'#dfceac',stroke:'#c9ad88','stroke-width':'.46'});
- for(let {p,style} of points)shape('polygon',{points:coords(p),fill:[1,3].includes(style)?'#789ba5':'#ae7955'});
+ for(let {p,style} of points)shape('polygon',{points:coords(p),fill:[1,3,5,6].includes(style)?'#789ba5':'#ae7955'});
  shape('polyline',{points:coords(paths[0].p),fill:'none',stroke:'#548976','stroke-width':1.15,'stroke-dasharray':'2 1'});
- textAt(115,76,'八号楼');textAt(51,77,'天和公寓');textAt(115,120,'渭河路');textAt(38,151,'北门');textAt(61,41,'公寓内院');textAt(118,13,'北段');
+ textAt(115,76,'八号楼');textAt(51,77,'天和公寓');textAt(115,120,'渭河路');textAt(38,151,'北门');textAt(61,41,'公寓内院');textAt(118,13,'七号楼');
  shape('path',{d:'M10 5L7 14L10 11L13 14Z',fill:'#165147'});textAt(10,20,'北');
  for(let q of rows){
     if(!layout[q.key])continue;
@@ -202,7 +286,8 @@ function shift(x){
  const text=x===100?'日景':x===0?'夜景':mode==='day'?'昼夜对比，进入日景':'昼夜对比，进入夜景';
  $('status').textContent=rows[current].group+'　·　'+text;
  $('drag').setAttribute('aria-valuetext',x+'% 日景');
- for(let [i,a] of qs('#shops a').entries())a.href=base+'shop='+i+(mode==='night'?'&time=night':'');
+ for(const a of qs('#shops a'))a.href=base+'shop='+a.dataset.id+(mode==='night'?'&time=night':'');
+ if(focusUnit)$('thisDoor').href=$('thisDoor').getAttribute('href').split('&time=')[0]+(mode==='night'?'&time=night':'');
  for(let [i,a] of [...$('paths').children].entries())a.href=base+paths[i].href+(mode==='night'?'&time=night':'')
 }
 function show(i){
@@ -233,7 +318,12 @@ for(let [i,shop] of shops.entries()){
    const h=document.createElement('h3');h.textContent=shop.group;$('shops').append(h)
  }
  const a=document.createElement('a'),img=new Image();
- img.src=shop.thumb;img.alt='';a.append(img,shop.name);
+ img.src=shop.thumb;img.alt='';
+ const u=inventory.find(u=>u.id===shop.id);
+ const txt=document.createElement('span'),note=document.createElement('small');
+ note.textContent=u.tag+' · '+u.row+' '+u.slot;
+ txt.append(shop.name,note);a.append(img,txt);
+ a.dataset.keys=[shop.name,shop.group,u.row,u.blade,u.sign].join(' ').toLowerCase();a.dataset.id=shop.id;
  a.setAttribute('aria-label',shop.name+'，在三维漫游中查看');$('shops').append(a)
 }
 for(let [i,row] of paths.entries()){
@@ -253,6 +343,176 @@ for(let el of qs('.tabs button'))el.onclick=()=>{
  }
 };
 $('previous').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
+const keyed=new Map(shops.map(q=>[q.id,q]));
+const audited=inventory.filter(u=>u.id!==null).sort((a,b)=>a.rank-b.rank);
+const byId=new Map(audited.map(u=>[u.id,u]));
+const groups=[...new Set([...audited,...inventory].map(q=>q.row))];
+const standIn={'公寓西南角':'212','冰糖葫芦转角':'206','八号楼南面':'203','天和公寓沿街':'200','公寓南面':'209','七号楼南面':'211','七号楼对面':'211','八号楼后巷':'210','后巷西口':'210','巷中西窗':'199','街口西亭':'192','街口东亭':'192','横街临路排':'201','横街内排':'201','横街公寓侧':'209','八号楼西墙蓝黄亭':'207','渭河路北侧摊':'205'};
+const column=$('strip'),allUnits=groups.flatMap(row=>inventory.filter(u=>u.row===row));
+let focusUnit=null;
+for(const group of groups)$('whichRow').add(new Option(group,group));
+$('whichShop').add(new Option('待核格位','-1'));
+for(const u of audited)$('whichShop').add(new Option(u.name,''+u.id));
+// Use the same coordinates as the Blender properties and the exported CSV.
+// The coloured edge is the front plane. Block depth only increases tap area.
+let mapMode='photo';
+const here=$('unitMap');
+const unitLabel=u=>u.name||u.blade||'第 '+u.slot+' 格待核';
+for(const b of qs('#mapControls button'))b.onclick=()=>{mapMode=b.dataset.m;drawUnits(focusUnit)};
+function drawUnits(u){
+ const photo=mapMode==='photo',near=mapMode==='near';
+ $('referenceRender').hidden=!photo;here.toggleAttribute('hidden',photo);$('mapLegend').hidden=photo;
+ for(const b of qs('#mapControls button'))b.setAttribute('aria-pressed',String(b.dataset.m===mapMode));
+ $('camCap').textContent=photo?(u.cam?u.cam+' · 三维模型':'街段示意 · 无单独机位'):(near?'门前与对侧':'北门外 · 格位图');
+ here.replaceChildren();if(photo)return;
+ const k=near?Math.min(16.7,361/(u.width*1.7)):4.57;
+ const fx=near?u.x+Math.sin(u.turn)*1.74:91.6,fy=near?u.y-Math.cos(u.turn)*1.74:989.35;
+ const draw=(type,attr,parent=here)=>shape(type,attr,parent);
+ const depth=v=>v.name==='友客'||v.blade==='友客侧面'?2.13:v.kind==='摊位'?1.94:3.13;
+ const point=(east,north)=>[432+(east-fx)*k,243-(north-fy)*k];
+ const project=ps=>ps.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+ const line=(a,b,stroke,width=1,add={})=>draw('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':width,class:'guide',...add});
+ function label(x,y,txt,col='#647368',size=16,bg='',bold=600){
+   const t=draw('text',{x,y:y+size*.34,fill:col,'font-size':size,'font-weight':bold,'text-anchor':'middle','paint-order':'stroke',stroke:bg||'none','stroke-width':bg?5:0,'stroke-linejoin':'round'});
+   t.textContent=txt;return t
+ }
+ const screen=(x,y)=>x>=-5&&x<=869&&y>=-4&&y<=491;
+ for(const ring of rings)draw('polygon',{points:project(ring.map(([x,z])=>point(x,-z))),fill:'#dfdacc',stroke:'#d4cdb9','stroke-width':1.7});
+ for(const {p} of points)draw('polygon',{points:project(p.map(([x,z])=>point(x,-z))),fill:'#dfdacc'});
+ line(point(-100,931.8),point(300,931.8),'#dad8d2',21*k);
+ line(point(64.4,945.9),point(82.21,945.9),'#d1dcd3',6.4*k);
+ line(point(64.4,945.9),point(82.21,945.9),'#678878',1.6,{'stroke-dasharray':'6 4'});
+ for(const [x,y,text] of [[61,977,'天和公寓'],[125,975,'八号楼'],[125,1036,'七号楼'],[59,994,'公寓内院'],[122,945,'渭河路北侧'],[139,1016,'外摆区'],[118,1001,'后巷铺面'],[71,941,'地道口']]){
+   const [X,Y]=point(x,y);
+   if(X>text.length*9+6&&X<858-text.length*9&&Y>13&&Y<472&&!(X<164&&Y>401)&&!(X<90&&Y<75))label(X,Y,text,'#737666',near?19:16)
+ }
+ const placed=[],rects=[];
+ const box=(v,t,v0)=>{
+   const cs=Math.cos(v.turn),sn=Math.sin(v.turn);
+   return point(v.x+t*cs+v0*sn,v.y+t*sn-v0*cs)
+ };
+ // Make the active module the final SVG hit target, never behind a neighbour.
+ for(const v of [...inventory.filter(v=>v!==u),u]){
+   const work=v===u,same=u.row===v.row,known=v.id!==null;
+   const w=v.width*.489,d=depth(v);
+   const [cx,cy]=box(v,0,-d*.48);
+   const color=work?'#bf4723':known?same?'#1d5748':'#397666':'#adb4ac';
+   const edge=work?'#812809':known?'#113c34':'#727d74';
+   // Mitre the two selectable faces of the same corner shop.
+   const right=v.blade==='友客侧面'?w-d:w,left=v.name==='友客'?-w+d:-w;
+   const poly=[box(v,-w,0),box(v,w,0),box(v,right,-d),box(v,left,-d)];
+   const title=v.row+' · '+v.slot+'　'+unitLabel(v);
+   const g=draw('g',{'aria-label':title,'aria-pressed':String(work),'data-slot':inventory.indexOf(v),role:'button',tabindex:screen(cx,cy)?0:-1});
+   draw('title',{},g).textContent=title;
+   draw('polygon',{points:project(poly),fill:color,stroke:'#fffef7','stroke-width':near?1.8:1.2},g);
+   draw('line',{x1:poly[0][0],x2:poly[1][0],y1:poly[0][1],y2:poly[1][1],stroke:edge,'stroke-width':near?3:1.9},g);
+   const activate=keyboard=>{
+      record(v);if(keyboard)here.querySelector('[aria-pressed="true"]').focus({preventScroll:true})
+   };
+   g.onclick=()=>activate(false);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(true)}};
+   if(screen(cx,cy)){
+     if(near&&cx>10&&cx<854&&cy>10&&cy<476)label(cx,cy,String(v.slot).padStart(2,'0'),known||work?'white':'#23342e',17,'',700);
+     if(near&&v!==u&&known)placed.push({v,cx,cy,d,same});
+     rects.push([Math.min(...poly.map(p=>p[0])),Math.min(...poly.map(p=>p[1])),Math.max(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[1]))])
+   }
+ }
+ const [x,y]=box(u,0,u.kind==='摊位'?-.96:-1.5);
+ function note(v,main,d){
+    const sign=main?unitLabel(v):v.sign||v.name;
+    const sw=(main?20:16)*sign.length+(main?24:10),h=main?35:24;
+    for(const [i,delta] of (main?[0,1,2,3]:[0,1]).entries()){
+       const [a,b]=box(v,0,delta===0?-d-(near?1.36:8.36):delta===1?(near?1.68:8.84):delta===2?(near?4.49:14.6):-d-(near?6:14.6));
+       const ux=Math.max(10+sw/2,Math.min(854-sw/2,a)),uy=Math.max(h/2+7,Math.min(477-h/2,b));
+       const r=[ux-sw/2,uy-h/2,ux+sw/2,uy+h/2];
+       const overlap=rects.some(([l,t,p,q])=>r[0]<p+4&&r[2]>l-4&&r[1]<q+3&&r[3]>t-3);
+       if(overlap&&(!main||i<3))continue;
+       if(!main&&Math.abs(ux-a)+Math.abs(uy-b)>10)continue;
+       rects.push(r);
+       const color=main?'#b43a17':'#305047';
+       const [xi,yi]=box(v,0,delta===0||delta===3?-d:0);
+       line([xi,yi],[ux,uy],color,main?2:1);
+       draw('rect',{x:r[0],y:r[1],width:sw,height:h,rx:6,fill:main?color:'#fffef8',class:'guide'});
+       label(ux,uy,sign,main?'#fffef7':color,main?20:16);
+       break
+    }
+ }
+ if(!near)draw('circle',{cx:x,cy:y,r:Math.max(15,k*u.width*.54+3.6),stroke:'#be431e','stroke-width':2.6,fill:'none',class:'guide'});
+ rects.push([9,9,68,70],[14,421,169,484]);
+ note(u,true,depth(u));
+ placed.sort((a,b)=>Number(b.same)-Number(a.same)||Math.hypot(a.cx-x,a.cy-y)-Math.hypot(b.cx-x,b.cy-y));
+ for(const item of placed)note(item.v,false,item.d);
+ draw('path',{d:'M35 14L25 39L35 34L45 39Z',fill:'#234439',class:'guide'});label(35,56,'北','#284c41',17,'#fbfaf4');
+ const step=near?5:20;
+ const choices=[[27,459],[837-step*k,459],[837-step*k,65],[27,399],[27,100]];
+ const curve=([xx,yy])=>rects.filter(([l,t,r,b])=>l<xx+k*step+13&&r>xx-13&&b>yy-33&&t<yy+11).length;
+ const [sx,sy]=choices.sort((a,b)=>curve(a)-curve(b))[0];
+ if(!curve([sx,sy])){
+    draw('rect',{x:sx-11,y:sy-35,width:k*step+22,height:46,rx:7,fill:'#fffef8',opacity:.91,class:'guide'});
+    line([sx,sy],[sx+k*step,sy],'#344f43',3);
+    for(const X of [sx,sx+k*step])line([X,sy-8],[X,sy+2],'#344f43',2);
+    label(sx+k*step*.5,sy-19,step+' 米','#294a40',17)
+ }
+}
+
+function record(u){
+ if(!u)return;
+ focusUnit=u;
+ const list=inventory.filter(t=>t.row===u.row);
+ const photo=keyed.get(u.id),sub=rows.find(r=>r.key===standIn[u.row])||rows[0];
+ $('whichShop').value=String(u.id??-1);$('whichRow').value=u.row;
+ $('tag').textContent=u.tag;
+ $('sourceDate').textContent=u.date;
+ $('direction').textContent='按 '+u.angle+' 排列　共 '+list.length+' 格';
+ $('checkName').textContent=unitLabel(u);
+ $('checkSeen').textContent=u.detail;
+ $('checkLimit').textContent=u.gap+' 模型面宽约 '+u.width.toFixed(1)+' 米。';
+ $('sceneCap').textContent=u.row+'　/　第 '+u.slot+' 格';
+  const near=$('nearby'),i=list.indexOf(u);
+  near.replaceChildren();
+  for(const [v,pre] of [[list[i-1],'前一格'],[list[i+1],'后一格']]){
+     if(!v)continue;
+     const btn=document.createElement('button');
+     btn.textContent=pre+'　'+unitLabel(v);btn.onclick=()=>record(v);near.append(btn)
+  }
+  near.hidden=!near.childElementCount;
+  drawUnits(u);
+
+ $('referenceRender').src=photo?photo.photo:sub.day;
+ $('referenceRender').alt=photo?u.name+'模型正视图':sub.name+'街段参考图';
+ $('thisDoor').textContent=photo?'到店前 ↗':'查看街段 ↗';
+ $('thisDoor').href=base+(photo?'shop='+u.id:sub.href)+(mode==='night'?'&time=night':'');
+ $('refForShop').replaceChildren();
+ for(const [name,url,when] of u.refs){
+   const a=document.createElement('a');a.textContent=name+' ↗';a.title=when;a.href=url;a.rel='noopener noreferrer';a.target='_blank';$('refForShop').append(a);
+ }
+ column.replaceChildren();
+ for(const v of list){
+   const el=document.createElement('button'),cap=document.createElement('small');
+   cap.textContent=String(v.slot).padStart(2,'0')+'　'+v.width.toFixed(1)+' m';
+   el.append(cap,v.name||v.blade||'待核');el.className=(u===v?'active ':'')+(v.id===null?'blank':'');
+   el.setAttribute('aria-pressed',String(u===v));el.onclick=()=>{const keyboard=el.matches(':focus-visible');record(v);if(keyboard)column.querySelector('.active').focus({preventScroll:true})};
+   column.append(el)
+ }
+ const chosen=column.querySelector('.active');
+ column.scrollLeft+=chosen.getBoundingClientRect().left-column.getBoundingClientRect().left+(chosen.offsetWidth-column.clientWidth)*.5
+}
+function stepUnit(n){
+ const i=allUnits.indexOf(focusUnit);
+ record(allUnits[(i+n+allUnits.length)%allUnits.length])
+}
+$('whichShop').onchange=e=>e.target.value==='-1'?record(allUnits.find(u=>u.id===null)):record(byId.get(+e.target.value));
+$('whichRow').onchange=e=>{const list=inventory.filter(u=>u.row===e.target.value);record(list.find(u=>u.id!==null)||list[0])};
+$('leftUnit').onclick=()=>stepUnit(-1);$('rightUnit').onclick=()=>stepUnit(1);
+$('shopFind').oninput=e=>{
+ const query=e.target.value.toLowerCase().trim();
+ for(const node of qs('#shops a'))node.hidden=!node.dataset.keys.includes(query);
+ for(const node of qs('#shops h3')){
+   let el=node.nextElementSibling;while(el?.tagName==='A'&&el.hidden)el=el.nextElementSibling;
+   node.hidden=el?.tagName!=='A'
+ }
+ $('emptyShop').hidden=!!document.querySelector('#shops a:not([hidden])')
+};
+record(byId.get(28));
 plan();show(0)
 </script>
 </body>

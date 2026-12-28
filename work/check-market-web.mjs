@@ -29,7 +29,7 @@ try{
  assert.equal(count,places.filter(p=>p.type==='小吃街').length);
  await key('Escape');await key('h');await p.waitForTimeout(300);
  if(await p.locator('#help').isVisible()){await snap('来源');await key('Escape')}
- for(let [id,goal] of [[20,192],[21,197],[22,205]]){
+ for(let [id,goal] of [[20,192],[21,197],[22,205],[23,211]]){
     await p.locator('#tourPick').click();await p.locator('#routes button').nth(id).click();
     await p.locator('#pace').selectOption('4');
     await p.waitForFunction(()=>window.campusStats.trip!==null);

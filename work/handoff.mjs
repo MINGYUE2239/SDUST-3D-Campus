@@ -42,18 +42,18 @@ function copy(file,name){
 const utf8=(name,str)=>write(path(name),str);
 const index=poses.filter(q=>q.room);
 assert.equal(index.length,63);assert(json('馆内导览检查').floorPlans.every(q=>q.samples===index.length));assert.equal(json('馆内导览检查').plates.length,44);
-assert.equal(json('图册检查').links,258);assert.equal(json('对照页检查').points,420);
+assert.equal(json('图册检查').links,263);assert.equal(json('对照页检查').points,420);
 const lib=json('图书馆工程检查');
 assert.equal(lib.cameras,index.length+10);assert.equal(lib.first,index.find(c=>c.room==='atrium').index);
 assert.equal(json('Blender检查').cameras,poses.length);
 const audit=json('图书馆GLB导入检查');
 const footing=json('沿途高度检查'),walks=json('漫游路线视线检查'),eyes=json('视线检查');
-assert(!eyes.errors.length&&!eyes.uneven.length&&eyes.views===208);
-assert(!footing.off.length&&footing.paths.length===50);
-assert(walks.tours===23&&!walks.intersections);
+assert(!eyes.errors.length&&!eyes.uneven.length&&eyes.views===213);
+assert(!footing.off.length&&footing.paths.length===51);
+assert(walks.tours===24&&!walks.intersections);
 assert(!json('馆内几何检查').errors.length&&!json('馆内实测').errors.length);
 assert(!json('图册检查').errors.length&&!json('馆内导览检查').errors.length);
-assert.equal(json('paths').destinations,208);
+assert.equal(json('paths').destinations,213);
 const lake=json('砚湖导览检查'),walked=json('逐区实走检查');
 assert(!lake.errors.length&&lake.stops.length===12&&lake.plates.length===5);
 assert.equal(walked.issues,0);assert.equal(walked.count,250);
@@ -64,7 +64,10 @@ for(const name of ['glTF检查','图书馆glTF检查']){
  assert.equal(m.sha256,hash(join(out,m.file)));if(name==='图书馆glTF检查')assert.equal(audit.sha256,m.sha256)
 }
 const market=json('小吃街导览检查'),street=json('北门小吃街模型检查');
-assert.equal(market.views.length,19);assert.equal(market.shops.length,22);
+assert.equal(market.views.length,24);assert.equal(market.shops.length,48);
+assert.equal(market.walks.length,4);
+assert.equal(market.slots,market.interactiveMap);
+assert.equal(market.slots,street.bays+street.cabins);
 assert.equal(market.errors.length,0);assert.equal(street.errors,0);
 assert.equal(street.cameras,json('北门小吃街视角').length);
 assert.equal(json('北门小吃街工程检查').cameras,street.cameras);
@@ -87,7 +90,7 @@ for(const name of readdirSync(join(out,'几何核对'))){
  copy(join(out,'几何核对',name),'资料与校验/几何核对/'+name)
 }
 const folder='资料与校验/';
-for(const name of ['北门小吃街门面核对表.csv','北门小吃街核对.json','北门小吃街视角.json']){
+for(const name of ['北门小吃街门面核对表.csv','北门小吃街门面核对表.json','北门小吃街核对.json','北门小吃街视角.json']){
  copy(join(out,name),folder+'几何核对/'+name)
 }
 const rename={'docs/market.html':'../小吃街导览.html','docs/':'../打开校园漫游.html','docs/lake.html':'../砚湖导览.html','docs/compare.html':'../实拍对照.html','docs/index.html':'../打开校园漫游.html','docs/library.html':'../图书馆导览.html','docs/catalog.html':'../校园图册.html','media/library-atrium.jpg':'../预览图/I013_中庭服务台.jpg'};
@@ -114,7 +117,8 @@ const instructions=`山东科技大学青岛校区    青岛校区与北门小�
 ────────────────────────
 
 从「小吃街导览.html」选择日景、夜景和店招
-拖动预览图中线比对昼夜。点“找店招”可直接前往 22 个门面或摊位。
+拖动预览图中线比对昼夜。点“找店招”可直接前往 48 个门面或摊位。
+在“逐店核对”里点“看全街”或“看相邻”可在图上切换门面，核对名称和来源。
 从“选路线”进入北门地道，穿过渭河路后步行逛街。按 [ 和 ] 切换店招。
 照片来自不同时间，店铺排序和尺寸含估算，详见资料与校验下的 NORTH-STREET.md。
 
@@ -166,13 +170,13 @@ const instructions=`山东科技大学青岛校区    青岛校区与北门小�
 const projectGuide=`
 
 建模工程
-  北门小吃街.blend / .glb  独立街区含 41 台相机，详见北门小吃街视角.json。
+  北门小吃街.blend / .glb  独立街区含 72 台相机，详见北门小吃街视角.json。
   图书馆室内外.blend       推荐 Blender 4.4。默认第 13 帧，左右键换镜头。
   第 1–63 帧为室内，第 64–73 帧为外景。独立机位可按小键盘 0 查看。
   图书馆室内外.glb         馆内外、前庭及 73 台相机。一层楼面为局部零点。
   青岛校区建模工程.blend    含图书馆的全校工程。
   山东科技大学青岛校区.glb  全校交换文件。各构件使用米制，保留相机和材质。
-  视角.json                校园坐标下的 324 台相机，X 向东，Y 向上，Z 向南。
+  视角.json                校园坐标下的 329 台相机，X 向东，Y 向上，Z 向南。
 
 “预览图”包含八张楼层位置图、室内和室外预览及 Blender 抽查图。
 “资料与校验”中 LIBRARY.md 对应楼层索引，SURVEY.md 对应逐处依据。
@@ -204,7 +208,7 @@ async function sheet(isHall){
  txt('S D U S T     /     Q I N G D A O',pad+134,64,'600 23px Arial',accent);
  txt(isHall?'图书馆室内导览':'砚湖与红亭',pad+131,130,'bold 61px '+serif);
  txt('山东科技大学青岛校区',W-pad,77,'500 37px '+sans,fg,'right');
- txt(isHall?'1 — 8 层公共空间     /     63 个视点':'208 个地面视点     /     50 个航拍视点',W-pad,136,'27px '+sans,jade,'right');
+ txt(isHall?'1 — 8 层公共空间     /     63 个视点':'213 个地面视点     /     50 个航拍视点',W-pad,136,'27px '+sans,jade,'right');
  for(const [j,[image,id,label]] of cards.entries()){
    const im=await loadImage(join(out,image));
    const x=pad+(j%2)*(w+gap),y=202+(j>>1)*(h+gap);

@@ -31,15 +31,30 @@ inside = [q for q in poses if q['kind'] == '馆内']
 if street:
     floors = []
     stores = [q for q in poses if q['kind'] == '店招']
-    assert len(cameras) == 19 + len(stores)
-    assert len(stores) == 22
+    assert len(cameras) == 24 + len(stores)
+    assert len(stores) == 48
     for i, q in enumerate(stores):
         assert cameras[q['name']]['网页店招'] == '?shop=' + str(i)
-        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 208)
+        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 213)
     rows = bpy.data.collections['41 · 北门小吃街']
     counts = json.loads((base/'北门小吃街模型检查.json').read_text(encoding='utf-8'))
     single = {(o.get('分区'),o.get('门面')) for o in rows.all_objects if o.get('门面')}
     assert len(single) == counts['cabins'] + counts['bays'] == scene['可编辑门面数'], len(single)
+    slots = json.loads((base/'北门小吃街门面核对表.json').read_text(encoding='utf-8'))
+    expected_by_key = {(s['row'], s['slot']): s for s in slots}
+    linked = set()
+    for obj in list(rows.all_objects) + [cameras[q['name']] for q in stores]:
+        if not obj.get('门面') and obj.type != 'CAMERA':
+            continue
+        key = (obj['核对表街段'], obj['核对表格位'])
+        u = expected_by_key[key]
+        assert obj.get('网页店招', '') == u['href']
+        assert obj['实景线索'] == u['detail'] and obj['核对状态'] == u['tag']
+        if obj.type == 'CAMERA':
+            assert obj.name.startswith(u['cam'] + ' · ')
+        else:
+            linked.add(key)
+    assert linked == set(expected_by_key)
     assert any('正新鸡排' in s for r,s in single)
     assert any('蜜雪冰城' in s for r,s in single)
     assert any('驴肉火烧' in s for r,s in single)

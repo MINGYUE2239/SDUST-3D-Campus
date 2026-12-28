@@ -1,8 +1,9 @@
+import {streetNote} from './market-survey.js';
 import {entryFor} from './hall-records.mjs';
 import {general,evidence} from './evidence.js';
 import {views} from './airspace.js';
 
-export function showEvidence(data,position,selected,flight,mode,floor,rooms=[]){
+export function showEvidence(data,position,selected,flight,mode,floor,rooms=[],shop=null){
  const get=id=>document.getElementById(id);
  const pick=get('refPick');
  if(!pick.length){
@@ -15,6 +16,8 @@ export function showEvidence(data,position,selected,flight,mode,floor,rooms=[]){
  // Only list the indoor entry while viewing its floor. Legacy exterior
  // camera numbers and the offline comparison page remain stable.
  pick.querySelector('option[value="-2"]')?.remove();
+ pick.querySelector('option[value="-3"]')?.remove();
+ if(shop)pick.add(new Option(shop.group+' · '+shop.name,'-3'));
  const closest=floor&&rooms.filter(q=>q.f===floor).map(q=>({
     q,d:Math.hypot(position.x-q.x,position.z+433-q.z)
  })).sort((a,b)=>a.d-b.d)[0];
@@ -22,7 +25,7 @@ export function showEvidence(data,position,selected,flight,mode,floor,rooms=[]){
  if(floor)pick.add(new Option('图书馆 · '+floor+'F'+(stop?' · '+stop.name:''),'-2'));
  function fill(){
    const i=Number(pick.value),q=data.places[i];
-   const {seen,inferred,refs}=i===-2?insideNote(floor,stop,rooms):q?evidence(q,i):general;
+   const {seen,inferred,refs}=i===-3&&shop?streetNote(shop):i===-2?insideNote(floor,stop,rooms):q?evidence(q,i):general;
    get('refSeen').textContent=seen;
    get('refGap').textContent=inferred;
    const refsBox=get('refLinks');
@@ -44,7 +47,7 @@ export function showEvidence(data,position,selected,flight,mode,floor,rooms=[]){
      if(r<closest){closest=r;id=i}
    }
  }
- pick.value=String(floor?-2:id);pick.onchange=fill;fill();
+ pick.value=String(shop?-3:floor?-2:id);pick.onchange=fill;fill();
  get('helpSheet').scrollTop=0;
  get('helpSheet').querySelector('.bodycopy').scrollTop=0;
 }

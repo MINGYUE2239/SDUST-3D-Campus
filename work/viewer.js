@@ -117,11 +117,11 @@ function jumpStore(i){
  teleport(q.x,q.z,q.yaw,q.pitch,q.place);
  walkFov=q.fov;activeShop=i;
  updateUI();
- msg('<span>'+q.group+'</span>'+q.name+'　·　模型估位',2300)
+ msg('<span>'+q.group+'</span>'+q.name+'　·　H 查看实景依据',2600)
 }
 function nextStore(dir){
  if(!doorViews.length)return;
- if(activeShop>=0)return jumpStore((activeShop+dir+doorViews.length)%doorViews.length);
+ if(activeShop>=0)return jumpStore(dir>0?doorViews[activeShop].next:doorViews[activeShop].prev);
  const distance=q=>hypot(q.x-p.x,q.z-p.z);
  jumpStore(doorViews.reduce((best,q,i)=>distance(q)<distance(doorViews[best])?i:best,0))
 }
@@ -131,7 +131,7 @@ function storeControls(){
  $('dock').classList.toggle('market',near);
  $('dock').classList.toggle('atShop',activeShop>=0);
  if(activeShop>=0){
-   $('shopCount').textContent=(activeShop+1)+' / '+doorViews.length;
+   $('shopCount').textContent=(doorViews[activeShop].rank+1)+' / '+doorViews.length;
    $('location').textContent=doorViews[activeShop].name;
  }
 }
@@ -617,7 +617,7 @@ function showSheet(id){
  closeSettings();if(modal===id){closeSheet();return}
  closeSheet();modal=id;clearInput();$(id).hidden=false;
  if(id==='mapModal'){mapView={zoom:1};directions=false;tab('places');if(inMarket(p.x,p.z)){filter='小吃街';runFilter()}$('atlas').scrollTop=0}
- if(id==='help')showEvidence(data,p,selected,flightIndex,mode,indoors?.f,library?.plan?.spots);
+ if(id==='help')showEvidence(data,p,selected,flightIndex,mode,indoors?.f,library?.plan?.spots,doorViews[activeShop]);
  $(id).querySelector('.close').focus({preventScroll:true});
 }
 function zoom(d){
@@ -768,7 +768,7 @@ function frame(now){
  // scroll/pinch zoom relative to the fitted view, never changing position.
  if(activeShop>=0&&camera.aspect<1){
    const door=doorViews[activeShop];
-   const halfWidth=door.group==='天和公寓沿街'?.56:door.group==='街口转角'?.257:.408;
+   const halfWidth=door.fit;
    const fit=360/Math.PI*Math.atan(halfWidth/camera.aspect);
    camera.fov=clamp(walkFov*Math.max(1,fit/door.fov),24,107);
    camera.updateProjectionMatrix()

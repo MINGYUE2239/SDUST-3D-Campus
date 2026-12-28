@@ -1,3 +1,6 @@
+import {foodCourt,rearRow} from './market-north.mjs';
+import {aBlock,southernShop,marketEntrance} from './market-apartment.mjs';
+import {westGable,steelStair} from './market-gable.mjs';
 import {relief} from './market-letters.mjs';
 import {lowerShop,drinks} from './market-close.mjs';
 import {frontage,lowerJoint,sillJoint,tierDepth,sillDepth,openingFit,upperGrid,fasciaHeight} from './market-plan.js';
@@ -20,7 +23,7 @@ export const eastRow=[
 ];
 export const westRow=[
  ['友客',6.36,'#eeede9'],['蜜雪冰城',5.26,'#c81226'],['',3.34,'#e9b238'],['',5.21,'#285329'],
- ['温州眼镜',4.38,'#803735'],['',4.72,'#814a32'],['',4.33,'#b5925a'],['',3.81,'#292727'],
+ ['',4.38,'#803735'],['',4.72,'#814a32'],['',4.33,'#b5925a'],['',3.81,'#292727'],
  ['阿水大杯茶',5.12,'#22644a'],['品奈眼镜',5.71,'#9dc1ae'],['7-ELEVEN',5.76,'#eee9dc']
 ];
 function facadeMaps(){
@@ -466,6 +469,7 @@ function store8(data,block){
  for(let a of [0,L])F.b(a,9.483,-depth/2,.169,.944,depth+.191,foam);
  for(let i=0;i<2;i++){
    const H=F.sub(i?L:0,i?0:-depth,i?PI/2:-PI/2);
+   if(!i){westGable(H,depth);group('北门小吃街／八号楼侧面与屋面');continue}
    H.plane(depth/2,4.978,.156,depth,9.918,pale,'#f0eade',depth/5.12,2.16);
    for(let j=0;j<6;j++){
       const x=[2.061,6.123,8.881,12.619,16.522,20.368][j];
@@ -475,18 +479,15 @@ function store8(data,block){
    }
    for(let u of [4.12,14.823])H.b(u,5.16,.339,.081,9.417,.092,alloy);
    H.b(depth/2,1.265,.227,depth,2.492,.133,'#b3afa5');
-   if(!i){
-     H.b(21.947,3.912,.427,3.296,1.546,.534,'#264578');
-     H.b(21.092,3.961,.712,.403,.611,.062,white);
-     for(let k=0;k<2;k++)H.b(22.483,3.994-.185*k,.698,1.387-k*.244,.089,.039,'#ede8df')
-   }
  }
  const D=F.sub(L,-depth,PI);
  D.plane(L/2,4.571,.029,L,9.086,pale,white,8.73,1.968);
- for(let k=0;k<12;k++){
+ for(let k=0;k<10;k++){
    glazing(D,k*3.946+2.091,6.785,2.712,2.17,3,.094,tin);
    if(k%3===1)D.b(k*3.946+1.985,1.722,.102,3.251,3.112,.114,'#617476')
  }
+ steelStair(D,L);
+ group('北门小吃街／八号楼侧面与屋面');
  // Raised utility room, parapet pipe runs, and rooftop cooling units.
  F.b(37.6,10.692,-18.618,7.391,2.948,5.312,'#d7d4ca');
  F.b(37.6,12.214,-18.618,7.697,.124,5.57,foam);
@@ -584,16 +585,14 @@ function apartmentBody(data,block){
     if(i===1||i===7)flank(F,d);
     else if(i===5){
        F.b(d/2,11.012,.089,d,20.726,.414,brick);
-       glazing(F,d*.486,13.841,d*.699,14.951,6,.331,'#273639');
-       for(let j=0;j<10;j++)F.b(d*.486,6.884+j*1.521,.469,d*.71,.053,.071,tin);
-       F.b(d*.521,3.984,.432,d*.779,6.416,.636,'#be8a67');
-       print(F,'庆客隆',d*.503,5.646,.762,d*.738,1.455,'#e4b041',title('庆客隆生活超市','#c53019','SimHei',.658),184);
-       glazing(F,d*.492,2.547,d*.567,3.768,5,.781);F.b(d*.481,3.139,1.183,d*.62,.194,1.818,'#58889a')
+       marketEntrance(data,F,d);
+       group('北门小吃街／天和公寓外檐')
     }else dorm(F,d,Math.max(3,Math.round(d/3.786)),i===6||i===0,i===6);
     if(i===6)for(let k=0;k<8;k++){
        const w=d/8,B=F.sub(w*(k+.5),.147);
-       outerBay(B,w,['#7e684f','#44655b','#776256','#918160','#394956','#687e77','#687174','#776c55'][k],'',k)
+       southernShop(data,B,w,k,outerBay,chain)
     }
+    if(i===6)group('北门小吃街／天和公寓外檐');
  }
 }
 function chain(g,w,h,kind){
@@ -657,27 +656,16 @@ function westShops(data,block){
  F.paving(length/2,1.673,length,3.303,.244,'#e7dcd3','石板',4.377);
  let start=0;
  for(let [j,[name,w,c]] of westRow.entries()){
+   if(aBlock(data,F,start,j,w)){start+=w;continue}
     if(data.editable)group('北门小吃街／公寓底商与街角／'+String(j+1).padStart(2,'0')+' '+(name||'待核门面'));
    const A=F.sub(start+w/2,0);
-   data.street.bays.push({row:'西列',name,xz:A.xz(0,.036),width:w,a:PI/2,color:c});
-   if(j===3){
-     A.b(0,1.693,.086,w,2.879,.147,'#262424');
-     A.b(0,1.754,.238,w,.321,.49,'#63554a');
-     A.b(0,1.181,.23,w,.512,.402,'#773628');
-     for(let k=-2;k<=2;k++)tray(A,k*.884,1.927,.287,.698,.266,k+2);
-     shutter(A,0,.12,2.72,w,.582);
-     blank(A,w,1.037,3.503,c);
-     A.b(-w*.29,3.498,.301,.791,.782,.051,'#9f863f');
-     ac(A,w*.445,.694,.621,.876,false);
-   }else{
-     outerBay(A,w,c,'',j,.248,j===7);
-     if(j===0||j===1||j===10){
+   data.street.bays.push({row:'西列',name,xz:A.xz(0,.036),width:w,a:PI/2,color:c,structural:j});
+   outerBay(A,w,c,'',j,.248,false);
+   if(j===0||j===1||j===10){
        const height=j===1?1.199:.927;
        const offset=j===0?-.163:j===1?.16:0,trim=Math.abs(offset)*2;
        A.b(offset,3.574,.346,w-.081-trim,height+.068,.188,j===1?red:foam);
        print(A,name,offset,3.573,.446,w-.121-trim,height,c,(g,W,H)=>chain(g,W,H,name),182)
-     }else if(name&&j!==9&&j!==8){
-       setType(A,name,0,3.604,.449,w-.189,1.103,c,cream,'SimHei',148)
      }
      if(j===0){
        for(let k=0;k<4;k++)lampLine(A,-2.314+k*1.57,2.953,.267,1.192,.072);
@@ -704,9 +692,8 @@ function westShops(data,block){
        for(let k=0;k<2;k++)ac(A,2.271,.811+.872*k,.434,1.109);
        A.block(2.272,.694,1.065,.568)
      }
-   }
    lowerShop(A,j,w);
-   if(j===8||j===4)F.b(start,1.749,.092,.235,2.983,.239,iron);
+   if(j===8)F.b(start,1.749,.092,.235,2.983,.239,iron);
    start+=w
  }
  group('北门小吃街／公寓底商与街角');
@@ -783,12 +770,11 @@ function court(data,block){
  for(let i=0;i<10;i++){
    let x=2.33+i*4.731;
    glazing(F,x,6.664,3.689,2.485,4,.068,tin);
-   for(let y of [5.331,8.004])F.b(x,y,.117,3.997,.236,.193,'#a3574f');
-   if(i%3===0)ac(F,x-1.688,4.551,.18,.923);
-   F.b(x,2.103,.081,3.916,3.658,.173,teal);
-   for(let j=0;j<3;j++)F.g(x-1.21+j*1.21,2.137,.211,1.13,3.376,.05,'#4a5e61');
    if(i%2===1)F.b(x+2.181,4.587,.114,.109,8.943,.092,steel)
  }
+ foodCourt(data,F,block);
+ rearRow(data,block);
+ group('北门小吃街／北段侧巷');
  // Small block behind the external apartment terrace.
  const G=frame(81.32,-994.45,PI/2,block);
  G.block(8.837,-3.414,17.643,6.771);G.b(8.837,3.977,-3.414,17.653,8.049,6.768,'#b5ae9b');

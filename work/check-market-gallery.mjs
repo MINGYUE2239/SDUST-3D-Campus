@@ -23,7 +23,7 @@ try{
  await p.mouse.down();await p.mouse.move(rect.x+rect.width*.285,rect.y+rect.height*.5,{steps:10});await p.mouse.up();
  assert(Math.abs(+(await one('#drag').inputValue())-28)<2);
  const urls=new Set(),n=await one('#list button').count();
- assert.equal(n,19);
+ assert.equal(n,24);
  for(let i=0;i<n;i++){
    await one('#list button').nth(i).click();
    const name=await one('#title').innerText();
@@ -38,13 +38,13 @@ try{
    }
    report.views.push(name)
  }
- assert.equal(urls.size,38);
+ assert.equal(urls.size,48);
  await one('[data-x="62"]').click();
  for(let button of await one('#paths a').all()){
     report.walks.push(await button.getAttribute('href'))
  }
- assert.deepEqual(report.walks.map(s=>s.split('?')[1]),['walk=20','walk=21','walk=22']);
- await one('button[data-tab="plan"]').click();for(let i=0;i<16;i++){
+ assert.deepEqual(report.walks.map(s=>s.split('?')[1]),['walk=20','walk=21','walk=22','walk=23']);
+ await one('button[data-tab="plan"]').click();for(let i=0;i<21;i++){
     await one('#minimap [data-n="'+i+'"]').click({timeout:2500});
     assert.equal(await one('#title').innerText(),report.views[i])
  }
@@ -54,18 +54,90 @@ try{
  await one('#next').click();assert.equal(await one('#title').innerText(),report.views[3]);await one('#previous').click();
  await one('button[data-tab="shops"]').click();
  const shops=one('#shops a');
- assert.equal(await shops.count(),22);
+ assert.equal(await shops.count(),48);
  await p.evaluate(async()=>Promise.all([...document.querySelectorAll('#shops img')].map(img=>img.decode())));
  for(const x of [0,100,62]){
    await one('[data-x="'+x+'"]').click();
-   for(let i=0;i<22;i++){
+   for(let i=0;i<48;i++){
      const u=new URL(await shops.nth(i).evaluate(a=>a.href));
-     assert(existsSync(u));assert.equal(u.searchParams.get('shop'),String(i));
+     assert(existsSync(u));assert.equal(u.searchParams.get('shop'),await shops.nth(i).getAttribute('data-id'));
      assert.equal(u.searchParams.get('time'),x?null:'night');
      if(x===62)report.shops.push(await shops.nth(i).textContent())
    }
  }
- assert.equal(new Set(report.shops).size,22);
+ assert.equal(new Set(report.shops).size,48);
+ const perm=await shops.evaluateAll(as=>as.map(a=>Number(a.dataset.id)).sort((a,b)=>a-b));
+ assert.deepEqual(perm,Array.from({length:48},(_,k)=>k));
+ await one('#shopFind').fill('品奈');
+ assert.equal(await one('#shops a:visible').count(),1);
+ assert.equal(await one('#shops a:visible').getAttribute('data-id'),'12');
+ await one('#shopFind').fill('八号楼西墙');
+ assert.equal(await one('#shops a:visible').count(),7);
+ await one('#shopFind').fill('无此记录');
+ assert(await one('#emptyShop').isVisible());
+ await one('#shopFind').fill('');
+ assert.equal(await one('#shops a:visible').count(),48);
+ assert.equal(await one('#whichRow option').count(),17);
+ await one('#whichShop').selectOption('28');
+ for(const x of [0,100,62]){
+    await one('[data-x="'+x+'"]').click();
+    const link=new URL(await one('#thisDoor').evaluate(a=>a.href));
+    assert.equal(link.searchParams.get('time'),x?null:'night');
+    assert.equal(link.searchParams.get('shop'),'28');
+ }
+ await one('#rightUnit').click();assert.equal(await one('#whichShop').inputValue(),'29');
+ await one('#strip button').nth(4).click();assert.equal(await one('#whichShop').inputValue(),'-1');
+ await one('#leftUnit').click();assert.equal(await one('#whichShop').inputValue(),'31');
+ await one('#whichShop').selectOption('28');
+ const units=await p.evaluate(()=>{
+   const out=[];
+   for(let k=0;k<119;k++){
+     const val=id=>document.getElementById(id);
+     const u=new URL(val('thisDoor').href);
+     out.push({pos:val('sceneCap').textContent,id:+val('whichShop').value,target:u.search.slice(1),
+       anchor:val('checkName').textContent,links:[...val('refForShop').children].map(a=>a.href),
+       count:val('strip').querySelectorAll('.active').length});
+     val('rightUnit').click()
+   }
+   return out
+ });
+ assert.equal(new Set(units.map(a=>a.pos)).size,119);
+ assert.equal(units.filter(a=>a.id!==-1).length,48);
+ assert.equal(await one('#whichShop').inputValue(),'28');
+ for(const u of units){
+    assert(u.count===1&&u.links.length&&u.links.every(l=>l.startsWith('https://')),u.pos);
+    assert(u.id>=0?u.target==='shop='+u.id:u.target.startsWith('place='),u.pos)
+ }
+ report.slots=units.length;
+ await one('#referenceRender').evaluate(img=>img.decode());
+ await one('#review').screenshot({path:out+'/逐店核对.jpg',type:'jpeg',quality:93});
+ await one('[data-m="wide"]').click();
+ assert.equal(await one('#unitMap [role="button"]').count(),119);
+ await one('#unitMap').evaluate(s=>s.scrollIntoView({block:'center'}));
+ const hit=await p.evaluate(()=>{
+   const cells=[...document.querySelectorAll('#unitMap g[role=button]')];
+   return cells.filter(g=>{
+      const {x,y,width,height}=g.querySelector('polygon').getBoundingClientRect();
+      const chosen=document.elementFromPoint(x+width*.5,y+height*.5);
+      return !chosen||chosen.closest('g')!==g;
+   }).map(o=>o.getAttribute('aria-label'))
+ });
+ assert.deepEqual(hit,[]);
+ await one('#review').screenshot({path:out+'/全街位置.jpg',type:'jpeg',quality:95});
+ await one('#unitMap g[aria-label*="孔酥生"]').click();
+ assert.equal(await one('#whichShop').inputValue(),'22');
+ await one('[data-m="near"]').click();
+ await one('#review').screenshot({path:out+'/相邻门面.jpg',type:'jpeg',quality:95});
+ await one('#unitMap g[aria-label*="TATA"]').click();
+ assert.equal(await one('#whichShop').inputValue(),'23');
+ await one('#strip button').nth(2).click();
+ assert.equal(await one('#whichShop').inputValue(),'-1');
+ await one('#unitMap g[aria-label*="蜜雪冰城"]').press('Enter');
+ assert.equal(await one('#whichShop').inputValue(),'9');
+ assert.equal(await one('#unitMap [aria-pressed=true]').count(),1);
+ await one('#whichShop').selectOption('28');
+ await one('[data-m="photo"]').click();
+ report.interactiveMap=119;
  await p.evaluate(()=>scrollTo(0,0));await shot('导览店招');
  for(let w of [320,360,390,430,768,959,960,1024,1190,1280,1536,1880]){
    await p.setViewportSize({width:w,height:w<600?844:885});
@@ -73,7 +145,7 @@ try{
      await one('button[data-tab="'+tab+'"]').click();
      await p.evaluate(()=>scrollTo(0,0));
      const layout=await p.evaluate(t=>{
-       const dims=['main','.stage','#hero','#start',t==='list'?'#list':t==='plan'?'#minimap':'#shops','#notes'].map(sel=>{
+       const dims=['main','.stage','#hero','#start','#review','#referenceRender','#strip','#checkName',t==='list'?'#list':t==='plan'?'#minimap':'#shops','#notes'].map(sel=>{
           const obj=document.querySelector(sel),rect=obj.getBoundingClientRect();
           return rect.width>80&&rect.height>20&&rect.left>=0&&rect.right<=innerWidth+1
        });
@@ -81,6 +153,13 @@ try{
      },tab);
      report.layouts.push([w,tab,layout]);
      if(w===390)await shot('导览手机'+tab);
+     if(tab==='shops'){
+       await one('[data-m="near"]').click();
+       assert(await one('#unitMap').isVisible());
+       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+       if(w===390)await one('#review').screenshot({path:out+'/手机相邻.jpg',type:'jpeg',quality:93});
+       await one('[data-m="photo"]').click()
+     }
      assert(layout,[w,tab].join('/'))
    }
  }
@@ -98,7 +177,7 @@ try{
    assert.equal(q.destination,197);assert.equal(q.time,1190);
    await p.waitForTimeout(750);await shot('手机夜景');
    await one('#miniWrap').click({timeout:6000});await p.waitForTimeout(370);await shot('手机街区地图');
-   let count=await one('#places button:visible').count();assert.equal(count,16);
+   let count=await one('#places button:visible').count();assert.equal(count,21);
    await one('#search').fill('品奈');assert.equal(await one('#places button:visible').count(),1);
    await one('#places button:visible').click();
    await p.waitForFunction(()=>window.campusStats.destination===204);

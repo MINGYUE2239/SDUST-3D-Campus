@@ -87,7 +87,7 @@ export function tray(F,u,y,v,w,d,mode=0){
  }
 }
 // Smooth tubular wheels and scooter shell. One shared mesh per paint colour.
-function wheel(F,x,y,z,r,fender){
+export function wheel(F,x,y,z,r,fender){
  const point=(a,b,t)=>F.p(x+Math.cos(a)*(r+b),y+Math.sin(a)*(r+b),z+t);
  const ring=[[-.053,-.053],[.012,-.067],[.043,-.04],[.049,.018],[.033,.051],[-.016,.065],[-.053,.041]];
  for(let j=0;j<20;j++){

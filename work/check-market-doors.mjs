@@ -5,11 +5,19 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {storeWalk} from './market-doors.js';
+import {storeWalk,previousShops} from './market-doors.js';
 import {createCollision} from './collision.js';
 const data=JSON.parse(readFileSync('modeldata.json'));
 const shops=storeWalk(data.street),{test}=createCollision(data);
-assert.equal(shops.length,22);assert.equal(new Set(shops.map(q=>q.name)).size,shops.length);
+assert.equal(shops.length,48);
+assert.deepEqual(shops.slice(0,22).map(q=>q.name),previousShops);
+const tour=[...shops].sort((a,b)=>a.rank-b.rank);
+assert.equal(tour[0].id,0);
+for(const [n,q] of tour.entries()){
+ assert.equal(q.next,tour[(n+1)%tour.length].id);
+ assert.equal(q.prev,tour[(n+tour.length-1)%tour.length].id)
+}
+assert.equal(new Set(shops.map(q=>q.name)).size,shops.length);
 for(const q of shops)assert(!test(q.x,q.z,.09),q.name+' blocked');
 const dir='../outputs/street/stores';
 mkdirSync(dir,{recursive:true});
@@ -42,13 +50,21 @@ try{
  await key('t');await tab.locator('[data-control="quality"][data-value="3"]').evaluate(b=>b.click());
  await tab.locator('#clock').fill('555');await key('t');
  await snap('controls');
- await tab.locator('#prevStore').click();await wait(shops.length-1);
+ await tab.locator('#prevStore').click();await wait(shops[0].prev);
  await tab.locator('#nextStore').click();await wait(0);
  await key('u');
- for(const [i,q] of shops.entries()){
-    if(i>0)await key('BracketRight');
+ for(const [rank,q] of tour.entries()){
+    const i=q.id;
+    if(rank>0)await key('BracketRight');
     const st=await wait(i);assert.equal(st.time,555);
-    await snap(i);shots.push({name:q.name,place:q.place,position:st.position,view:st.orientation});
+    if([21,22,25,28,32,34,41,45,46,47].includes(i)){
+       await key('u');await key('h');
+       await tab.waitForTimeout(125);assert((await tab.locator('#refSeen').textContent()).includes(q.name));
+       assert((await tab.locator('#refLinks a').count())>0);
+       if(i===28)await snap('evidence');
+       await key('Escape');await key('u');await tab.waitForTimeout(220)
+    }
+    await snap(i);shots[i]={name:q.name,rank,place:q.place,position:st.position,view:st.orientation};
  }
  await key('u');await tab.setViewportSize({width:390,height:844});
  await tab.waitForTimeout(420);await snap('phone');
@@ -57,11 +73,12 @@ try{
  await tab.locator('#leaveStore').click();assert(await tab.locator('#openStore').isVisible());
  await tab.locator('#openStore').click();await wait(0);
  await snap('phone0');
- for(let i=1;i<=13;i++){
-    await key('BracketRight');await wait(i);
-    if([3,8,9,11,12,13].includes(i))await snap('phone'+i);
+ const phoneList=[45,3,8,9,11,12,13,14,16,20,21,22,23,25,26,27,28,31,33,38,40,43,46,47];
+ for(const q of tour.slice(1)){
+    await key('BracketRight');await wait(q.id);
+    if(phoneList.includes(q.id))await snap('phone'+q.id)
  }
- await key('BracketLeft');await wait(12);
+ await key('BracketLeft');await wait(tour.at(-2).id);
  await key('f');await tab.waitForFunction(()=>window.campusStats.mode==='fly'&&window.campusStats.shop===-1);
  assert(await tab.locator('#nextStore').isHidden());
  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
