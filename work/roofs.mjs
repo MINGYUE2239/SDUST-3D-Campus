@@ -4,7 +4,7 @@
 import {batches} from './mesh.mjs';
 import {grade} from './terrain.js';
 const {floor,min,max,ceil,abs}=Math;
-const cell=1.5,x0=-1824,z0=-1068,w=2018,h=972;
+const cell=1.5,x0=-1824,z0=-1104,w=2018,h=996;
 export function roofs(){
  const y=new Uint16Array(w*h);
  for(const b of batches.values()){

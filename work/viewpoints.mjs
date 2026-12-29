@@ -6,7 +6,7 @@ import {levelAt} from './terrain.js';
 import {auditoriumFloor} from './hall-section.js';
 export function cameraPose(data,aspect,kind,index,label,q,fov,estimated=false){
     const {x,y,z,pitch,yaw}=q,eye=y??levelAt(data,x,z)+1.77;
-    const tag=kind==='店招'?'S':kind==='馆内'?'I':kind==='航拍'?'F':kind==='楼号'?'D':kind==='近景'?'L':'P';
+    const tag=kind==='格位'?'K':kind==='店招'?'S':kind==='馆内'?'I':kind==='航拍'?'F':kind==='楼号'?'D':kind==='近景'?'L':'P';
     const name=tag+String(index).padStart(3,'0')+' · '+label+(estimated?'（估位）':'');
     const rot=new Quaternion().setFromEuler(new Euler(pitch,-yaw,0,'YXZ'));
     return {name,kind,index,estimated,position:[x,eye,z],rotation:rot.toArray(),

@@ -24,7 +24,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
   }
   for(const id of ids){
    const q=places[id];
-   await key('m');if(q.type==='楼号')await p.locator('[data-tab=numbers]').click();await p.locator('#places button').nth(id).click({timeout:7000});
+   await key('m');
+   if(q.type==='楼号')await p.locator('[data-tab=numbers]').click();
+   // Reopening the map in the north forecourt selects the street group.
+   // Return to all destinations before travelling back to campus.
+   else if(q.type!=='小吃街'&&await p.locator('#classes button[aria-pressed=true]').textContent()==='小吃街')await p.locator('#classes button').first().click();
+   await p.locator('#places button').nth(id).click({timeout:7000});
    await p.waitForFunction(([x,z])=>{let a=window.campusStats.position;return Math.hypot(x-a[0],z-a[2])<.05},[q.x,q.z],{timeout:7200});
    await key('u');await p.waitForTimeout(387);
    const stats=await p.evaluate(()=>window.campusStats);

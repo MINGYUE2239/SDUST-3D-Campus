@@ -4,7 +4,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-const {places}=JSON.parse(readFileSync('modeldata.json','utf8'));
+const {places,street:{subway}}=JSON.parse(readFileSync('modeldata.json','utf8'));
 const exe=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f=>f&&existsSync(f));
 const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-first-run','--disable-background-networking','--enable-webgl']});
 const out='../outputs/street-tests',file=process.env.VIEWER||'../outputs/北门小吃街漫游.html';
@@ -29,7 +29,7 @@ try{
  assert.equal(count,places.filter(p=>p.type==='小吃街').length);
  await key('Escape');await key('h');await p.waitForTimeout(300);
  if(await p.locator('#help').isVisible()){await snap('来源');await key('Escape')}
- for(let [id,goal] of [[20,192],[21,197],[22,205],[23,211]]){
+ for(let [id,goal] of [[20,192],[21,197],[22,205],[23,211],[24,206],[25,221],[26,224],[27,226]]){
     await p.locator('#tourPick').click();await p.locator('#routes button').nth(id).click();
     await p.locator('#pace').selectOption('4');
     await p.waitForFunction(()=>window.campusStats.trip!==null);
@@ -45,7 +45,8 @@ try{
     assert.equal(q.trip,null);assert.equal(q.destination,goal);
     assert(Math.hypot(places[goal].x-x,places[goal].z-z)<.021);
     const low=Math.min(...obs.map(a=>a.p[1])),high=Math.max(...obs.map(a=>a.p[1]));
-    if(id===20)assert(low<-3&&high>1.7);
+    if(id===20)assert(Math.abs(low-(subway.bottom+1.77))<.075&&high>1.875);
+    if(id>=24)assert(low>1.72&&high<2.32, 'Unexpected change of level in '+id);
     const record={id,name:a.trip,destination:goal,low,high,frames:q.frames-a.frames,samples:obs.length};
     tours.push(record);console.log('Finished',record)
  }

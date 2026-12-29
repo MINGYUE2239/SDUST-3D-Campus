@@ -1,13 +1,14 @@
 // Removable food cabins are a separate layer from the building envelopes.
 // Rows of the same construction have their own shutter states, serving
 // counters and stock. Names are opt-in, never filled from a menu generator.
+import {outdoor} from './market-vendors.mjs';
 import {relief} from './market-letters.mjs';
-import {island,wallSigns,southSigns,laneSigns,gableRow,returnRow,pitch,inscription} from './market-plan.js';
+import {island,lane,wallSigns,southSigns,laneSigns,gableRow,returnRow,pitch,inscription} from './market-plan.js';
 import {serviceWindow,dualWindow,cargoTrike,returnHatch} from './market-counter.mjs';
 import {PI,face,group,tone} from './mesh.mjs';
 import {frame,seeded} from './site-kit.mjs';
 import {fill,disc,dash,print,glyph,title,lines,comic,bowls,menu,setType} from './market-print.mjs';
-import {cable,easel,shutter,lampLine,steam,tray,bottles,parked,cart,graphite,iron,tin,alloy,steel,foam,scarlet,teal,latte,amber} from './market-props.mjs';
+import {cable,easel,shutter,lampLine,steam,tray,bottles,parked,graphite,iron,tin,alloy,steel,foam,scarlet,teal,latte,amber} from './market-props.mjs';
 const R=seeded(2495);
 const blue='#1964a0',yellow='#edb331',warm='#f0e4c9',ink='#3a3b41';
 function bar(F,u,y,v,w,h,d,c){
@@ -182,7 +183,30 @@ function hoarding(F,w){
     F.b(x,2.894,.216,W,.114,.184,graphite);
     F.b(x,.304,.227,W,.315,.15,iron);
     F.b(x-W/2,1.573,.234,.106,2.92,.179,'#34393c');
-    if(i<n-2){
+    if(i>=n-7&&i<n-2){
+       // Five consecutive panels in the east-facing view. Photograph 8
+       // resolves the colour order but not the notice text or contact details.
+       const k=i-(n-7),base=['#abc7bd','#235777','#f3eddf','#f2e7da','#bc403c'][k];
+       print(F,'北口围挡'+k,x,1.596,.231,W-.39,1.91,base,(g,w,h)=>{
+         const ink=['#377562','#e2f1f6','#a34e48','#b33c32','#fee7c8'][k];
+         if(k===4)fill(g,'#ece3d9',2,0,w-4,28);
+         if(k===1){
+           disc(g,'#c6dcdb',w*.45,87,61);disc(g,base,w*.469,82,47);
+           for(let j=0;j<3;j++)fill(g,ink,w*.451,71+j*15,w*(.341-.033*j),6);
+           fill(g,'#bccdcf',17,161,w-34,4);return
+         }
+         for(let i=0;i<4;i++){
+           const m=[.32,.609,.281,.418][i];
+           for(let j=0;j<9;j++)fill(g,ink,w*(.5+m*(j/9-.5)),43+i*16,w*m*.079,i===1?12:5)
+         }
+         for(let j=0;j<4;j++){
+            g.beginPath();g.moveTo(0,h);
+            for(let a=0;a<=w+4;a+=4)g.lineTo(a,139+14*j+15*Math.sin(.036*a+j*.7)+8*Math.cos(.013*a+j));
+            g.lineTo(w,h);g.fillStyle=(k===0?['#94b6a2','#6e9f8b','#297852','#35714f']:['#f5dabe','#e1a078','#c34547','#a63028'])[j];g.fill()
+         }
+         if(k===2||k===3)for(let m=0;m<6;m++)disc(g,'#b6484b',w*(.962-.062*(m%3)),10+m*4,6.5,4)
+       },144,false)
+    }else if(i<n-7){
        print(F,'街口板'+(i%3),x,1.651,.235,W-.407,1.887,'#e9e4d9',(g,w,h)=>{
          for(let j=0;j<4;j++){
            const c=['#C0CEC7','#bacac8','#daa195','#b65b53'][j];
@@ -192,6 +216,12 @@ function hoarding(F,w){
          }
          disc(g,'#cc6656',w*(.19+i0*.044),63,28)
        },125,false)
+    }else{
+       for(let j of [-1,1])F.b(x,1.553+.702*j,.222,W-.142,.012,.021,'#acb8b7');
+       for(let j=0;j<10;j++){
+          const X=x+W*.379*Math.cos(j*2.97+i*.89),Y=1.477+.288*Math.sin(.212+i+j*3.87);
+          F.b(X,Y,.224,.081+.074*(j%4),.112+j*.014,.005,j%3?'#d9d7cb':'#b69e89')
+       }
     }
  }
 }
@@ -206,19 +236,19 @@ export function stalls(data,block){
  const {west,east,north,south}=island;
  const len=south-north,w1=east-west;
  const W=bank(data,block,'巷中西窗',[west,north],-PI/2,len,6,w1,0,{5:'桥頭排骨',4:'特色炒米粉'},3);
- const A=bank(data,block,'街口西亭',[84.333,-952.087],PI/2,2.452,1,2.449,0,{},14);
+ const A=bank(data,block,'街口西亭',[84.333,lane.back],PI/2,2.452,1,2.449,0,{},14);
  const C=bank(data,block,'街口东亭',[93.478,-955.686],-PI/2,3.118,1,2.458,0,{},5);
- bank(data,block,'横街临路排',[81.872,-954.539],PI,43.372,14,2.445,3,{},2);
- bank(data,block,'横街内排',[41.55,-958.766],0,39.639,13,2.565,3,laneSigns,5);
- bank(data,block,'横街公寓侧',[80.54,-962.55],PI,34.994,11,1.193,2);
+ bank(data,block,'横街临路排',[81.872,lane.south],PI,43.372,14,2.445,3,{},2);
+ bank(data,block,'横街内排',[41.55,lane.north],0,39.639,13,2.565,3,laneSigns,5);
+ bank(data,block,'横街公寓侧',[80.54,lane.inner],PI,34.994,11,1.193,2);
  bank(data,block,gableRow,[97.436,-986.336],-PI/2-.0077,22.79,8,2.211,5,wallSigns,1);
  const V=bank(data,block,returnRow,[125.694,-955.817],PI-.0095,25,9,3.762,6,southSigns,19);
- const K=bank(data,block,'冰糖葫芦转角',[84.333,-958.766],PI/2,3.24,1,3.142,3,{0:'冰糖葫芦'},7);
+ const K=bank(data,block,'冰糖葫芦转角',[84.333,lane.north],PI/2,3.24,1,3.142,3,{0:'冰糖葫芦'},7);
  // Return faces are independent from the printed customer side.
  group('北门小吃街／棚背与通风口');
  returnPanels(frame(95.944,-955.724,PI,block),2.491,1,'#95938b');
  returnPanels(frame(96.012,-952.576,PI/2,block),3.136,2,'#9d9b94');
- returnPanels(frame(84.33,-954.563,PI,block),2.431,1,'#5a7196');
+ returnPanels(frame(84.33,lane.south-.024,PI,block),2.431,1,'#5a7196');
  returnPanels(frame(125.686,-952.036,PI/2,block),3.791,2,'#888b89');
  returnPanels(frame(east+.04,south,PI/2,block),len,6,'#5084a9');
  for(const k of [1,3,5]){
@@ -240,12 +270,19 @@ export function stalls(data,block){
  Rside.b(0,1.535,0,.29,2.307,.301,'#97271d');
  for(let j=0;j<5;j++)Rside.b(0,2.363-j*.369,.16,.109,.077,.016,'#e29d2c');
  sandwich(A,2.326,.833,false);
- entranceProps(frame(0,0,0,block));
- hoarding(frame(38.471,-952.063,0,block),43.392);
+ entranceProps(frame(0,lane.back+952.087,0,block));
+ hoarding(frame(38.471,lane.back+.024,0,block),43.392);
  const S=frame(0,0,0,block);
- S.b(83.051,1.421,-952.042,2.653,2.534,.115,iron);
- streetBanner(S.sub(83.096,-951.957,.011));
- for(let [x,z,a,m] of [[82.67,-951.164,.034,0],[80.411,-951.167,.021,1],[86.987,-943.379,PI-.21,2],[84.649,-943.41,.197,3],[89.572,-943.26,-.174,3]])cart(S,x,z,a,.156,m);
+ S.b(83.051,1.421,lane.back+.045,2.653,2.534,.115,iron);
+ streetBanner(S.sub(83.096,lane.back+.13,.011));
+ // Seen above the aisle from the opposite direction. The phone is omitted.
+ const Aisle=S.sub(84.481,lane.back-1.179,PI/2);
+ print(Aisle,'招商侧面',0,1.417,.032,2.236,2.057,'#b52f36',(g,w,h)=>{
+   glyph(g,'小吃街招商',w*.5,62,w*.83,29,'#f8eeee','SimHei','bold',3);
+   fill(g,'#ebaf9e',w*.214,94,w*.572,1.5);
+   for(let i=0;i<4;i++)disc(g,['#d97647','#e3baa5','#568b84','#b04645'][i],w*(.073+.287*i),201,48,21+7*(i%2))
+ },199,false);
+ outdoor(S,data);
  parked(S,94.313,-951.515,.026,4,.16);
  parked(S,91.622,-943.176,.136,4,.16,.831);
  parked(S,93.058,-954.819,1.865,2,.144,.893);
@@ -272,7 +309,7 @@ export function stalls(data,block){
  parked(S,110.824,-956.825,-.174,1,.156,.935);
  parked(S,117.875,-956.69,-.212,2,.158,.917);
  parked(S,121.089,-956.483,.261,1,.156,.947);
- for(let x of [41.5,62.36])parked(S,x,-964.27,0,1,.15,.87)
+ for(let x of [41.5,70.63])parked(S,x,-965.626,0,1,.15,.87)
 }
 
 // The end of a row is visible for most of the entrance approach. Model
@@ -359,7 +396,7 @@ function trim(F,w,i,style){
  print(F,'食品图形'+i%4,0,2.804,.124,w-.053,.542,i%2?'#ce8424':'#d99421',art,124,false)
 }
 function entranceProps(F){
- for(let [x,z,a] of [[84.213,-951.219,1.282],[78.875,-951.28,.16]]){
+ for(let [x,z,a] of [[84.226,-951.7,1.282],[78.875,-951.28,.16]]){
    const A=F.sub(x,z,a);
    A.block(0,0,.438,.46);
    for(let j of [-1,1]){
@@ -497,20 +534,10 @@ function returnPanels(F,w,n,c,utility=false){
 const greyLouvre='#969b94';
 function streetBanner(G){
   G.b(0,1.516,.016,2.441,2.703,.043,'#44555a');
-  print(G,'小吃街背彩',0,1.47,.042,2.426,2.494,'#434549',comic,191,false);
-  G.b(0,1.447,.059,2.186,2.017,.039,'#b42c2a');
-  print(G,'小吃街招商',0,1.44,.087,2.13,1.972,'#bd3030',(g,w,h)=>{
-      glyph(g,'小吃街招商',w*.5,62,w*.924,32,'#fff4dc','SimHei','bold',4);
-      fill(g,'#f7c097',w*.204,95,w*.582,1);
-      for(let j=0;j<3;j++)disc(g,'#f1b58b',w*.416+j*w*.084,112,2.6);
-      for(let i=0;i<5;i++){
-         g.fillStyle=['#b12521','#df8247','#2d7a91','#edd1ac','#a52e28'][i];
-         g.beginPath();g.moveTo(0,h);
-         for(let x=0;x<w+4;x+=3)g.lineTo(x,142+12*i+Math.sin(x*.037+.87*i)*9);
-         g.lineTo(w,h);g.fill()
-      }
-  },315,false);
-  G.b(0,2.563,.174,1.217,.134,.437,steel);
-  lampLine(G,0,2.484,.352,1.016,.113);
+  // Pale, patched surface directly behind the grill. The red banner
+  // faces down the alley, on the adjacent east return.
+  G.b(0,1.644,.055,2.361,2.302,.044,'#d2d5d1');
+  for(let y of [.987,1.744,2.484])G.b(0,y,.081,2.35,.016,.012,'#bfc2c0');
+  for(let k=0;k<6;k++)G.b(.931*Math.cos(k*1.7),1.414+.097*Math.sin(k),.08,.13,.122+.044*k,.014,k%2?'#bda583':'#e1e4db',k*.72);
   for(let s of [-1,1])G.b(s*1.188,1.454,.051,.044,2.542,.057,iron)
 }

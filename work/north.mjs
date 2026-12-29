@@ -13,89 +13,14 @@ export function northCampus(data,block){
  residences(data,block);
  clubhouse(data,block)
 }
+// Construction is shared with the independent street export. Keep these
+// two footprints at their original place in the campus building registry.
 function portal(data,block){
- group('北门／渭河路入口');
- const A=frame(.23,-895.53,PI,block);
- keepClear(data,[[.3,-899,78,60],[.3,-864,66,32]]);
- A.paving(-8.8,35.26,18.53,14.8,.098,'#606267','沥青',6);
- A.paving(0,3.2,75,40,.079,'#d5cdc0','石板',6);
- A.paving(0,.2,15.5,32,.103,'#fdfaf5','广场拼花',9);
- A.paving(0,26.38,215,15.36,.095,'#606267','沥青',6);
- for(let s of sides){
-  const F=A.sub(s*25.4,0);
-  A.paving(12*s,.1,7.63,34,.104,'#56595d','沥青',6);
-  for(let i of sides)A.paving(12*s+3.44*i,.1,.133,34,.113,'#f7f4dd');
-  A.paving(s*63,26.34,90,.134,.104,'#f3b445');A.paving(s*63,26.65,90,.134,.104,'#f3b445');
-  zebra(A,12*s,14.43,8,3.56,.124);zebra(A,34*s,25.8,6,11.7,.117);
-  A.paving(12*s,11.85,7.38,.36,.117,white);
-  for(let i=-6;i<=6;i++)A.b(s*12+i*.57,.135,-3.31,.55,.087,.34,i%2?'#2b2e2d':'#daa83d');
-  const turn=-s;
-  F.block(-.85*turn,0,12.64,6.96);
-  F.block(6.19*turn,0,4.61,5.16);
-  footprint(data,'北门门卫室',rectangle(F,.44*turn,0,15.08,6.76));
-  clad(F,-1.01*turn,2.024,0,12.84,3.99,6.69,granite,'#f1eee8');
-  clad(F,6.57*turn,1.813,0,3.56,3.52,5.23,granite);
-  for(const j of sides){
-   const M=F.sub(0,j*3.36,j>0?0:PI),q=turn*j;
-   M.b(-q*1.16,1.97,.092,10.16,2.28,.24,'#b29283');
-   M.b(-q*1.16,1.98,.247,9.74,1.97,.18,'#dec7b6');
-   // Stepped cut-stone panel visible under the north gate eaves.
-   const C=M.sub(-q*1.16,.353);
-   C.b(0,1.98,.011,9.21,1.765,.063,'#a98c78');
-   for(let [i,u] of [[0,0],[1,-.17],[2,.576],[3,-.623]]){
-     let half=4.541-.836*i,cx=q*u,dy=.864-.165*i;
-     for(let s of sides){
-       C.b(cx,1.98+s*dy,.076+.065*i,2*half,.121,.162,white);
-       C.b(cx+s*(half-.061),1.98,.076+.065*i,.122,dy*1.98,.157,'#ebded2')
-     }
-   }
-   C.b(0,1.981,.375,1.881,.422,.21,concrete);
-   M.b(-q,3.64,.291,12.82,.064,.393,'#fbf1d8');
-   for(let h of [-4.267,0,4.267]){
-      M.b(h-q, .148,1.981,.391,.154,.316,steel);
-      M.b(h-q, .23,1.947,.324,.026,.217,'#ffeed2');
-   }
-   for(let i=-3;i<=3;i++){
-    let x=i*1.26-q*1.16;
-    M.b(x,1.99,.342,.027,1.93,.031,'#b79d8c');
-    M.b(x,3.313,.171,.014,.294,.048,'#926e59')
-   }
-   M.b(-q,3.73,.136,13.02,.181,.58,'#ecd6c3');
-   M.b(-q,.31,.11,12.96,.421,.36,'#8d7368');
-   glazing(M,6.72*q,2.05,-.696,2.49,1.64,2,dark,'天光窗',.075)
-  }
-  const side=F.sub(8.39*turn,0,turn*PI/2);
-  glazing(side,-1.12,2.053,.04,2.48,1.652,2,dark,'天光窗',.12);
-  doors(side,1.39,.073,1.63,2.7,2);
-  for(const [u,y,w,d] of [[-1.04*turn,4.1,13.84,7.71],[6.71*turn,3.69,4.13,6.03]]){
-    F.b(u,y-.16,0,w,.18,d,'#dcc6b0');F.b(u,y,0,w-.42,.183,d-.38,'#373836');F.b(u,y+.133,0,w-.26,.082,d-.06,'#73615c');
-    parapet(F,u,0,w-.84,d-.83,y+.19,'#716461','#544b47',.175)
-  }
-  for(let i=0;i<9;i++){
-    let m=A.sub(s*(34.7+i*3.83),-.48);
-    m.b(0,.36,0,3.93,.65,.46,pink);m.b(-s*1.9,1.31,0,.53,2.51,.57,pink);
-    m.b(-s*1.9,2.62,0,.68,.151,.68,'#d6c3ad');
-    for(let k of [-.57,.57])m.b(0,1.476+k,0,3.85,.069,.122,steel);
-    for(let k=-7;k<=7;k++)m.b(k*.218,1.49,0,.033,1.653,.059,steel)
-  }
-  A.block(50*s,-.48,34.39,.48);
-  for(let i=0;i<4;i++)A.instance('proto_treePlane'+i%2,s*(37+7.75*i),0,-3.9,.89,R()*3);
-  for(let i=0;i<6;i++){
-    let k=s*(8.14+i*1.487);
-    A.disc(k,.493,-11.93,.106,.124,.913,steel,8);
-    A.disc(k,.795,-11.93,.116,.116,.089,'#e0b150',8)
-  }
+ keepClear(data,[[.3,-899,78,60],[.3,-864,66,32],[42,-913,43,28]]);
+ for(const side of sides){
+   const F=frame(.23+side*25.18,-894.71,0,block);
+   footprint(data,'北门门卫室',rectangle(F,0,0,17.72,8.224))
  }
- const I=A.sub(0,-9.74);
- bed(I,0,0,14.57,7.36,null,1,.109);
- I.block(0,0,14.36,7.16);
- for(let s of sides){
-  shrubs(I,[[-6.8,3.24*s],[6.8,3.24*s]],.772);
-  for(let i=-1;i<=1;i++)I.instance(i?'proto_greenPom':'proto_redPom',s*6.22,.17,i*2.13,.773)
- }
- clad(I,0,.923,.9,10.95,1.632,.87,granite,'#f0e4de');
- inscription(I,'山东科技大学',0,.94,1.36,9.51,1.126,'#aa3027');
- for(let i=-2;i<=2;i++)for(let j=0;j<3;j++)I.instance('proto_winePom',i*1.934,.128,-2.51+j*1.02,.84,R()*3,.69);
 }
 function uroica(data,block){
  group('尤洛卡广场／十字步道与四分绿地');

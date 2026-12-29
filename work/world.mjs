@@ -79,7 +79,12 @@ group('地形／校区地面');
 downstream(data);data.crossRiver=true;
 const surroundings=district(data);
 import {excavation} from './b-dimensions.js';
-poly(data.boundary,-.015,'#8da363',[excavation(),lake.p],'草甸',13);
+import clipping from 'polygon-clipping';
+import {stairHoles} from './market-plan.js';
+// The south stair straddles the campus polygon. Subtract a notch instead of
+// giving earcut an interior ring that extends outside its parent polygon.
+for(let [edge,...holes] of clipping.difference([data.boundary],[stairHoles[0].p]))
+ poly(edge.slice(0,-1),-.015,'#8da363',[...holes,excavation(),lake.p],'草甸',13);
 buildTerrain(surroundings,lake.p);
 group('园林／绿地');
 for(let g of data.greens){
@@ -133,8 +138,33 @@ function road(q){
  }
  if(!path&&!wide&&q.c[0]>-1690)plantLines.push({p:q.p,w,avenue});
 }
+// The mapped approach ended through the folded canopy and planter.
+// Retain its ID and campus connection. Register the last metres to the
+// pedestrian opening and first nosing using the common survey line.
+import {underWay} from './market-plan.js';
+const gateApproach=data.roads.find(q=>q.id===1465498699);
+gateApproach.p=[...underWay.slice(0,5).reverse(),[15.37,-891.955],[15.492,-887.765],...gateApproach.p.slice(-2)];
+gateApproach.customSurface=true;
 for(let r of data.roads)if(r.id!==1457983417)road(r);
-for(let r of data.context.filter(r=>r.group==='roads'&&['secondary','tertiary','trunk'].includes(r.tags.highway)))road(r);
+// The old OSM ribbons span the west hillside and carry an extra .108 m
+// offset. Stop both carriageways outside the rebuilt junction instead of
+// drawing a higher median and narrower lanes through all three crossings.
+function districtRoad(r){
+ if(r.id!==510552633&&r.id!==510567778){road(r);return}
+ for(let bound of [-108,271]){
+   const p=[],inSide=x=>bound<0?x<bound:x>bound;
+   for(let i=0;i<r.p.length;i++){
+     const [x,z]=r.p[i];
+     if(i){
+        const [u,v]=r.p[i-1];
+        if(inSide(x)!==inSide(u))p.push([bound,z+(v-z)*(bound-x)/(u-x)])
+     }
+     if(inSide(x))p.push(r.p[i])
+   }
+   if(p.length>1)road({...r,p})
+ }
+}
+for(let r of data.context.filter(r=>r.group==='roads'&&['secondary','tertiary','trunk'].includes(r.tags.highway)))districtRoad(r);
 group('道路／林间步道');
 for(let {p} of data.pathLinks)road({p,tags:{highway:'footway'},c:p[0]});
 group('体育场馆／跑道与球场');

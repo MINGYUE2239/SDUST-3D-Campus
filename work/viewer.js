@@ -13,8 +13,9 @@ import {hallInterface} from './hall-ui.js';
 let compose;
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {storeWalk} from './market-doors.js';
-import {inMarket} from './market-plan.js';
-import {drawMap,toNorth} from './map.js';
+import {bayWalk} from './market-bays.js';
+import {inMarket,upperWalk} from './market-plan.js';
+import {drawMap} from './map.js';
 import {showEvidence} from './evidence-panel.js';
 import {makeGroundShade,finishMaterial} from './render.js';
 import {env,U,precipitation,skyDome,setDaylight} from './atmosphere.js';
@@ -36,12 +37,13 @@ const canvas=$('view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.
 let data,renderer,sky,sun,hemi,fade,tagOn=true,mode='fly',tour=false,selected=-1,t=0,route,routeLength;
 const start=views[1];
 const p={...start};
-let walkFov=67,doorViews=[],activeShop=-1;
+let walkFov=67,knownDoors=[],bayViews=[],doorViews=knownDoors,activeShop=-1;
 let keys=new Set(),stick=[0,0],lift=0,drag=null,touchDist=0,pinch=new Map(),counter=0,modal=null,unmap=null,active=true,need=true;
 let lastMap=0,lastInput=0,taglist=[],cacheShadow=[1e4,1e4,0],shadowCasts=true;
 const cast=new T.Raycaster(),clock=new T.Clock();
 let indoors=null,library,interior,guide,navigatorIn;
-const height=(x,z)=>indoors?indoors.y:levelAt(data,x,z);
+const topDeck=(x,z)=>upperWalk(x,z,p.y-jump);
+const height=(x,z)=>indoors?indoors.y:levelAt(data,x,z,topDeck(x,z));
 function hallCamera(id){
  const q=typeof id==='object'?id:library.plan.spots.find(v=>v.id===id);if(!q)return false;
  const next=library.spotAt(q);if(!next)return false;
@@ -110,14 +112,15 @@ function tryStep(x,z){
 let blocked,safe,test,flight,journeys,currentTrip,flightIndex=-1,walkingEase=0;
 function msg(html,ms=4600){$('tip').innerHTML=html;$('tip').classList.remove('idle');clearTimeout(fade);fade=setTimeout(()=>$('tip').classList.add('idle'),ms)}
 function hint(){msg(mode==='fly'?'拖动转向 <span>·</span> WASD 移动 <span>·</span> 滚轮拉近 <span>·</span> Q / E 升降':'WASD 行走 <span>·</span> 拖动转向 <span>·</span> 滚轮看细节 <span>·</span> F 鸟瞰',6000)}
-function jumpStore(i){
- const q=doorViews[i];
+function jumpStore(i,list=doorViews){
+ const q=list[i];
  if(!q)return;
  closeSettings();closeSheet();
  teleport(q.x,q.z,q.yaw,q.pitch,q.place);
- walkFov=q.fov;activeShop=i;
+ doorViews=list;walkFov=q.fov;activeShop=i;
  updateUI();
- msg('<span>'+q.group+'</span>'+q.name+'　·　H 查看实景依据',2600)
+ const title=list===bayViews?q.section+' 第 '+q.slot+' 格':q.group;
+ msg('<span>'+title+'</span>'+(q.lens&&!q.name.endsWith('侧面')?'待核':q.name)+'　·　H 查看实景依据',2600)
 }
 function nextStore(dir){
  if(!doorViews.length)return;
@@ -128,11 +131,20 @@ function nextStore(dir){
 function storeControls(){
  const near=!tour&&!indoors&&mode==='walk'&&inMarket(p.x,p.z)&&doorViews.length>0;
  if(!near)activeShop=-1;
+ if(activeShop<0)doorViews=knownDoors;
  $('dock').classList.toggle('market',near);
  $('dock').classList.toggle('atShop',activeShop>=0);
+ $('placeLabel').textContent='青岛校区';$('placeLabel').title='';
  if(activeShop>=0){
+   const audit=doorViews===bayViews,pose=doorViews[activeShop];
+   $('placeLabel').textContent=pose.lens?'K'+String(pose.lens).padStart(3,'0'):'S'+String(pose.id+1).padStart(3,'0');
+   $('prevStore').textContent=audit?'‹ 前一格':'‹ 上一家';
+   $('prevStore').title=audit?'前一格 · [':'上一家 · [';
+   $('nextStore').textContent=audit?'后一格 ›':'下一家 ›';
+   $('nextStore').title=audit?'后一格 · ]':'下一家 · ]';
    $('shopCount').textContent=(doorViews[activeShop].rank+1)+' / '+doorViews.length;
-   $('location').textContent=doorViews[activeShop].name;
+   $('location').textContent=pose.name;
+   $('placeLabel').title=audit?pose.section+' 第 '+pose.slot+' 格':pose.group;
  }
 }
 function updateUI(){
@@ -151,7 +163,7 @@ function reset(){closeSettings();landing()}
 function teleport(x,z,yaw=0,pitch=.045,id=-1){
  activeShop=-1;indoors=null;
  walkFov=67;
- overviewLens=airLens=0;stopTour();flightIndex=-1;jump=vy=walkingEase=0;mode='walk';[p.x,p.z]=safe(x,z);p.y=height(p.x,p.z)+1.77;p.yaw=yaw;p.pitch=pitch;selected=id;
+ overviewLens=airLens=0;stopTour();flightIndex=-1;jump=vy=walkingEase=0;mode='walk';[p.x,p.z]=safe(x,z);p.y=levelAt(data,p.x,p.z)+1.77;p.yaw=yaw;p.pitch=pitch;selected=id;
  updateUI();lastMap=-1e5;
  if(id>=0)msg('<span>已到达</span>'+data.places[id].name+(data.places[id].estimated?'（估位）':'')+'　·　WASD 行走，滚轮看细节',3500);
  else hint()
@@ -182,7 +194,8 @@ function toggleTour(){
    const id=indoors.f===1?'woodstair':indoors.f===2?(p.z+433>12?'atrium':'vessel'):indoors.f===3?'academy':indoors.f<8?'quiet':'atrium';
    indoorTravel(library.plan.spots.find(q=>q.id===id));return
  }
- startTrip(journeys[inMarket(p.x,p.z)?p.z< -944?21:20:0])
+ const nearby=p.z< -1031&&p.x<98?27:p.x>148?(p.z< -962?26:25):p.z< -944?21:p.x< -3||p.x<31&&p.z< -913?24:20;
+ startTrip(journeys[inMarket(p.x,p.z)?nearby:0])
 }
 function runTour(dt){
  if(currentTrip.indoor){guidedStep(dt);return}
@@ -211,6 +224,28 @@ function runTour(dt){
       yaw-=.741*on(q.x-107,5.2);pitch+=.169*on(q.x-107,5.7)
    }
  }
+ if(id>=23&&id<=27){
+   // Slow side glances toward the actual elevations; keep the walking
+   // centreline independent from the view direction.
+   const gaze=(x,z,w)=>Math.exp(-((q.x-x)**2+(q.z-z)**2)/(w*w));
+   if(id===23){
+     yaw+=.77*gaze(110,-991,6)+.91*gaze(97.6,-991,4.1)-.78*gaze(110,-1018.9,6.3);
+     pitch+=.083*gaze(108,-1018,6)
+   }else if(id===24){
+     yaw-=1.076*gaze(16.7,-911.05,5.68)+.57*gaze(47,-959.59,8.65);
+     yaw+=.544*gaze(29,-943.21,6.52)+.66*gaze(75.654,-959.59,6.82)
+   }else if(id===25){
+     yaw-=.87*gaze(109.15,-958.7,6.3)+.74*gaze(121,-958.7,6.6)+.988*gaze(151,-958,6.57)+.736*gaze(161.65,-956,4.14);
+     pitch+=.168*gaze(113,-958.5,13)+.189*gaze(159,-956,11)
+   }else if(id===27){
+     yaw-=.862*gaze(89.751,-1026,5.42)+.795*gaze(91.6,-1065,6.882);
+     yaw+=.632*gaze(78.6,-1057.26,4.275);
+     pitch+=.164*gaze(78.821,-1056,6.129)+.136*gaze(91.667,-1065,7.82)
+   }else{
+     yaw-=.74*gaze(108,-991,8.34)+.973*gaze(174.84,-957.47,5.616);
+     pitch+=.157*gaze(161.71,-977.45,8.61)+.182*gaze(173,-957.4,8.33)
+   }
+ }
  if(id===0){
    pitch=.081+.301*Math.pow(clamp((t-.76)/.24,0,1),1.5)+.027*cos(t*PI*5);
    const dest=t<.176?0:t<.421?1:t<.642?92:t<.894?2:3;
@@ -219,7 +254,7 @@ function runTour(dt){
    const k=clamp((t-.92)/.08,0,1);
    pitch=lerp(q.pitch,.31,k);yaw=lerp(q.yaw,1.599,k)
  }else if(currentTrip.target){
-   const target=currentTrip.target,k=clamp(1-left/(id===21?9.83:id===22?12.83:6.45),0,1);
+   const target=currentTrip.target,k=clamp(1-left/(id===21?9.83:id===22?12.83:id>=24?9.52:6.45),0,1);
    pitch=lerp(pitch,target.pitch,k);
    yaw+=k*atan2(sin(target.yaw-yaw),cos(target.yaw-yaw))
  }
@@ -372,7 +407,7 @@ function drawScene(now){
  if(!indoors)refreshWater(now,env.quality,env.minutes+env.weather*2000+env.season*12000);
  if(!indoors)refreshStreet(now,mode==='walk'?env.quality:0,env.minutes+env.weather*2000+env.season*12000);
  compose(scene,env.quality>=2);
- if(track){track.shop=activeShop;track.orientation=[p.yaw,p.pitch];track.hall=indoors?{...indoors,room:library.current(indoors.f,p.x,p.z+433)}:null;track.size=[canvas.width,canvas.height];track.frames++;track.position=[p.x,p.y,p.z];track.mode=mode;track.quality=env.quality;track.time=env.minutes;track.jump=jump;track.lake=U.lakeOn.value;track.reflection=U.streetOn.value;track.clockHands=faceHands.length;track.flightIndex=flightIndex;track.destination=selected;track.trip=tour?currentTrip.name:null;track.travel=t;track.clearance=mode==='fly'?p.y-flight.top(p.x,p.z):null}
+ if(track){track.shop=doorViews[activeShop]?.id??-1;track.bay=doorViews===bayViews?activeShop:-1;track.orientation=[p.yaw,p.pitch];track.hall=indoors?{...indoors,room:library.current(indoors.f,p.x,p.z+433)}:null;track.size=[canvas.width,canvas.height];track.frames++;track.position=[p.x,p.y,p.z];track.mode=mode;track.quality=env.quality;track.time=env.minutes;track.jump=jump;track.lake=U.lakeOn.value;track.reflection=U.streetOn.value;track.clockHands=faceHands.length;track.flightIndex=flightIndex;track.destination=selected;track.trip=tour?currentTrip.name:null;track.travel=t;track.clearance=mode==='fly'?p.y-flight.top(p.x,p.z):null}
 }
 
 function updateShadow(){
@@ -484,8 +519,8 @@ function runFilter(){
  $('indexScroll').scrollTop=0;
  const streetOnly=first&&mapView.ids.size>0&&[...mapView.ids].every(i=>data.places[i].type==='小吃街');
  if(streetOnly&&!mapView.street){
-   mapView={...mapView,street:true,zoom:12,center:toNorth(83,-971)}
- }else if(!streetOnly&&mapView.street)mapView={...mapView,street:false,zoom:1,center:null};
+   mapView={...mapView,street:true,autoStreet:true}
+ }else if(!streetOnly&&mapView.street)mapView={...mapView,street:false,autoStreet:false,zoom:1,center:null};
  for(const b of all('#classes button'))b.setAttribute('aria-pressed',b.value===filter);
  redraw()
 }
@@ -742,8 +777,9 @@ function advance(dt){
        if(dx)tryStep(p.x+dx/count,p.z);
        if(dz)tryStep(p.x,p.z+dz/count)
      }else{
-       if(!blocked(p.x+dx/count,p.z))p.x+=dx/count;
-       if(!blocked(p.x,p.z+dz/count))p.z+=dz/count
+       const X=p.x+dx/count,Z=p.z+dz/count;
+       if(!blocked(X,p.z,topDeck(X,p.z)))p.x=X;
+       if(!blocked(p.x,Z,topDeck(p.x,Z)))p.z=Z
      }
    }
    if(activeShop>=0&&hypot(doorViews[activeShop].x-p.x,doorViews[activeShop].z-p.z)>3){
@@ -752,7 +788,7 @@ function advance(dt){
    if(!indoors&&$('dock').classList.contains('market')!==inMarket(p.x,p.z))storeControls();
    localStatus();
    if(!jump){p.y=lerp(p.y,height(p.x,p.z)+1.77,1-Math.exp(-dt*18));walkingEase=1}
-   if(selected>=500||selected!==-1&&hypot(data.places[selected].x-p.x,data.places[selected].z-p.z)>41){selected=-1;updateUI()}
+   if(selected>=500||selected!==-1&&activeShop<0&&hypot(data.places[selected].x-p.x,data.places[selected].z-p.z)>41){selected=-1;updateUI()}
  }
 }
 // The flight envelope is built from the same rooftop triangles as the GLB.
@@ -762,7 +798,7 @@ function frame(now){
  if(tour){runTour(dt);need=true}else advance(dt);
  sim(dt,now);
  if(!need){if(now-lastMap>110&&lastMap>0&&lastMap<lastInput){drawMini();lastMap=now}return}need=false;lastInput=now;
- if(mode==='fly'){p.x=clamp(p.x,-1810,1190);p.z=clamp(p.z,-1050,370);p.y=Math.max(flight.clearance(p.x,p.z),p.y)}
+ if(mode==='fly'){p.x=clamp(p.x,-1810,1190);p.z=clamp(p.z,-1082,370);p.y=Math.max(flight.clearance(p.x,p.z),p.y)}
  camera.fov=mode==='walk'?Math.max(walkFov,selected===3&&camera.aspect<.85&&walkFov>=58?78:0):lerp(Math.max(airLens,camera.aspect<1?67:48),overviewLens||60,clamp((p.y-470)/1030,0,1));camera.near=mode==='fly'?clamp((p.y-hill(p.x,p.z))*.006,.21,3.9):indoors?.041:.12;camera.updateProjectionMatrix();
  // Hold a minimum horizontal angle for close signs in portrait. Apply
  // scroll/pinch zoom relative to the fitted view, never changing position.
@@ -817,7 +853,8 @@ async function startScene(){
  if(track)track.rooms=Object.fromEntries(library.plan.spots.map(q=>[q.id,q.f]));
  data=JSON.parse(new TextDecoder().decode(raw));
  ({blocked,safe,test}=createCollision(data));
- doorViews=storeWalk(data.street);
+ doorViews=knownDoors=storeWalk(data.street);
+ bayViews=bayWalk(data.street,knownDoors);
  flight=airspace(data);journeys=excursions(data);
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',logarithmicDepthBuffer:true});
  renderer.setPixelRatio(pixelRatio());renderer.setSize(innerWidth,innerHeight,false);
@@ -844,12 +881,13 @@ async function startScene(){
     const id=params.get(key);
     return /^(0|[1-9][0-9]{0,3})$/.test(id)&&Number(id)<size?Number(id):-1
  }
- const shopId=viewParam('shop',doorViews.length);
+ const shopId=viewParam('shop',knownDoors.length),bayId=viewParam('bay',bayViews.length);
  const placeId=viewParam('place',data.places.length),shotId=viewParam('flight',views.length),journeyId=viewParam('walk',journeys.length);
  if(params.get('time')==='evening'){env.minutes=1080;lighting()}
  if(params.get('time')==='night'){env.minutes=1190;lighting()}
  if(params.has('room')&&hallCamera(params.get('room'))){}
- else if(shopId>=0)jumpStore(shopId);
+ else if(shopId>=0)jumpStore(shopId,knownDoors);
+ else if(bayId>=0)jumpStore(bayId,bayViews);
  else if(placeId>=0)go(placeId);
  else if(shotId>=0)viewAt(shotId);
  else if(journeyId>=0)startTrip(journeys[journeyId]);

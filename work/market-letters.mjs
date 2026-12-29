@@ -14,10 +14,10 @@ function inside(point,ps){
  }
  return hit
 }
-function paths(text){
+function paths(text,font){
  const canvas=createCanvas(220*text.length+72,270,SvgExportFlag.ConvertTextToPaths);
  const ctx=canvas.getContext('2d');
- ctx.font='bold 176px "SimHei","Microsoft YaHei",sans-serif';
+ ctx.font=font?'176px "'+font+'","KaiTi","Microsoft YaHei",sans-serif':'bold 176px "SimHei","Microsoft YaHei",sans-serif';
  ctx.fillText(text,20,202);
  const rings=[];
  for(const match of canvas.getContent().toString().matchAll(/<path [^>]*\bd="([^"]+)"/g)){
@@ -59,8 +59,8 @@ function paths(text){
  }
  return rings
 }
-export function relief(F,text,u,y,v,w,h,depth){
- const rings=paths(text);
+export function relief(F,text,u,y,v,w,h,depth,style={}){
+ const rings=paths(text,style.font);
  const tile=letterTile(),uv=[tile.u+tile.w*.5,tile.v+tile.h*.5];
  let low=new Vector2(Infinity,Infinity),high=new Vector2(-Infinity,-Infinity);
  for(const {pts} of rings)for(const p of pts){low.min(p);high.max(p)}
@@ -72,13 +72,13 @@ export function relief(F,text,u,y,v,w,h,depth){
        for(const ids of triangles){
           const tri=ids.map(i=>all[i]),area=ShapeUtils.area(tri);
           if(Math.abs(area)<.0001)continue;
-          face(tri.map(q=>point(q,1)),'#fff6e5',tile.tex,[uv,uv,uv],area<0)
+          face(tri.map(q=>point(q,1)),style.color||'#fff6e5',style.unlit?null:tile.tex,style.unlit?null:[uv,uv,uv],area<0)
        }
     }
     for(let i=0;i<pts.length;i++){
        const a=pts[i],b=pts[(i+1)%pts.length];
        if(a.distanceTo(b)<.015)continue;
-       face([point(a,0),point(b,0),point(b,1),point(a,1)],'#bca991',null,null,false,[.62,.62,.973,1])
+       face([point(a,0),point(b,0),point(b,1),point(a,1)],style.side||'#bca991',null,null,false,[.62,.62,.973,1])
     }
  }
 }

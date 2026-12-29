@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {Vector3} from 'three';
 import {geometryIndex} from './optical.mjs';
 import {levelAt} from './terrain.js';
+import {bayWalk,frontageRows} from './market-bays.js';
 import {storeWalk} from './market-doors.js';
 import {fromFront,booth,gableRow,returnRow} from './market-plan.js';
 const dir='../outputs/';
@@ -78,6 +79,14 @@ function sight(point,name,X,Y,Z){
  const clear=!obstacle&&t>0&&Math.abs(nx)<1&&Math.abs(ny)<1;
  views.push({point,name,nx:f(nx),ny:f(ny),clear,obstacle:obstacle?.[0],distance:obstacle?.[1]})
 }
+// Wide views must clear the parked row; store cameras separately verify
+// the edges of the plaques from the narrow sidewalk.
+for(const b of d.street.bays.filter(t=>t.name&&(t.row==='公寓B南排'||t.row==='公寓B东排'))){
+ const east=b.row==='公寓B东排';
+ const offset=b.name==='造型（残字）'?b.width*.22:0;
+ const [x,z]=b.xz,s=Math.sin(b.a),c=Math.cos(b.a);
+ sight(east?226:225,b.name,x+.602*s+offset*c,3.485,z+.602*c-offset*s)
+}
 let edge=0;
 for(let [i,q] of fronts.entries()){
  const [x,z]=fromFront(edge+q.width/2,.515);
@@ -134,16 +143,28 @@ for(const row of d.street.kiosks)for(const i of Object.keys(row.titles)){
 // the visible lettering region only (the Mango fragment sits at left).
 const returnChecks=[];
 const surfaces={
+ '造型（残字）':[.516,3.448,.157,.222,.182],
+ '双面空铺':[.439,3.552,.363,-.042,.196],
+ '美甲（残字）':[.535,3.429,.297,0,.141],
+ 'B座入口':[.558,3.417,.298,0,.175],
  '庆客隆':[.594,7.451,.371,0,.318],
  '京华眼镜':[.464,3.605,.29,.064], '幸运咖':[.473,3.599,.293,.039],
  '原浆啤酒':[.472,3.685,.302], '芒果（残字）':[.469,3.609,.133,-.213],
  '益禾堂':[.278,2.937,.257], '济南大包':[.27,2.941,.252],
  '悦强超市':[.27,2.969,.238], '好时光美食广场':[.388,3.416,.314],
  '可临宁':[.361,3.333,.342], '南京灌汤包':[.402,3.038,.251,-.159],
- '烧烤大排档':[.343,3.1,.244,.088]
+ '烧烤大排档':[.343,3.1,.244,.088],
+ '九号台球棋牌':[.514,4.975,.363,.02,.242],
+ '烧烤广场':[.332,3.777,.225,.113,.313],
+ '人间烟火 烧烤':[.334,3.822,.383,-.006,.302],
+ '脆皮烤肠':[.384,.697,.389,0,.213],
+ '水果车':[.499,1.103,.321,0,.098],
+ '保温桶长桌':[.314,1.06,.404,0,.133],
+ '紫色手推车':[.421,.677,.328,0,.204],
+ '年糕':[-.193,2.605,.123,-.283,.214]
 };
 for(const [name,[depth,y,r,centre=0,span=.151]] of Object.entries(surfaces)){
-  const b=d.street.bays.find(t=>t.name===name),q=doors.find(t=>t.name===name);
+  const b=[...d.street.bays,...d.street.vendors].find(t=>t.name===name),q=doors.find(t=>t.name===name);
   const {x,z}=q,origin=new Vector3(x,levelAt(d,x,z)+1.77,z);
   for(let j=0;j<8;j++)check(x+.204*Math.cos(j*Math.PI/4),z+.204*Math.sin(j*Math.PI/4),levelAt(d,x,z),name);
   for(const f of [-r,0,r])for(const dy of [-span,0,span]){
@@ -162,15 +183,47 @@ for(const [name,[depth,y,r,centre=0,span=.151]] of Object.entries(surfaces)){
 const sampled=new Set([...returnChecks,...doorChecks,...counterChecks,...signs].map(x=>x.name));
 sampled.add('冰糖葫芦'); // Both faces exercised from P206 above.
 assert.deepEqual([...sampled].sort(),doors.map(q=>q.name).sort());
-const summary={views,doorChecks,counterChecks,returnChecks,probes:count,pathCount:paths.length,paths,alongEaves,probeWidth:.38,probeHeight:1.92,problems,signs};
+// A model slot can have an unlettered shutter rather than a sign.
+// Check three target points just clear of its front. The red notice and
+// the shallow canopy above the shutters have different mounting heights.
+const bayChecks=[],modules=frontageRows(d.street);
+for(const q of bayWalk(d.street,doors)){
+ if(!q.lens)continue;
+ const b=modules.get(q.section)[q.slot-1],{width,a,xz}=b;
+ const {x,z}=q,base=levelAt(d,x,z),eye=new Vector3(x,base+1.77,z);
+ const cam='K'+String(q.lens).padStart(3,'0');
+ check(x,z,base,cam);
+ for(let i=0;i<8;i++)check(x+.197*Math.cos(i*Math.PI/4),z+.197*Math.sin(i*Math.PI/4),base,cam);
+ const [Y,depth]=({
+   '公寓南面':[3.481,.491],'天和公寓沿街':[3.701,.497],
+   '八号楼南面':[5.051,.598],'七号楼南面':[3.521,.482],
+   '后巷西口':[2.94,.307],'八号楼后巷':[2.954,.312],
+   '九号楼南面':[4.964,.649],'公寓A北排':[3.371,.561],
+   '公寓B东排':[3.444,.585],'公寓B南排':[3.431,.561],
+   '街口西亭':[1.679,.254],'横街公寓侧':[2.13,.311]
+ })[q.section]||[2.883,.231];
+ const U=new Vector3(Math.sin(q.yaw)*Math.cos(q.pitch),Math.sin(q.pitch),-Math.cos(q.yaw)*Math.cos(q.pitch));
+ const H=new Vector3(Math.cos(q.yaw),0,Math.sin(q.yaw)),V=H.clone().cross(U);
+ for(const u of [-.29,0,.29]){
+   const offset=u*width;
+   const target=new Vector3(xz[0]+Math.sin(a)*depth+offset*Math.cos(a),Y,xz[1]+Math.cos(a)*depth-offset*Math.sin(a));
+   const delta=target.sub(eye),t=delta.dot(U)*Math.tan(q.fov*Math.PI/360);
+   const inFrame=t>0&&Math.abs(delta.dot(H))<t*16/9&&Math.abs(delta.dot(V))<t;
+   const hit=cast(eye,delta.clone().normalize(),delta.length(),objects);
+   bayChecks.push({cam,u,clear:inFrame&&!hit,inFrame,occluder:hit?.[0],distance:hit?.[1],toTarget:f(delta.length())})
+ }
+}
+const summary={views,doorChecks,counterChecks,returnChecks,bayChecks,probes:count,pathCount:paths.length,paths,alongEaves,probeWidth:.38,probeHeight:1.92,problems,signs};
 writeFileSync(dir+'小吃街净空检查.json',JSON.stringify(summary,null,2)+'\n');
 console.log({blockedViews:views.filter(v=>!v.clear),count,alongEaves,hits:problems.length,examples:problems.slice(0,3),signs:signs.filter(v=>!v.clear)});
 console.log('West lettering',doorChecks.length,'obstructions',doorChecks.filter(a=>!a.clear).slice(0,4));
 console.log('Counter lettering',counterChecks.length,'obstructions',counterChecks.filter(a=>!a.clear).slice(0,8));
 console.log('Return street lettering',returnChecks.length,'obstructions',returnChecks.filter(a=>!a.clear).slice(0,5));
-assert(returnChecks.length===108&&returnChecks.every(a=>a.clear),'Obstructed return sign');
+assert(returnChecks.length===216&&returnChecks.every(a=>a.clear),'Obstructed return sign');
 assert(counterChecks.length===135&&counterChecks.every(a=>a.clear),'Obstructed serving window sign');
 assert(doorChecks.length===324&&doorChecks.every(a=>a.clear),'Obstructed west fascia');
+console.log('Additional optical probes',bayChecks.length,'obstructions',bayChecks.filter(a=>!a.clear).slice(0,6));
+assert(bayChecks.length===270&&bayChecks.every(q=>q.clear),'Bay not visible from audit pose');
 assert.equal(problems.length,0,'Street obstacle in walking space');
 assert(signs.length===8&&signs.every(a=>a.clear),'Fascia blocked from lane centre');
-assert(views.length===39&&views.every(v=>v.clear),'Named shop not visible from its main camera');
+assert(views.length===43&&views.every(v=>v.clear),'Named shop not visible from its main camera');

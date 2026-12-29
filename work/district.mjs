@@ -188,7 +188,7 @@ function skyline(data,all,seen,streets,blocks,tree){
    group(detected?'周边／屋顶推演':'周边／沿街建筑');
    let roof=plant?pick(['#bac1bf','#93a7ac','#7f989e','#799db3','#567da2','#b9bcaf']):home?pick(['#ac7967','#b19783','#a8aba5','#a38378']):pick(['#b7b7af','#959fa0','#b5b5a8']);
    let wall=plant?pick(['#b8bfc2','#cbc9b8','#a8b9c7','#ced3d6']):home?pick(['#d2bab1','#dcd2bb','#d4cbbf','#caaea0']):'#c8cbd0';
-   if(!detected&&marketIds.has(q.id)||detected&&x>36&&x<150&&z< -944&&z> -1030)continue;
+   if(!detected&&marketIds.has(q.id)||detected&&x>36&&x<150&&z< -944&&(z> -1030||x<93&&z> -1160))continue;
    const top=high+h;
    poly(p,top,roof);
    for(let j=0;j<p.length;j++){

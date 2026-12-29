@@ -9,7 +9,7 @@ import {storeWalk,previousShops} from './market-doors.js';
 import {createCollision} from './collision.js';
 const data=JSON.parse(readFileSync('modeldata.json'));
 const shops=storeWalk(data.street),{test}=createCollision(data);
-assert.equal(shops.length,48);
+assert.equal(shops.length,60);
 assert.deepEqual(shops.slice(0,22).map(q=>q.name),previousShops);
 const tour=[...shops].sort((a,b)=>a.rank-b.rank);
 assert.equal(tour[0].id,0);
@@ -40,6 +40,7 @@ try{
     const st=await read(),q=shops[i];
     assert.equal(st.mode,'walk');assert.equal(st.destination,q.place);
     assert.equal(await tab.locator('#location').textContent(),q.name);
+    assert.equal(await tab.locator('#placeLabel').textContent(),'S'+String(i+1).padStart(3,'0'));
     assert(Math.hypot(st.position[0]-q.x,st.position[2]-q.z)<.01,q.name);
     assert(Math.hypot(st.orientation[0]-q.yaw,st.orientation[1]-q.pitch)<.001,q.name+' lens');
     return st
@@ -57,7 +58,7 @@ try{
     const i=q.id;
     if(rank>0)await key('BracketRight');
     const st=await wait(i);assert.equal(st.time,555);
-    if([21,22,25,28,32,34,41,45,46,47].includes(i)){
+    if([21,22,25,28,32,34,41,45,46,47,48,49,50,51,52,53,54,55].includes(i)){
        await key('u');await key('h');
        await tab.waitForTimeout(125);assert((await tab.locator('#refSeen').textContent()).includes(q.name));
        assert((await tab.locator('#refLinks a').count())>0);
@@ -73,7 +74,7 @@ try{
  await tab.locator('#leaveStore').click();assert(await tab.locator('#openStore').isVisible());
  await tab.locator('#openStore').click();await wait(0);
  await snap('phone0');
- const phoneList=[45,3,8,9,11,12,13,14,16,20,21,22,23,25,26,27,28,31,33,38,40,43,46,47];
+ const phoneList=[45,3,8,9,11,12,13,14,16,20,21,22,23,25,26,27,28,31,33,38,40,43,46,47,48,49,50,51,52,53,54,55,56,57,58,59];
  for(const q of tour.slice(1)){
     await key('BracketRight');await wait(q.id);
     if(phoneList.includes(q.id))await snap('phone'+q.id)

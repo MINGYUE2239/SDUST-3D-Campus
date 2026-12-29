@@ -22,7 +22,7 @@ function tile(m,bag,a,b){
 const weights=t=>[(1-t)**3/6,(4-6*t*t+3*t*t*t)/6,(1+3*t+3*t*t-3*t*t*t)/6,t*t*t/6];
 export function pavingHeight(data,x,z){
  const m=data.paving;
- if(!m||x< -1850||x>1240||z< -1050||z>425)return 0;
+ if(!m||x< -1850||x>1240||z< -1104||z>425)return 0;
  let bag=cache.get(m);
  if(!bag)cache.set(m,bag=new Map());
  const u=x/unit,v=z/unit,l=Math.floor(u),t=Math.floor(v);

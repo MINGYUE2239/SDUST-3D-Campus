@@ -1,6 +1,7 @@
 // Local campus plan, rotated back to true north for both map views.
 import {grade} from './terrain.js';
 import {bridges} from './river.js';
+import {crossings,crossBar,uRail} from './market-plan.js';
 const contours=[];
 const N = .1921, C = Math.cos(N), S = Math.sin(N);
 export const toNorth = (x, z) => [C*x + S*z, -S*x + C*z];
@@ -150,7 +151,31 @@ function drawBase(g,data,x,z,k,w,h,ratio,large) {
     g.restore();
   }
   if(data.street){
-    const {rings,kiosks,paths}=data.street;
+    const {rings,kiosks,paths,road,subway:S,vendors=[]}=data.street;
+    if(k>.36&&road){
+      // Use the same roadway, pedestrian crossings and stair mouths as the
+      // 3D scene. The thin dashed segment below indicates the lower level.
+      g.save();g.lineCap='butt';
+      const t=(road.north+road.south)/2;
+      line({p:[[-59,t],[245,t]]},'#d7d5cb',road.south-road.north);
+      line({p:[[road.branch,road.north+.3],[road.branch,-979]]},'#d7d5cb',29.42);
+      line({p:[[90.96,-952],[90.96,-1078]]},'#fbf7ea',15.72);
+      line({p:[[38.1,-1045.7],[93,-1045.7]]},'#fbf7ea',25.9);
+      if(k>.94){
+        line({p:uRail},'#45818d',Math.max(.36,px));
+        for(const cross of crossings)for(let i=0;i<cross.n;i++){
+           const {x,z,width,t,angle}=crossBar(cross,i),h=width/2;
+           const p=[-1,1].map(s=>[x+s*h*Math.sin(angle),z+s*h*Math.cos(angle)]);
+           line({p},'#fffef9',t)
+        }
+        for(const [end,z] of [[S.start,S.south],[S.end,S.north]]){
+           line({p:[[end,z],[S.x,z]]},'#75a5a6',S.width+1.12);
+           line({p:[[end,z],[S.x,z]]},'#c1d6d2',S.width)
+        }
+        for(const {xz:[x,z],width} of vendors)disk(g,x,z,Math.max(.77*px,width*.46),'#b15137')
+      }
+      g.restore()
+    }
     for(let p of rings)polygon(g,{p},'#c9a68f','#fff7e9',.71*px);
     if(k>.47)for(let {start:[a,b],a:r,width,depth,style} of kiosks){
        const c=Math.cos(r),s=Math.sin(r);
@@ -312,9 +337,17 @@ export function drawMap(canvas,data,player,large=false,view=null) {
   if(canvas.width!==width)canvas.width=width;
   if(canvas.height!==height)canvas.height=height;
   let state=cache.get(canvas);
-  if(!state||state.data!==data||state.large!==large||state.w!==w||state.h!==h||state.ratio!==ratio||state.zoom!==view?.zoom){
-    const [l,t,r,b]=bounds((data.street?data.boundary.concat([[61,-1051],[148,-1044]]):data.boundary).map(p=>toNorth(...p)));
-    const k=large?(view?.zoom||1)*Math.min((w-Math.min(70,w*.115))/(r-l),(h-Math.min(72,h*.15))/(b-t)):w/480;
+  if(!state||state.data!==data||state.large!==large||state.w!==w||state.h!==h||state.ratio!==ratio||state.zoom!==view?.zoom||view?.autoStreet){
+    const [l,t,r,b]=bounds((data.street?data.boundary.concat([[61,-1084],[151,-1049]]):data.boundary).map(p=>toNorth(...p)));
+    const scale=Math.min((w-Math.min(70,w*.115))/(r-l),(h-Math.min(72,h*.15))/(b-t));
+    if(large&&view?.autoStreet){
+      const markers=data.places.filter(q=>q.type==='小吃街').map(q=>toNorth(q.x,q.z));
+      const [a,c,d,e]=bounds(markers);
+      view.zoom=Math.min(12,Math.max(1,Math.min((w-66)/(d-a),(h-70)/(e-c))/scale));
+      view.center=[(a+d)*.5,(c+e)*.5];
+      view.autoStreet=false
+    }
+    const k=large?(view?.zoom||1)*scale:w/480;
     const layer=document.createElement('canvas');
     const bw=large?w:Math.ceil(w*2.2),bh=large?h:Math.ceil(h*2.3);
     layer.width=Math.round(bw*ratio);layer.height=Math.round(bh*ratio);

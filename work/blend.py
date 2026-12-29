@@ -136,6 +136,12 @@ if street:
         if len(bits) >= 3 and bits[0] == '北门小吃街' and bits[2] != '镀膜玻璃':
             groups.setdefault(bits[1], set()).add(bits[2])
     for part, names in groups.items():
+        if part == '流动摊':
+            carts = {u['name']: u for u in units if u['kind'] == '流动摊'}
+            assert set(carts) == names
+            for key in names:
+                by_piece[part, key] = carts[key]
+            continue
         line = [u for u in units if u['row'] == aliases.get(part, part)]
         assert len(line) == len(names), (part, len(line), len(names))
         for key, u in zip(sorted(names), line):
@@ -145,8 +151,10 @@ if street:
 
 
 def street_info(obj, unit):
+    obj['格位类型'] = unit['kind']
     obj['核对表街段'] = unit['row']
     obj['核对表格位'] = unit['slot']
+    obj['网页逐格'] = '?bay=' + str(unit['bay'])
     obj['模型面宽米'] = unit['width']
     obj['沿排顺序'] = unit['angle']
     obj['相邻格位'] = unit['from'] + ' ← 本格 → ' + unit['to']
@@ -187,6 +195,10 @@ for obj in originals:
             obj['网页店招'] = '?shop=' + str(q['shop'])
             obj['依据视点'] = q['sourcePlace']
             street_info(obj, by_shop[q['shop']])
+        if q['kind'] == '格位':
+            path += '/' + q['section']
+            obj['依据视点'] = q['sourcePlace']
+            street_info(obj, units[q['bay']])
         if q['kind'] == '馆内':
             obj['楼层'] = q['floor']
             obj['室内点位'] = q['room']
@@ -535,7 +547,10 @@ if not street:
         folder(library_floor(1) + '/01F · 室内布光').objects.link(light)
 if street_parts:
     # Local falloff keeps the underground lighting inside the tunnel.
-    for i, (x, z) in enumerate([(64.4, 911.4+j*5.04) for j in range(8)] + [(60.4, 910.94), (68.4, 946.4)]):
+    raw = (base.parent / 'work' / 'modeldata.json').read_text(encoding='utf-8')
+    corridor = json.loads(raw)['street']
+    del raw
+    for i, (x, y, z) in enumerate(corridor['passageLights']):
         light_data = bpy.data.lights.new(f'地道漫射 {i+1:02d}', 'AREA')
         light_data.shape = 'RECTANGLE'
         light_data.size, light_data.size_y = 4.2, 3.8
@@ -545,12 +560,12 @@ if street_parts:
         light_data.use_shadow = False
         light_data.specular_factor = .17
         obj = bpy.data.objects.new(light_data.name, light_data)
-        obj.location = (x, z, -1.975)
+        obj.location = (x, -z, y)
         folder('41 · 北门小吃街/地道布光').objects.link(obj)
     if street:
         scene['场景说明'] = '独立街区，世界坐标与校园一致。米制。门宽及摊位位置为照片推估。'
         scene['可编辑门面数'] = len({(o.get('分区'), o.get('门面')) for o in scene.objects if o.get('门面')})
-        for i in range(192, 213):
+        for i in range(192, 228):
             cam = next(o for o in scene.objects if o.type == 'CAMERA' and o.name.startswith('P%03d' % i))
             cam['快捷检索'] = '北门小吃街'
 bpy.ops.object.select_all(action='DESELECT')
@@ -604,13 +619,15 @@ if street_parts:
 场景按米制建模。世界坐标与校区一致。X 向东，Y 沿校区中轴向北，Z 向上。
 在“41 · 北门小吃街”中可切换各排门面、摊位、地道和街巷设施。
 在独立街区工程内，展开各排集合即可分别选择每家店面和摊位。公用招牌图集已打包。
-F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。P192 至 P212 为步行镜头。
-独立街区工程内另有 S001 至 S048，编号与网页的 shop 参数相差 1。S029 是八号楼西山墙的旭日小香锅。
-在独立街区选中门面或店招镜头，可在物体自定义属性中查看核对表格位、相邻关系和来源。
+F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。F050 至 F052 从同一位置看校门、路口和地道。F053 为公寓北街。P192 至 P227 为步行镜头。
+独立街区工程内另有 S001 至 S060，编号与网页的 shop 参数相差 1。S029 是八号楼西山墙的旭日小香锅。
+在独立街区选中门面或相机，自定义属性里可查格位、相邻关系、参考链接和网页逐格参数。
+K001 至 K090 对应 88 个待核格和 2 个转角侧面。K004 是友客南侧，K038 是空铺东侧。
 例如公寓原有 05 号结构跨的 05A 和 05B 是两个门面，对应核对表第 5、6 格。
 选中镜头后按 Ctrl 与小键盘 0 切换活动相机。小键盘 0 可在相机和透视视图之间切换。
 地道的楼梯、店面进深、部分门宽、招牌字形、移动摊位和数量按多时点实景估计。
-正新鸡排招牌间宽度约 3.05 米，挂牌为 4 米。九号楼、东段摊棚按街拍和全景作背景推估。
+正新鸡排招牌间宽度约 3.05 米，挂牌为 4 米。九号楼转角按 2026 年 7 月视频定位，南排后续门面分隔为估计。
+北口 5 个流动摊的招牌、位置与朝向只代表照片中的时刻。钢拱与路障参考连棚入口的同一段实拍。
 仅供虚拟参观，不能当作实测图纸或当前商户名录。
 公开参考
 学校云浏览  https://yyl.sdust.edu.cn/
@@ -619,6 +636,8 @@ F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。P192 至 P2
 条纹棚图集  https://www.douyin.com/video/7473361539278359865
 三路实走  https://www.bilibili.com/video/BV1SNHseAEtM/ （2024 年发布，店铺可能已更换）
 北门地道  https://news.sdust.edu.cn/info/1158/81934.htm
+九号楼街口  https://www.bilibili.com/video/BV1JgTa63EzW/?t=1
+地道规划  https://epaper.qingdaonews.com/qdrb/html/2022-05/14/content_18544_6128743.htm
 地图数据 © OpenStreetMap contributors，ODbL 1.0  https://www.openstreetmap.org/copyright
 天空贴图 Kloofendal 48d Partly Cloudy，Greg Zaal 和 Jarod Guest，Poly Haven CC0
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky

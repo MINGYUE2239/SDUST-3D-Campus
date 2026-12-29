@@ -93,17 +93,26 @@ export function lowerShop(A,j,w){
  }else if(j===2){
     print(A,'黄门眉',0,3.617,.46,w-.161,.991,'#e4b141',(g,W)=>{
        for(let s of [-1,1]){
-         let x=W*.226+s*39;
-         disc(g,'#896335',x,93,48);disc(g,cream,x,93,43);
-         disc(g,'#644231',x+15*s,90,17);
-         disc(g,'#d7a241',x+15*s,90,11)
+          const x=W*.206+s*37,y=99+s*6;
+          disc(g,'#553925',x,y,45,56);disc(g,cream,x,y+9,39,39);
+          disc(g,'#3d3128',x,y-26,36,26);
+          for(let t of [-1,1]){
+            disc(g,'#453529',x+t*13,y+7,4,5.2);
+            disc(g,'#e9a273',x+t*19,y+16,6.5,3.8)
+          }
+          dash(g,'#654425',3,[x-7,y+21],[x,y+24],[x+10,y+18]);
        }
+       // Retain only colour breaks of the obscured wordmark.
        for(let k=0;k<4;k++){
-          let x=W*(.428+k*.127),y=101+Math.sin(4*k)*12;
-          g.beginPath();g.arc(x,y,24,PI,0);g.lineTo(x+20,y+12);g.lineTo(x-20,y+12);g.fillStyle='#704324';g.fill();
-          dash(g,cream,5,[x-20,y+22],[x+20,y+22])
+          let x=W*(.451+k*.134),y=101+Math.sin(4*k)*12;
+          for(let j=0;j<2;j++){
+            const c=j?'#f3e4cd':'#60442e';
+            dash(g,c,j?11:19,[x-27,y-14],[x+7,y-36],[x+21,y-7],[x-8,y+27]);
+            dash(g,c,j?8:15,[x-20,y+9],[x+25,y+15])
+          }
        }
-    },164,false)
+       fill(g,'#6e4d2c',W*.753,166,W*.19,3.6)
+    },221,false)
  }else if(j===8){
     lightBox(A,0,3.651,.471,w-.15,1.107,'#24644c','阿水绿牌',lines(['阿水大杯茶',.5,.36,.762,.484],['A SHUI TEA',.5,.796,.42,.123,cream,'Arial']));
     glassFrost(A,w,5,'#949c72',1.07);

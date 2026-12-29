@@ -59,7 +59,11 @@ export function horizon(x,z){
  const offset=max(-1830-x,x-1220,-1024-z,z-400);
  if(offset<=0)return grade(x,z);
  const distant=sample(ridge,x,z)-30;
- const blend=S(0,560,offset);
+ // Keep the mapped north street on its own survey datum. The former
+ // -1024 edge bent the B facade and moved the paving away from the walk
+ // plane. Fade the regional height field back in beyond the district.
+ const precinct=z< -1024?S(-1290,-1174,z)*S(-126,-49,x)*(1-S(195,286,x)):0;
+ const blend=S(0,560,offset)*(1-precinct);
  return blend===1?distant:lerp(grade(x,z),distant,blend)
 }
 // Flat platforms with stair runs; direction is explicitly tagged for side entries.
@@ -132,9 +136,9 @@ export function trailLevel(data,x,z,h){
  }
  return best
 }
-export function levelAt(data,x,z){
- if(data.street&&z<-905&&x>40&&x<148){
-    const h=marketFloor(x,z);if(h!==undefined)return h
+export function levelAt(data,x,z,above=false){
+ if(data.street&&z<-902&&x>27&&x<148){
+    const h=marketFloor(x,z,above);if(h!==undefined)return h
  }
  // A 40 cm paving raster cannot resolve the 32 cm stepping stones.
  // Keep their own top level over the short joints, then ease into the

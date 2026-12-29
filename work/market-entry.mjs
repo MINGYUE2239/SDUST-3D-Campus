@@ -1,5 +1,5 @@
 // Packed with the full campus. Default entry can travel as one offline
-// file. Its ordinary ?place, ?walk, ?flight, ?shop and ?room links take priority.
+// file. Its ordinary ?place, ?walk, ?flight, ?shop, ?bay and ?room links take priority.
 import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import assert from 'node:assert/strict';
 const dir='../outputs/';

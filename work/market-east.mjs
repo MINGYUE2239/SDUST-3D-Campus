@@ -1,9 +1,10 @@
-// The oblique shop photograph ends on the dark, vertical 九号 panel.
-// Keep that neighbouring building in the same coordinate frame as the
-// district footprint. Its indistinct shop names are deliberately omitted.
+// The corner in the shop photograph is also visible during the July turn,
+// which separates both sides of the covered lane from the south elevation.
+import {parkedRow} from './market-parked.mjs';
+import {southNine,shedWalk} from './market-nine.mjs';
 import {group,PI,face,tone} from './mesh.mjs';
 import {seeded} from './site-kit.mjs';
-import {print,glyph} from './market-print.mjs';
+import {cable} from './market-props.mjs';
 import {ac,parked,shutter,iron,graphite,tin,foam,steel} from './market-props.mjs';
 const brick='北街 · 细条红砖',plaster='北街 · 浅色外墙';
 function smallWindow(F,x,h,w=1.42,t=1.985){
@@ -34,26 +35,35 @@ function lower(F,u,w,colour,shut){
  A.b(0,2.836,.294,w,.054,.613,'#433935');
  for(let j of [-1,1])A.b(j*(w*.5-.121),3.558,.421,.035,1.273,.025,tone(colour,.73))
 }
-function shadedFront(F,L){
+function shadedFront(F,L,data){
  F.plane(L/2,7.281,.036,L,6.142,brick,'#f3ded1',L*.366,2.14);
- const pitch=(L-2.66)/10;
+ const pitch=(L-6.652)/10;
  for(let k=0;k<10;k++){
-   const x=1.33+pitch*(k+.5);
+   const x=5.801+pitch*(k+.5);
    F.b(x,6.457,.071,pitch-.087,4.259,.125,'#343b43');
+   F.b(x,7.995,.258,pitch-.093,.141,.073,'#202228');
    for(let j=-1;j<=1;j++){
       F.g(x+j*pitch*.267,6.537,.173,pitch*.261,2.716,.043,k%3===1?'#485960':'#40555d');
       F.b(x+j*pitch*.267,6.531,.234,pitch*.257,.054,.051,k%2?tin:iron)
    }
    F.b(x-pitch*.487,6.474,.144,.791,4.288,.205,'#c2c5be');
    F.b(x-pitch*.487,6.312,.265,.162,4.021,.042,iron);
-   if(k%2===0||k===3)ac(F,x-pitch*.487,5.08,.332,1,false);
+   if(k%2===0||k===3){
+      ac(F,x-pitch*.487,6.071,.382,.951,false);
+      cable(F,[x-pitch*.487,5.894,.472],[x-pitch*.487+.721,6.017,.305],.254,.018,iron,7)
+   }
  }
  F.b(L/2,4.334,.312,L,.198,.709,'#c5bfb4');
- F.b(L/2,8.811,.607,L-.99,.135,1.341,'#ece6da');
+ F.b(L/2+.709,8.811,.647,L-1.604,.075,1.393,'#514f4e');
+ // Dark returns around the two-storey entrance over the corner shop.
+ F.b(4.812,7.043,.152,.291,3.277,.214,'#443a39');
+ F.b(5.666,7.316,.192,1.371,1.745,.273,'#30333b');
+ for(let h of [6.665,7.654])F.b(5.611,h,.328,1.166,.041,.046,steel);
+ F.b(2.812,6.824,.144,1.969,.819,.119,'#583c39');
+ for(let h of [6.748,6.944])F.b(2.812,h,.215,1.761,.11,.046,'#82756c');
  F.b(L/2,8.731,1.262,L-.96,.043,.06,tin);
- for(let j=0;j<39;j++)F.b(.853+j*(L-1.666)/38,8.721,.594,.098,.085,1.313,foam);
- const swatches=['#323834','#ccb887','#815042','#aba79b','#635e52','#916858','#724838','#68504c','#d0c4b6','#317797','#dea832','#92342e'];
- for(let k=0;k<swatches.length;k++)lower(F,L*(k+.5)/swatches.length,L/swatches.length,swatches[k],k===4||k===7)
+ for(let j=0;j<39;j++)F.b(1.583+j*(L-1.777)/38,8.721,.647,.169,.091,1.396,foam);
+ southNine(F,L,data,lower);
 }
 function tanks(F,L){
  // Sloping banks of dark receivers under light horizontal header tanks.
@@ -70,38 +80,33 @@ function tanks(F,L){
  }
 }
 function westFacade(A,D){
- A.plane(D/2,5.237,.053,D,10.251,plaster,'#faf8ee',5,2);
+ A.plane(D/2,5.237,.053,D,10.251,plaster,'#d5dfd3',5,2);
  for(let j=0;j<6;j++){
    const u=2.37+j*(D-5.744)/5;
-   smallWindow(A,u,5.472,j===0?1.881:1.353,1.823);
-   smallWindow(A,u,8.178,j===0?1.881:1.353,1.823);
-   if(j===1||j===4)ac(A,u+.774,6.903,.264,.851)
+   smallWindow(A,u,4.992,j===0?1.881:1.353,1.823);
+   smallWindow(A,u,7.09,j===0?1.881:1.353,1.823);
+   for(let y of [4.992,7.09]){
+      for(let k of [-1,1])A.b(u+.416*k,y,.256,.017,1.806,.022,'#bfc4c7');
+      for(let j=-2;j<=2;j++)A.b(u,y+j*.278,.247,1.337,.025,.016,'#d2d6d5')
+   }
+   A.b(u,6.123,.347,j===0?2.1:1.579,.117,.29,'#b16a55');
+   A.b(u,4.462,.347,j===0?2.1:1.579,.117,.29,'#b16a55')
+   if(j===1||j===4)ac(A,u+.854,7.166,.299,.887)
  }
  A.b(D*.451,6.982,.188,.103,6.746,.137,iron);
  A.b(D*.433,4.326,.189,1.142,.069,.193,iron);
  for(let j=0;j<4;j++)lower(A,(j+.5)*D/4,D/4,['#ad9f85','#e0d6c7','#c6786a','#398467'][j],j<2);
- A.b(D-1.15,8.036,.367,2.021,4.116,.447,'#243348');
- print(A,'九号楼竖牌',D-1.149,8.029,.6,1.948,3.951,'#2b384e',(g,w)=>{
-    glyph(g,'九',w/2,45,w*.669,57,foam,'STKaiti');glyph(g,'号',w/2,113,w*.651,57,foam,'STKaiti');
-    g.fillStyle='#af9b62';g.fillRect(0,157,w,41);
-    g.fillStyle='#bdc3c8';g.fillRect(.23*w,149,.54*w,2.1)
- },287,false)
-}
-function streetArch(A){
- // A red arch is visible in the panorama. Position and radius are estimates.
- const x=4.91,rad=4.273;
- for(let s of [-1,1]){
-   A.disc(x+s*rad,1.149,0,.316,.305,2.035,'#bd2a29',10);
-   A.block(x+s*rad,0,.613,.613);
-   A.b(x+s*rad,.325,0,.856,.337,.923,'#813333')
+ ac(A,D-4.63,5.851,.312,.903);
+ for(let u of [D-7.137,D-9.332,D-15.119,D-21.163]){
+   A.disc(u,6.734,.356,.118,.118,7.353,'#c5cecd',9);
+   for(let y of [4.381,7.33,9.824,10.276])A.disc(u,y,.356,.142,.142,.093,iron,9);
+   A.link([u,10.381,.346],[u,10.562,.255],.125,'#d0d2cb',9);
+   A.link([u,10.549,.254],[u,10.549,-.316],.122,'#c6cdca',9)
  }
- let p=[x+rad,2.166,0];
- for(let i=1;i<=23;i++){
-   const a=PI*i/23,h=[x+rad*Math.cos(a),2.166+3.416*Math.sin(a),0];
-   A.link(p,h,.314,i%5?'#c83c39':'#bd342d',11);p=h
- }
+ cable(A,[D-5.344,10.29,.214],[D-5.824,8.078,.238],.971,.024,iron,9);
+ cable(A,[1.16,6.813,.342],[D-.185,6.647,.269],1.15,.014,graphite,19);
 }
-export function eastBackdrop(G,p,blocks){
+export function eastBackdrop(G,p,blocks,data){
  const [[x,z],[X,Z],[a,b]]=p,L=Math.hypot(X-x,Z-z),D=Math.hypot(X-a,Z-b),turn=-Math.atan2(Z-z,X-x);
  const F=G.sub(x,z,turn),A=F.sub(0,-D,-PI/2);
  group('北门小吃街／九号楼街口');
@@ -110,20 +115,17 @@ export function eastBackdrop(G,p,blocks){
  F.b(L/2,10.058,-D/2,L-.12,.166,D-.216,'#93918b');
  for(let u of [0,L])F.b(u,10.221,-D/2,.142,.378,D,foam);
  for(let v of [0,-D])F.b(L/2,10.21,v,L,.403,.152,foam);
- shadedFront(F,L);westFacade(A,D);tanks(F,L);
+ shadedFront(F,L,data);westFacade(A,D);tanks(F,L);
  const back=F.sub(L,-D,PI),far=F.sub(L,0,PI/2);
  for(let i=0;i<11;i++)smallWindow(back,(i+.536)*L/11,7.187,2.665,2.32);
  for(let i=0;i<6;i++)smallWindow(far,(i+.478)*D/6,7.181,1.754,2.224);
  group('北门小吃街／九号楼前街');
- streetArch(F.sub(18.17,10.316,PI/2));
+ // The old panorama includes a red inflatable arch. It is absent in
+ // the later view along this road. Keep only the steelwork over the lane.
  G.paving(202.824,-973.652,80.584,42.542,.131,'#787879','沥青',5.935);
  G.paving(166.112,-973.403,10.635,42.976,.148,'#6a6b6f','沥青',5.29);
  G.paving(197.604,-957.418,94.381,10.241,.143,'#656365','沥青',4.45);
- G.paving(202.351,-947.227,79.98,10.811,.142,'#c6b9a8','人行道 · 透水砖',5.34);
- G.paving(196.123,-928.092,92.601,27.826,.113,'#636469','沥青',6.741);
- for(let z of [-914.773,-941.607,-937.958,-918.343])G.paving(195.75,z,93.961,.129,.132,'#eee7d9');
- for(let z of [-928.28,-927.92])G.paving(194.922,z,93.823,.102,.133,'#eda23c');
- for(let z of [-921.624,-924.79,-931.41,-934.62])for(let i=0;i<11;i++)G.paving(152.446+i*8.771,z,3.771,.134,.138,'#f4eddf');
+ G.paving(202.351,-947.402,79.98,9.983,.142,'#c6b9a8','人行道 · 透水砖',5.34);
  for(let i=0;i<10;i++){
    G.paving(163.176,-949.64-i*.876,6.661,.386,.159,'#eee8dc')
  }
@@ -136,5 +138,6 @@ export function eastBackdrop(G,p,blocks){
    G.instance('proto_treePlane'+i%2,x,.337,-950.734,.872+R()*.209,R()*PI);
    for(let k=0;k<4;k++)G.instance('proto_bush'+(i+k)%4,x-2.127+1.422*k,.306,-950.327,.8,R()*PI,.61)
  }
- for(let i=0;i<11;i++)parked(F,1.584+i*5.767,2.26+R()*.511,R()-.5,i%3,.154,.852+R()*.17)
+ for(let i=0;i<9;i++)parked(F,8.998+i*5.847,1.622+R()*.391,R()-.5,i%3,.154,.852+R()*.17);
+ shedWalk(G,data);parkedRow(G);
 }

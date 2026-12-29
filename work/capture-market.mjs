@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const d=JSON.parse(readFileSync('modeldata.json'));
 const dir='../outputs/street';
 mkdirSync(dir,{recursive:true});
-const ids=[...d.places.map((q,i)=>q.type==='小吃街'?(''+i):null).filter(Boolean),'f47','f48','f49'];
+const ids=[...d.places.map((q,i)=>q.type==='小吃街'?(''+i):null).filter(Boolean),'f47','f48','f49','f50','f51','f52','f53'];
 const size=Number(process.env.STREET_WIDTH)||1600,ratio=9/16,quality=3,errors=[],shots=[],network=[];
 const settings=[['day',555],['night',1190]];
 const executablePath=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p));

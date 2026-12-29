@@ -31,24 +31,30 @@ inside = [q for q in poses if q['kind'] == '馆内']
 if street:
     floors = []
     stores = [q for q in poses if q['kind'] == '店招']
-    assert len(cameras) == 24 + len(stores)
-    assert len(stores) == 48
+    supplements = [q for q in poses if q['kind'] == '格位']
+    assert len(supplements) == 90 and len(cameras) == 43 + len(stores) + len(supplements)
+    assert {q['bay'] for q in stores + supplements} == set(range(150))
+    for i, q in enumerate(supplements):
+        assert q['name'].startswith(f'K{i+1:03d} · ')
+        assert cameras[q['name']]['网页店招'] == '?bay=' + str(q['bay'])
+    assert len(stores) == 60
     for i, q in enumerate(stores):
         assert cameras[q['name']]['网页店招'] == '?shop=' + str(i)
-        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 213)
+        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 228)
     rows = bpy.data.collections['41 · 北门小吃街']
     counts = json.loads((base/'北门小吃街模型检查.json').read_text(encoding='utf-8'))
     single = {(o.get('分区'),o.get('门面')) for o in rows.all_objects if o.get('门面')}
-    assert len(single) == counts['cabins'] + counts['bays'] == scene['可编辑门面数'], len(single)
+    assert len(single) == counts['cabins'] + counts['bays'] + counts['vendors'] == scene['可编辑门面数'], len(single)
     slots = json.loads((base/'北门小吃街门面核对表.json').read_text(encoding='utf-8'))
     expected_by_key = {(s['row'], s['slot']): s for s in slots}
     linked = set()
-    for obj in list(rows.all_objects) + [cameras[q['name']] for q in stores]:
+    for obj in list(rows.all_objects) + [cameras[q['name']] for q in stores + supplements]:
         if not obj.get('门面') and obj.type != 'CAMERA':
             continue
         key = (obj['核对表街段'], obj['核对表格位'])
         u = expected_by_key[key]
         assert obj.get('网页店招', '') == u['href']
+        assert obj['网页逐格'] == '?bay=' + str(u['bay'])
         assert obj['实景线索'] == u['detail'] and obj['核对状态'] == u['tag']
         if obj.type == 'CAMERA':
             assert obj.name.startswith(u['cam'] + ' · ')
@@ -59,7 +65,12 @@ if street:
     assert any('蜜雪冰城' in s for r,s in single)
     assert any('驴肉火烧' in s for r,s in single)
     assert all(len({o.get('门面') for o in c.objects if o.get('门面')}) <= 1 for c in rows.children_recursive)
-    assert len([o for o in rows.all_objects if o.type == 'LIGHT']) == 10
+    assert any('九号台球棋牌' in s for r,s in single)
+    assert sum(1 for r,s in single if r == '流动摊') == 5
+    assert sum(1 for r,s in single if r == '八九号楼连棚') == 2
+    assert len([o for o in rows.all_objects if o.type == 'LIGHT']) == 14
+    assert len([o for o in cameras if o.startswith('F')]) == 7
+    assert len([o for o in cameras if o.startswith('P')]) == 36
 else:
     floors = bpy.data.collections['11 · 图书馆室内'].children
     assert len(floors) == 13, [c.name for c in floors]

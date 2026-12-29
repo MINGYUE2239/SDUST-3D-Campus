@@ -7,6 +7,10 @@ import {excursions,walkCurve} from './excursions.js';
 import {createCollision} from './collision.js';
 import {geometryIndex} from './optical.mjs';
 const data=JSON.parse(readFileSync('modeldata.json'));
+// Keep the final view connected after moving a photo-matched camera.
+for(const trip of excursions(data).slice(20)){
+  assert(trip.target===data.places[trip.dest]&&trip.target,trip.name+' did not finish at its destination')
+}
 const {test}=createCollision(data),{objects,cast}=geometryIndex(),size=16;
 const map=new Map(),B=Math.floor;
 const cell=(x,z)=>B(x/size)+B(z/size)*1024;
@@ -45,6 +49,6 @@ for(const tour of excursions(data)){
 }
 const summary={metres:r(paths.reduce((r,d)=>r+d.length,0)),tours:paths.length,segments:paths.reduce((r,d)=>r+d.segments,0),intersections:paths.reduce((r,d)=>r+d.hits.length,0)};
 console.log(summary);writeFileSync('../outputs/漫游路线视线检查.json',JSON.stringify({...summary,paths},null,2)+'\n');
-assert.equal(paths.length,24);
-assert.deepEqual(paths.slice(19).map(p=>p.name),['踏石入红亭','从北门到小吃街','小吃街两侧店铺','横街到八号楼西墙','后巷到美食广场']);
+assert.equal(paths.length,28);
+assert.deepEqual(paths.slice(19).map(p=>p.name),['踏石入红亭','从北门到小吃街','小吃街两侧店铺','横街到八号楼西墙','后巷到美食广场','北门过街看横街','八号楼到九号楼','后巷穿过连棚','沿公寓北行']);
 assert.equal(summary.intersections,0,'Eye-level collision on automatic walk');

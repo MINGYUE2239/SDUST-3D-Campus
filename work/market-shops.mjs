@@ -1,3 +1,4 @@
+import {kitchen,kitchenDepth} from './market-kitchen.mjs';
 import {foodCourt,rearRow} from './market-north.mjs';
 import {aBlock,southernShop,marketEntrance} from './market-apartment.mjs';
 import {westGable,steelStair} from './market-gable.mjs';
@@ -75,7 +76,9 @@ function blank(F,w,h,y,c,offset=.284){
  for(let a of [-1,1])F.b(0,y+a*(h*.5-.029),offset,w,.048,.048,tone(c,.54));
  F.b(0,y-.24*h,offset+.008,w*.87,.033,.021,tone(c,1.15))
 }
-function zheng(F,w){
+export function zheng(F,w,part){
+ kitchen(F,w,part);
+ if(part)part('门头与出餐柜');
  // The upper fascia is unlettered aluminium, in five panels, with a curved
  // return over the lower red band. Split each strip to catch raking light.
  F.b(0,5.133,.067,w-.018,1.453,.231,'#bcb9b1');
@@ -128,11 +131,7 @@ function zheng(F,w){
  F.b(1.05,2.223,.154,.157,1.473,.162,foam);
  const side=F.sub(.962,.142,-PI/2+.287);
  print(side,'竖菜单',0,2.209,.031,.575,1.411,cream,menu,242);
- F.b(0,1.737,-2.114,w-.213,2.321,.037,'#514637');
- F.b(-.511,1.215,-1.259,1.423,.978,.491,iron);
- F.b(.199,2.81,-1.665,1.882,.294,.633,tin);
- F.b(.155,2.685,-1.441,1.987,.02,.421,graphite);
- for(let i=0;i<18;i++)F.b(-.677+i*.097,2.654,-1.433,.026,.016,.405,alloy);
+
  ac(F,1.249,.96,.405,1.025,false);F.block(1.249,.594,.924,.47);
  cable(F,[1.759,.772,.454],[1.39,1.851,.193],.249,.015,foam);
  F.paving(-.294,.426,.638,.139,.555,'#d9b229');F.b(-.294,.559,.419,.375,.008,.022,'#655433');
@@ -199,8 +198,8 @@ function ygf(g,w){
  glyph(g,'杨国福',w*.662,125,w*.561,49,cream,'STKaiti','bold',6)
 }
 function foodRow(F,i,name,w,c){
- room(F,w,.54,i===5?'#d59a52':i===6?'#5e5855':i===7?'#c59e6c':'#96724b',i);
  if(i===5){zheng(F,w);return}
+ room(F,w,.54,i===6?'#5e5855':i===7?'#c59e6c':'#96724b',i);
  if(i===6){fish(F,w);return}
  const Y=5.014,tier=openingFit(w,i,lowerJoint),TF=F.sub(tier.shift,0);
  if(i===0){
@@ -386,7 +385,13 @@ function store8(data,block){
  group(front);
  const F=frame(frontage.x,frontage.z,F8,block),depth=frontage.d;
  F.block(L/2,-depth/2,L,depth);
- F.b(L/2,4.692,-(depth+2.492)/2,L,9.21,depth-2.492,'#c4bbae');
+ // Leave an actual recess behind the photographed S006 counter. It remains
+ // behind the public pedestrian boundary and can be inspected in the inset.
+ const u0=eastRow.slice(0,5).reduce((v,b)=>v+b[1],0),u1=u0+eastRow[5][1],inside=kitchenDepth+.06;
+ for(const [x1,x2,b] of [[0,u0,2.492],[u0,u1,inside],[u1,L,2.492]]){
+    F.b((x1+x2)/2,4.692,-(depth+b)/2,x2-x1,9.21,depth-b,'#c4bbae')
+ }
+ F.b((u0+u1)/2,6.215,-(inside+2.492)/2,u1-u0,6.077,inside-2.492,'#cbcac3');
  F.b(L/2,6.215,-1.253,L,6.077,2.501,'#cbcac3');
  for(let s of [0,L])F.b(s,1.75,-1.272,.23,3.243,2.615,'#b5aba0');
  F.b(L/2,.164,-1.229,L,.676,2.538,'#aba399');

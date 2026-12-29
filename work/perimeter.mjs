@@ -101,7 +101,7 @@ export function perimeter(data,block){
  const clear=buckets(data);
  const panels=[];
  const need=(x,z)=>{
-   if(z>-75&&Math.abs(x)<79||x>1050&&Math.abs(z+447)<47||z<-895&&Math.abs(x)<26)return false;
+   if(z>-75&&Math.abs(x)<79||x>1050&&Math.abs(z+447)<47||z<-895&&Math.abs(x)<75.26)return false;
    if(x<-1700&&Math.abs(z+210)<26||z<-892&&Math.abs(x+478.67)<12.12)return false;
    if(Math.abs(x+1304)<19&&z>224||Math.abs(x+1658)<11&&z<-393)return false;
    return !clear(x,z)

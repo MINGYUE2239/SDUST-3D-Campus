@@ -1,4 +1,4 @@
-import {marketLimit} from './market-plan.js';
+import {marketLimit,subway as S,boreUnder} from './market-plan.js';
 // A single collision implementation for the viewer, route planner and tests.
 // Coordinates are in metres. Index at build/startup, not per animation frame.
 import {deckSurface,inside} from './terrain.js';
@@ -38,16 +38,25 @@ export function createCollision(data){
    for(let i=1;i<q.p.length;i++)put([q.p[i-1],q.p[i]],r,'crossing',[q.p[i-1],q.p[i],r])
  }
  const none=[];
- function test(x,z,pad=0){
+ function test(x,z,pad=0,above=false){
+   // At street level protect the slopes behind the portals. The open
+   // stair entrances use the common continuous walking height profile.
+   if(above&&data.street&&Math.abs(x-S.x)<6.472){
+     if(z>S.south-3.8&&z<S.south+3.8&&x<S.x-4.066||
+        z<S.north+3.8&&z>S.north-3.8&&x>S.x+4.066)return 'canopy';
+   }
    if(x<-1800||x>1175||z<-975&&!(data.street&&marketLimit(x,z))||z>310)return 'limit';
    if(abs(x)>15.27&&abs(x)<33.01&&z<-395&&z>-401)return 'library';
    let wet=0,bridge=false;
+   const below=!above&&data.street&&boreUnder(x,z);
    const entries=table.get(key(floor(x/cell),floor(z/cell)))||none;
    for(let {type,item,a,b,c,d} of entries){
      if(x<a||x>b||z<c||z>d)continue;
      if(type==='tree'||type==='lamp'){
+       if(below)continue;
        if((item[0]-x)**2+(item[1]-z)**2<(item[2]+pad)**2)return type;
      }else if(type==='wall'){
+       if(above&&item.level==='below'||below&&item.soil!==undefined)continue;
        const p=item.p;
        if(inside(x,z,p)&&!(item.holes||none).some(h=>inside(x,z,h)))return 'building';
        // Compact furniture has an explicit body radius. Keep the
@@ -67,9 +76,9 @@ export function createCollision(data){
    }
    return ''
  }
- function blocked(x,z){return !!test(x,z)}
+ function blocked(x,z,above=false){return !!test(x,z,0,above)}
  function safe(x,z){
-  x=max(-1780,min(1160,x));z=max(data.street&&marketLimit(x,z)?-1035:-962,min(300,z));
+  x=max(-1780,min(1160,x));z=max(data.street&&marketLimit(x,z)?(x>35&&x<98?-1077.7:-1035):-962,min(300,z));
   if(!blocked(x,z))return [x,z];
   for(let r=.7;r<160;r+=1.05){
     const n=min(132,16+floor(r*1.58));

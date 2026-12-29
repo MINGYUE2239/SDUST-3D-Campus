@@ -25,7 +25,7 @@ export function showEvidence(data,position,selected,flight,mode,floor,rooms=[],s
  if(floor)pick.add(new Option('图书馆 · '+floor+'F'+(stop?' · '+stop.name:''),'-2'));
  function fill(){
    const i=Number(pick.value),q=data.places[i];
-   const {seen,inferred,refs}=i===-3&&shop?streetNote(shop):i===-2?insideNote(floor,stop,rooms):q?evidence(q,i):general;
+   const {seen,inferred,refs}=i===-3&&shop?(shop.note??streetNote(shop)):i===-2?insideNote(floor,stop,rooms):q?evidence(q,i):general;
    get('refSeen').textContent=seen;
    get('refGap').textContent=inferred;
    const refsBox=get('refLinks');

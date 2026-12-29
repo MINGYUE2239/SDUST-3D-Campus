@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>北门实景补录 · 山东科技大学青岛校区</title>
+<style>
+:root{--bg:#f3f2ed;--paper:#fffefa;--ink:#142f29;--muted:#5c6b65;--line:#dadfd7;--pine:#154538;--mark:#bd542c}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+a{color:var(--pine);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #f1a662;outline-offset:3px}button:disabled{opacity:.5;cursor:wait}
+main{width:min(1700px,96vw);margin:auto;padding:0 13px 28px}
+header{display:flex;justify-content:space-between;gap:16px;padding:19px 0 16px;border-bottom:1px solid #cbd2cb;align-items:center}
+header a{font-weight:650;font-size:14px}header small{letter-spacing:1px;font-size:13px;color:var(--muted)}
+.title{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:19px 0 23px}.title h1{font-size:clamp(25px,2.38vw,36px);letter-spacing:.02em;line-height:1.36}
+.title span{font-size:14px;color:var(--muted);margin-left:auto}
+.tabs{display:flex;gap:5px;border-radius:10px;padding:5px;background:#e5e8df;align-items:center}
+.tabs button{padding:7px 13px;font-size:14px;font-weight:650;border-radius:7px;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:#fffef4;background:var(--pine);box-shadow:0 3px 9px #18393319}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(298px,22.3%);gap:16px;align-items:stretch}
+.scene,aside{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:var(--paper)}
+.viewport{position:relative;background:#162330;overflow:hidden;width:100%;aspect-ratio:1.734;min-height:396px;isolation:isolate;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.overlay{display:flex;position:absolute;justify-content:space-between;inset:15px 16px auto;align-items:center;pointer-events:none;gap:7px}
+.overlay button,.overlay>span{border:1px solid #fff4e142;background:#102320c9;border-radius:8px;padding:6px 11px;color:#fffefb;font-size:13px;backdrop-filter:blur(9px)}
+.overlay button{pointer-events:auto}.overlay button:hover{background:#234a41}
+.overlay .spacer{flex:1}.overlay span i{font-style:normal;margin-right:7px;color:#edcf8a}
+#wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 21px;border-radius:11px;background:#102320e8;color:white;text-align:center;min-width:170px}
+#wait[hidden],.keys[hidden]{display:none}.keys{position:absolute;bottom:15px;left:14px;display:grid;gap:6px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}
+.keys button{background:#142e29ba;color:#fff;font-size:20px;touch-action:none;border:1px solid #ffffff64;border-radius:9px;user-select:none;-webkit-user-select:none}
+.keys button:first-child{grid-column:2}.keys button:nth-child(2){grid-column:1}.keys button:active{background:#bd542c}
+.controls{display:flex;gap:17px;align-items:center;flex-wrap:wrap;padding:16px 17px;justify-content:space-between}.controls p{font-size:13px;color:var(--muted)}
+#shots{display:flex;flex-wrap:wrap;gap:6px}#shots button{background:#eff1eb;border-radius:8px;padding:7px 13px;font-size:14px;font-weight:600}
+#shots button[aria-pressed=true]{background:#fae5d4;color:#8c3819}
+aside{padding:clamp(18px,1.65vw,27px);display:flex;flex-direction:column;justify-content:center}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px;color:var(--muted);font-size:13px;line-height:1.4}
+.meta b{display:inline-block;background:#efebd4;color:#806132;padding:4px 9px;border-radius:5px;letter-spacing:1px;font-size:12px;white-space:nowrap}
+#date{font-size:13px}aside h2{line-height:1.33;font-size:clamp(21px,1.8vw,28px);letter-spacing:.03em}aside p{font-size:14px;line-height:1.8}
+#observed{margin:14px 0 11px}#gap{color:var(--muted)}
+h3{font-size:14px;margin:21px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+#links{display:grid;gap:6px;font-size:13px}#links a{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600}
+#links a:after{content:"↗";font-size:14px}footer{display:flex;gap:17px;justify-content:space-between;color:var(--muted);font-size:13px;padding:17px 1px}footer span{white-space:nowrap}
+@media(max-width:1140px){article{display:flex;flex-direction:column}.title span{display:none}aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(216px,32%);gap:28px}.meta{justify-content:start;margin-bottom:9px}h3{border:0;margin-top:0;padding-top:0}.controls{gap:9px}.viewport{max-height:72vh}}
+@media(max-width:670px){main{width:100%;padding:0 11px 16px}header{padding:13px 1px 11px}header small{font-size:11px;letter-spacing:0}.title{margin:15px 0 13px;gap:11px}
+.tabs{width:100%;justify-content:space-between;padding:4px;gap:3px}.tabs button{font-size:12px;padding:8px 3px;flex:1}
+article{gap:10px}aside{display:block;padding:16px}.viewport{min-height:0;aspect-ratio:1/1.01;max-height:58vh}.overlay{inset:10px 9px auto;gap:5px}
+.overlay button,.overlay>span{font-size:12px;padding:5px 8px}.keys{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px}
+.controls{padding:10px}.controls p,footer{font-size:12px}footer{display:block}footer span{display:none}
+#shots{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#shots button{font-size:12px;padding:8px 1px}h3{margin-top:13px}#observed{margin:9px 0}
+}
+@media(max-width:360px){.tabs{display:grid;grid-template-columns:1fr 1fr}.overlay button,.overlay>span{font-size:11px;padding:5px 6px}}
+</style>
+</head>
+<body><main>
+<header><a href="小吃街导览.html">← 返回小吃街导览</a><small>山东科技大学　/　青岛校区</small></header>
+<div class="title"><h1>北门实景补录</h1><nav class="tabs" id="switch" aria-label="选择实景片段"></nav><span>按实拍分段重建</span></div>
+<article>
+<section class="scene">
+<div class="viewport" id="viewport">
+<canvas id="view" tabindex="0" aria-label="可旋转的模型。按 W A S D 步行，按 R 复位"></canvas>
+<div id="wait" role="status">正在载入模型…</div>
+<div class="overlay"><span><i id="series">01</i><b id="kind"></b></span><div class="spacer"></div><button id="light">切换日景</button><button id="walk">步行</button><button id="reset">复位</button></div>
+<div class="keys" id="keys" hidden><button data-v="w" aria-label="前进">↑</button><button data-v="a" aria-label="向左">←</button><button data-v="s" aria-label="后退">↓</button><button data-v="d" aria-label="向右">→</button></div>
+</div>
+<div class="controls"><nav id="shots" aria-label="切换观察位置"></nav><p id="help">拖动旋转，滚轮或双指缩放。按 WASD 可步行。</p></div>
+</section>
+<aside>
+<div aria-live="polite"><div class="meta"><b id="status">位置待核</b><span id="date"></span></div><h2 id="name"></h2><p id="observed"></p><p id="gap"></p></div>
+<div><h3>查看原始资料</h3><div id="links"></div></div>
+</aside>
+</article>
+<footer><p>前三处的街区位置待核，正新鸡排对应八号楼南面 S006。日期为发布或更新日期，模型中的小字、尺寸与材质有估算。</p><span>离线三维浏览　/　原资料需联网</span></footer>
+</main>
+<script id="config" type="application/json">/*__STUDIES__*/</script>
+<script id="data" type="application/octet-stream">/*__MODEL__*/</script>
+<script>/*__BOOT__*/</script>
+</body>
+</html>

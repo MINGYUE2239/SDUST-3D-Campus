@@ -1,7 +1,7 @@
 import {batches,bytes,instances} from './mesh.mjs';
 import {addViews} from './viewpoints.mjs';
 const pad=n=>(n+3)&~3;
-export function encode(viewer,cameras,hall=null){
+export function encode(viewer,cameras,hall=null,finalize=null){
   const gl={asset:{version:'2.0',generator:'SDUST Qingdao · Campus Walk',copyright:'Map features © OpenStreetMap contributors (ODbL 1.0) · https://www.openstreetmap.org/copyright · Mapzen Terrain Tiles · global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey · CMAB (Zhang, Zhao & Long, 2025) doi:10.6084/m9.figshare.27992417, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · cropped, reprojected and simplified for context'},scene:0,scenes:[{name:'山东科技大学 · 青岛校区',nodes:[]}],nodes:[],meshes:[],materials:[],bufferViews:[],accessors:[],images:[],textures:[],samplers:[{wrapS:10497,wrapT:10497,magFilter:9729,minFilter:9987}],buffers:[]};
   let chunks=[],off=0,materials=new Map(),images=new Map(),trees=new Map(),groupNodes=new Map();
   function view(array,target){
@@ -112,6 +112,7 @@ export function encode(viewer,cameras,hall=null){
     }
   }
   gl.buffers.push({byteLength:off});
+  if(finalize)finalize(gl);
   let str=Buffer.from(JSON.stringify(gl)),js=Buffer.alloc(pad(str.length),32);str.copy(js);
   const header=Buffer.alloc(20);header.write('glTF');header.writeUInt32LE(2,4);header.writeUInt32LE(28+js.length+off,8);header.writeUInt32LE(js.length,12);header.write('JSON',16);
   const bin=Buffer.alloc(8);bin.writeUInt32LE(off,0);bin.write('BIN\0',4);

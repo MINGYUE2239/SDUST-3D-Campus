@@ -76,7 +76,12 @@ export const views=[
  {name:'从北汊看砚湖全景',x:-348.5923,y:45.0716,z:-841.6011,yaw:2.4767,pitch:-.4306,fov:63.9,place:188},
  {...orbit('北门与小吃街',7.44,42.6,-918.81,73.44,1.5,-959.48,192),fov:58},
  {...orbit('俯瞰公寓与两列摊位',90.197,39.62,-944.057,90.908,.207,-977.373,196),fov:62},
- {...orbit('沿街看八号楼',98.551,15.935,-943.529,116.463,3.311,-962.42,197),fov:54}
+ {...orbit('沿街看八号楼',98.551,15.935,-943.529,116.463,3.311,-962.42,197),fov:54},
+ // Registered viewing directions from the same north-gate panorama station.
+ {name:'北门全景与校内中轴',x:-.019,y:31.11,z:-927.881,yaw:-3.1413,pitch:-.62025,fov:74.48,place:213},
+ {name:'渭河路和校门全貌',x:-.019,y:31.11,z:-927.881,yaw:-3.1393,pitch:-1.45453,fov:74.48,place:219},
+ {name:'地道两端与沿街转角',x:-.019,y:31.11,z:-927.881,yaw:.7958,pitch:-.6776,fov:74.48,place:217},
+ {...orbit('公寓 A、B 座与横街',119.19,40.635,-1038.412,72.689,2.772,-1048.261,225),fov:62}
 ];
 export function airspace(data){
  const {cell,w,h,x0,z0,spans}=data.roofs,n=w*h;
@@ -134,7 +139,7 @@ export function airspace(data){
    for(let i=0;i<hops;i++){
      const x=p.x,y=p.y,z=p.z;
      function target(s){
-       const X=max(-1810,min(1190,x+s*dx)),Z=max(-1050,min(370,z+s*dz));
+       const X=max(-1810,min(1190,x+s*dx)),Z=max(-1082,min(370,z+s*dz));
        const Y=max(clearance(X,Z),min(1920,y+s*dy));
        if(hypot(X-x,Y-y,Z-z)>budget+.0001)return false;
        p.x=X;p.z=Z;p.y=Y;return true

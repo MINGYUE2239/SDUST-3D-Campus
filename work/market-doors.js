@@ -6,10 +6,12 @@ export const previousShops=['古茗','刘八两牛肉板面','知音网咖','兰
  '友客','蜜雪冰城','温州眼镜','阿水大杯茶','品奈眼镜','7-ELEVEN','特色炒米粉','桥頭排骨','凉皮卷饼','上海特色鸡柳','煎饼果子','一品串串香','驴肉火烧','冰糖葫芦'];
 export const shopKeys=[...previousShops,'孔酥生糕点','TATA','烤鸭','临榆炸鸡腿','A座入口','迷尚造型',
  '旭日小香锅','许师傅熏肉大饼','粥、馅饼、酸辣粉','特色炒米粉（西墙）','地瓜坊','潍坊炸串','临沂菜煎饼','小海鲜',
- '京华眼镜','幸运咖','原浆啤酒','益禾堂','济南大包','悦强超市','可临宁','好时光美食广场','南京灌汤包','庆客隆','芒果（残字）','烧烤大排档'];
+ '京华眼镜','幸运咖','原浆啤酒','益禾堂','济南大包','悦强超市','可临宁','好时光美食广场','南京灌汤包','庆客隆','芒果（残字）','烧烤大排档',
+ '九号台球棋牌','烧烤广场','人间烟火 烧烤','脆皮烤肠','水果车','保温桶长桌','紫色手推车','年糕',
+ '造型（残字）','双面空铺','美甲（残字）','B座入口'];
 // Start at Gu Ming. Return to the corner along the opposite counters,
 // follow both faces of the bent lane, the A block, then the rear alley.
-const order=['八号楼南面',returnRow,'冰糖葫芦转角','横街内排','公寓西南角','公寓南面','西列','七号楼南面','七号楼对面','后巷西口','八号楼后巷',gableRow,'巷中西窗'];
+const order=['八号楼南面',returnRow,'冰糖葫芦转角','横街内排','公寓西南角','公寓南面','西列','公寓B南排','公寓B东排','七号楼南面','七号楼对面','后巷西口','八号楼后巷',gableRow,'巷中西窗','八九号楼连棚','九号楼南面','围挡旁流动摊','路边流动摊'];
 export function storeWalk(street){
  const shops=[];
  function add(b,group,place,dist,pitch,fov,lateral=0,extra={}){
@@ -29,14 +31,28 @@ export function storeWalk(street){
      const place=b.xz[1]>-982?196:b.xz[1]>-998?200:b.xz[1]>-1007?208:204;
      add(b,'天和公寓沿街',place,5.05,.161,b.width<3?54:61)
    }else if(b.row==='公寓西南角')add(b,b.row,212,9.152,.283,63,.572);
-   else if(b.row==='公寓南面')add(b,b.row,209,4.287,.168,62);
+   else if(b.row==='公寓南面')add(b,b.row,209,3.608,.179,67);
    else if(b.row==='七号楼南面'){
      const hotel=b.name==='可临宁';
      add(b,b.row,211,hotel?9.264:6.785,hotel?.273:.144,hotel?66:58,hotel?1.5:0)
    }else if(b.row==='七号楼对面')add(b,b.row,211,7.866,.102,61,.017);
    else if(b.row==='后巷西口')add(b,b.row,210,4.94,.091,57);
    else if(b.row==='八号楼后巷')add(b,b.row,210,5.249,.116,61,b.name==='济南大包'?-2.32:2.793);
+   else if(b.row==='九号楼南面')add(b,b.row,221,8.052,.314,67,-6.053);
+   else if(b.row==='八九号楼连棚')add(b,b.row,222,6.667,.199,57,b.name==='烧烤广场'?2.151:-.828);
+   else if(b.row==='公寓B南排')add(b,b.row,225,b.name==='双面空铺'?5.124:4.961,.188,64,b.name==='双面空铺'?1.496:.218);
+   else if(b.row==='公寓B东排')add(b,b.row,226,b.name==='B座入口'?2.218:2.139,.594,76,-.019,{fit:.359});
    else throw Error('Missing frontage '+b.row)
+ }
+ for(const b of street.vendors){
+   const [dist,pitch,fov,lateral,fit]=({
+     '脆皮烤肠':[3.138,-.306,47,-.526,.384],
+     '水果车':[3.159,-.245,51,.47,.46],
+     '保温桶长桌':[3.764,-.195,46,.584,.572],
+     '紫色手推车':[2.773,-.296,49,-.034,.384],
+     '年糕':[3.411,-.084,59,.398,.461]
+   })[b.name];
+   add(b,b.row,195,dist,pitch,fov,lateral,{fit})
  }
  for(const q of street.kiosks){
    for(const i of Object.keys(q.titles)){
@@ -56,8 +72,8 @@ export function storeWalk(street){
    const row=order.indexOf(a.row)-order.indexOf(b.row);
    if(row)return row;
    const dx=a.front[0]-b.front[0],dz=a.front[1]-b.front[1];
-   if(a.row==='横街内排'||a.row===returnRow)return -dx;
-   if(a.row==='西列')return -dz;
+   if(a.row==='横街内排'||a.row===returnRow||a.row.endsWith('流动摊'))return -dx;
+   if(a.row==='西列'||a.row==='公寓B东排')return -dz;
    if([gableRow,'巷中西窗','后巷西口'].includes(a.row))return dz;
    return dx
  }).map(q=>q.id);
