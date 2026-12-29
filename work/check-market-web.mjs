@@ -27,9 +27,24 @@ try{
  await key('m');await p.waitForTimeout(415);await snap('地图');
  const count=await p.locator('#places button:visible').count();
  assert.equal(count,places.filter(p=>p.type==='小吃街').length);
+ assert.equal(await p.locator('#marketResults button:visible').count(),174);
+ for(const [term,cam] of [['K8','K008'],['长生美食城','S044'],['K073','K073'],['蜀南人家','S064'],['S072','S072'],['恰好食光','S073'],['S084','S084']]){
+    await p.locator('#search').fill(term);
+    await p.waitForFunction(id=>[...document.querySelectorAll('#marketResults button:not([hidden])')].some(b=>b.dataset.code===id),cam);
+    await p.locator('#search').press('Enter');
+    await p.waitForFunction(id=>document.getElementById('placeLabel').textContent===id,cam);
+    await p.waitForFunction(()=>window.campusStats.bay>=0);
+    await key('h');await p.waitForTimeout(174);
+    assert((await p.locator('#refSeen').textContent()).includes(cam));
+    if(cam==='K073')await snap('查看未辨认处');
+    await key('Escape');await key('m')
+ }
+ await p.locator('#search').fill('待核');
+ await p.waitForTimeout(195);await snap('待核搜索');
+ assert.equal(await p.locator('#marketResults button:visible').count(),22);
  await key('Escape');await key('h');await p.waitForTimeout(300);
  if(await p.locator('#help').isVisible()){await snap('来源');await key('Escape')}
- for(let [id,goal] of [[20,192],[21,197],[22,205],[23,211],[24,206],[25,221],[26,224],[27,226]]){
+ for(let [id,goal] of [[20,192],[21,197],[22,205],[23,211],[24,206],[25,221],[26,224],[27,226],[28,210],[29,239]]){
     await p.locator('#tourPick').click();await p.locator('#routes button').nth(id).click();
     await p.locator('#pace').selectOption('4');
     await p.waitForFunction(()=>window.campusStats.trip!==null);

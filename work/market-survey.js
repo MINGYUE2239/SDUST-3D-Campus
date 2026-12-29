@@ -15,6 +15,7 @@ export const sources={
  food:['好时光门店记录','https://haoweizhi.com/huangdaoqu/canyinmeishi/hhwtu3cvjqds5chf.html','仅校验文字地址'],
  pastry:['辛安片区地点词条','https://www.anjuke.com/qd/sydc-jhc/xzl-zu-25-huangdao/p2/?listFilterCount=5','仅作店名旁证，动态列表可能变动'],
  district:['天和工业园周边目录','https://qd.city8.com/shopping/8c2sjg7e0bneb85125_address','仅作周边名称线索，不能定位到门面'],
+ hotelExterior:['可临宁连锁酒店 · 官方相册外观第 1 至 5 张','https://m.ctrip.com/html5/hotel/hoteldetail/1536183.html','未注明拍摄日，仅参照建筑与门框'],
  hotel:['酒店地址记录','https://www.klook.com/en-AE/hotels/detail/1071947/','仅校验名称和地点']
 };
 export const clip=(second,last)=>['实走 '+clock(second)+'–'+clock(last),sources.stroll[1]+'?t='+second,sources.stroll[2]];

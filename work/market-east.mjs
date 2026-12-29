@@ -53,7 +53,7 @@ function shadedFront(F,L,data){
       cable(F,[x-pitch*.487,5.894,.472],[x-pitch*.487+.721,6.017,.305],.254,.018,iron,7)
    }
  }
- F.b(L/2,4.334,.312,L,.198,.709,'#c5bfb4');
+ F.b(L/2,4.334,.064,L,.198,.264,'#c5bfb4');
  F.b(L/2+.709,8.811,.647,L-1.604,.075,1.393,'#514f4e');
  // Dark returns around the two-storey entrance over the corner shop.
  F.b(4.812,7.043,.152,.291,3.277,.214,'#443a39');
@@ -119,6 +119,23 @@ export function eastBackdrop(G,p,blocks,data){
  const back=F.sub(L,-D,PI),far=F.sub(L,0,PI/2);
  for(let i=0;i<11;i++)smallWindow(back,(i+.536)*L/11,7.187,2.665,2.32);
  for(let i=0;i<6;i++)smallWindow(far,(i+.478)*D/6,7.181,1.754,2.224);
+ group('北门小吃街／九号楼东端钢梯');
+ // Black external staircase at the near edge of the alley (part 3, 2:26).
+ const B=far.sub(2.456,.012),dy=4.621/26;
+ for(let k=0;k<26;k++){
+    const x=k*.253,h=.248+(k+1)*dy;
+    B.b(x,h,.883,.287,.047,1.46,'#322e33');
+    if(k%2===0)B.b(x,h+.473,1.584,.042,.97,.044,iron)
+ }
+ for(let s of [.226,1.574]){
+    for(let h of [.203,.727,1.236])B.link([-.128,h,s],[6.503,h+4.621,s],h>.33?.028:.061,graphite,5);
+    B.b(7.277,2.486,s,.097,4.737,.098,graphite);
+    for(let j=0;j<6;j++)B.b(6.66+j*.266,5.345,s,.044,1.092,.047,iron);
+    B.b(7.325,5.872,s,1.638,.052,.04,iron)
+ }
+ B.b(7.284,4.831,.846,1.761,.108,1.576,iron);
+ B.b(7.278,5.994,.066,1.167,2.306,.089,graphite);B.g(7.277,6.252,.124,1.032,1.674,.032,'#394647');
+ B.block(4.061,.815,8.286,1.657);
  group('北门小吃街／九号楼前街');
  // The old panorama includes a red inflatable arch. It is absent in
  // the later view along this road. Keep only the steelwork over the lane.

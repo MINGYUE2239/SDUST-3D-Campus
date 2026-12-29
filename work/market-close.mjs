@@ -102,17 +102,21 @@ export function lowerShop(A,j,w){
           }
           dash(g,'#654425',3,[x-7,y+21],[x,y+24],[x+10,y+18]);
        }
-       // Retain only colour breaks of the obscured wordmark.
-       for(let k=0;k<4;k++){
-          let x=W*(.451+k*.134),y=101+Math.sin(4*k)*12;
-          for(let j=0;j<2;j++){
-            const c=j?'#f3e4cd':'#60442e';
-            dash(g,c,j?11:19,[x-27,y-14],[x+7,y-36],[x+21,y-7],[x-8,y+27]);
-            dash(g,c,j?8:15,[x-20,y+9],[x+25,y+15])
-          }
-       }
-       fill(g,'#6e4d2c',W*.753,166,W*.19,3.6)
-    },221,false)
+       // No invented lettering. Preserve the small twin portrait and
+       // the two physical panel halves behind the illegible script.
+       fill(g,'#aa752c',W*.388,0,6,200);
+       fill(g,'#c18a34',W*.397,0,3,200);
+       for(let j=0;j<5;j++)disc(g,'#b37532',W*(.49+.094*j),94,4.3)
+    },221,false);
+    for(let a of [-1,1]){
+       A.b(w*.403*a,1.669,.247,w*.188,2.807,.236,'#44484b');
+       const x=a*w*.147;
+       A.b(x,1.642,.221,w*.286,2.729,.047,'#c2c4c2');
+       for(let j=0;j<29;j++)A.b(x,.413+j*.087,.254,w*.281,.018,.017,'#a0a39f');
+       A.b(x,1.614,.292,w*.297, .061,.039,foam);
+       for(let j of [-1,1])A.b(x+j*w*.145,1.625,.275,.056,2.753,.064,foam);
+       A.b(a*.071,1.635,.343,.028,.287,.054,alloy)
+    }
  }else if(j===8){
     lightBox(A,0,3.651,.471,w-.15,1.107,'#24644c','阿水绿牌',lines(['阿水大杯茶',.5,.36,.762,.484],['A SHUI TEA',.5,.796,.42,.123,cream,'Arial']));
     glassFrost(A,w,5,'#949c72',1.07);

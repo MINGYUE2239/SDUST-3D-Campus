@@ -115,11 +115,11 @@ function mould(F,rows,color){
    old=q
  }
 }
-const scooters=['#e4ded2','#222d39','#43696c','#9e342f'];
+const scooters=['#e4ded2','#222d39','#43696c','#9e342f','#12ae92','#82b832','#e394a2'];
 export function prototypes(){
  let F=frame(0,0);
  for(let [i,c] of scooters.entries()){
-   group('proto_streetScooter'+i);
+   group('proto_streetScooter'+(i>=4?i+1:i));
    for(let s of [-1,1])wheel(F,s*.562,.227,0,.178,c);
    F.b(-.077,.243,0,.933,.116,.364,c);
    F.b(.032,.311,0,.608,.028,.36,graphite);
@@ -139,7 +139,7 @@ export function prototypes(){
    }
    F.link([.343,.878,0],[.483,.869,0],.123,c,14);
    F.link([.479,.868,0],[.504,.866,0],.088,'#eeecd8',14);
-   if(i===0||i===2){
+   if(i===0||i===2||i>=4){
     F.b(.636,.571,0,.231,.023,.374,iron);
     for(let j=0;j<=4;j++){
       let y=.579+j*.038;

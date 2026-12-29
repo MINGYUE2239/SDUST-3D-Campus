@@ -3,10 +3,13 @@
 // The mapping to the next transverse lane is a hypothesis: retain the
 // full mapped B footprint, but only register faces in the photographs.
 // The double aspect is registered twice as a single doorway + a return.
+import {field,fieldKey} from './market-field.js';
+import {diamond} from './market-strip.mjs';
+import {shutter} from './market-props.mjs';
 import {PI,group,poly,face,tone} from './mesh.mjs';
 import {frame,seeded} from './site-kit.mjs';
 import {parked,apron,ac,cable,iron,alloy,steel,tin,graphite,foam} from './market-props.mjs';
-import {print,fill,glyph,lines,title} from './market-print.mjs';
+import {print,fill,glyph,lines,title,disc} from './market-print.mjs';
 import {relief} from './market-letters.mjs';
 import {car} from './market-parked.mjs';
 import {bGrate} from './market-plan.js';
@@ -136,7 +139,7 @@ function emptySign(B,x,w){
 }
 function faceShop(data,F,row,u,w,i,col,name='',blade=''){
  const B=F.sub(u+w/2,0),prefix=names[row];
- part(prefix+(data.editable?'／'+String(i+1).padStart(2,'0')+' '+(name||blade||'待核'):''));
+ part(prefix+(data.editable?'／'+String(i+1).padStart(2,'0')+' '+(name||blade||field[fieldKey('K',row===2?39+i:35+i)]?.name||'待核'):''));
  data.street.bays.push({row:prefix,name,xz:B.xz(0,0),a:B.a,width:w,color:col,...(blade?{blade}:{})});
  edge(B,w);
  return B
@@ -150,6 +153,11 @@ function occupied(B,w,c){
 }
 function emptyCorner(F,M,data,w){
  const end=faceShop(data,F,0,w-5.385,5.385,4,'#dbd7d3','双面空铺');
+ for(let j of [-1,0,1]){
+    const u=j*1.732;
+    end.b(u,.624,.513,1.663,.702,.121,'#4c3c2b');
+    end.b(u,.632,.579,1.582,.585,.022,'#ce9244')
+ }
  emptySign(end,-.22,4.813);
  windowBay(end,-1.264,1.783,.133,2.491,1.901,1,steel,false);
  end.b(-1.279,.676,.25,2.527,.883,.145,'#e0dccc');
@@ -187,11 +195,48 @@ function emptyCorner(F,M,data,w){
  for(let i=-3;i<=3;i++)M.b(bGrate.along+.083*i,bGrate.lip,bGrate.out,.027,.019,.363,graphite)
 }
 function westSigns(F,w,data){
- const items=[[3.574,'#337b51'],[3.767,'#424a45'],[4.978,'#2a2831'],[4.386,'#cbbfa5','造型（残字）']];
+ const items=[[4.714,'#27943d'],[5.896,'#195741'],[5.954,'#205293'],[3.876,'#dad7c9','造型（残字）']];
  let u=w-5.385-items.reduce((s,x)=>s+x[0],0);
  for(let [i,[b,c,t]] of items.entries()){
     const B=faceShop(data,F,0,u,b,i,c,t);
     occupied(B,b,c);
+    if(i<3){
+       if(i)shutter(B,0,.381,1.588,b-.448,2.498);
+       if(i===2){
+          print(B,'水果店',.004,3.47,.51,b-.16,1.033,c,(g,W)=>{
+             glyph(g,'水果店',.708*W,91,W*.497,112,'#f6f5e9','SimHei','bold',4)
+          },172);
+          for(const x of [-.226,.169])diamond(B,b*x,1.64,.443,.248);
+          for(let h of [.771,1.63])ac(B,b*.41,h,.688,.963,false);
+          B.block(b*.41,.71,1.028,.723)
+       }else{
+          for(let j=0;j<2;j++){
+             const a=B.sub((j-.56)*.769,.742);
+             if(i===1){
+                a.b(0,1.171,0,.687,1.818,.645,j?'#307556':'#96312e');
+                a.g(0,1.217,.328,.567,1.421,.029,'#4e5958');
+                a.b(0,1.973,.364,.629,.218,.04,j?'#317954':'#ae3f2c');
+                for(let k=0;k<4;k++)a.b(0,.617+k*.36,.356,.571,.037,.036,steel);
+                a.block(0,0,.681,.716)
+             }
+          }
+          if(!i){
+             print(B,'鲜果汇',0,3.44,.511,b-.072,1.113,'#208b35',(g,W,H)=>{
+                disc(g,'#e4d358',W*.112,H*.514,H*.222);
+                glyph(g,'果好 · 鲜果汇',W*.576,H*.506,W*.746,H*.496,'#e7eed3','SimHei','bold',4)
+             },185);
+             B.b(-.953,1.566,.361,b*.553,2.269,.228,'#a39e91');
+             for(let k=0;k<3;k++)B.b(-1.763+.754*k,1.56,.478,.022,2.274,.031,tin);
+             B.b(-.942,2.797,.459,b*.568,.297,.118,'#a92630');
+             for(let k=0;k<5;k++)B.b(.631+.286*k,1.96,.414,.217,.157,.038,'#bcba3d')
+          }else{
+             print(B,'深绿百佳乐',0,3.444,.524,b-.068,1.073,'#194234',(g,W,H)=>{
+                fill(g,'#318860',0,H*.769,W,H*.228);
+                glyph(g,'百佳乐',W*.367,H*.397,W*.347,H*.423,'#dbded1','SimHei','bold',3)
+             },199)
+          }
+       }
+    }
     if(i===3){
        print(B,'左邻造型',.125,3.427,.499,b-.519,.941,c,(g,w,h)=>{
           fill(g,'#ccc1a8',0,0,w,h);
@@ -232,19 +277,60 @@ function discOutline(g,x,y,r){
  g.strokeStyle='#503b2b';g.lineWidth=6;g.beginPath();g.arc(x,y,r,0,PI*2);g.stroke()
 }
 function aNorth(apartment,data){
- // Only the four panels beside the chamfer are legible as separate
- // surfaces at the left edge of photo 5. The rest are unregistered.
+ // The return of 7-ELEVEN and the mobile shop are in one continuous
+ // rotation. The old four estimates were placed at the far end of the wall.
  const [x,z]=apartment[2],[u,v]=apartment[3];
  const F=frame(x,z,Math.atan2(z-v,u-x)),L=Math.hypot(u-x,v-z);
- const strips=[4.539,4.078,3.548,3.877],colors=['#171a1c','#253231','#6e6068','#bab7ae'];
- let a=L-strips.reduce((t,k)=>t+k,0);
+ const strips=[4.414,5.157,3.926,4.225],colors=['#263675','#191e22','#221e27','#eeeae1'];
+ let a=5.577;
+ part('公寓 A 北面／便利店折角');
+ const C=F.sub(a/2,.019);
+ C.b(0,3.474,.254,a-.069,1.122,.481,'#f5f3e7');
+ print(C,'便利店北牌',0,3.494,.509,a-.116,1.057,'#f4f3eb',lines(['7',.22,.455,.126,.663,'#b7242a','Arial'],['ELEVEN',.577,.562,.561,.514,'#1b6047','Arial']),165);
+ windowBay(C,-.47,1.548,.137,3.795,2.486,3,steel,false);
+ C.b(-.461,1.049,.243,3.772,1.483,.048,'#77959e');
+ for(let j of [-1,1])diamond(C,-.405+j*.866,1.804,.281,.259);
+ C.b(1.912,1.619,.09,1.288,2.744,.161,dark);
+ print(C,'便利店墙号',1.905,1.729,.19,1.188,1.202,dark,title('7','#c33327','Arial',.729),125,false);
  for(let [j,w]of strips.entries()){
-    const A=faceShop(data,F,2,a,w,j,colors[j]);
-    occupied(A,w,colors[j]);
-    if(!j)face([[w*.24,3.193,.511],[w*.431,3.193,.511],[w*.355,3.756,.511]].map(c=>A.p(...c)),'#326e4d');
-    if(j===1){
-       A.b(0,2.977,.517,w-.57,.065,.088,'#b2b49b');
-       A.b(0,2.753,.312,w*.68,.243,.289,'#232126')
+    const A=faceShop(data,F,2,a,w,j,colors[j]),c=colors[j];
+    occupied(A,w,c);
+    const sign=(id,p)=>print(A,id,0,3.435,.516,w-.067,1.119,c,p,186);
+    if(!j){
+       sign('威锋',(g,W,H)=>{
+         glyph(g,'世纪威锋',W*.321,64,W*.48,53,chalk,'SimHei');
+         fill(g,'#eeebe2',W*.615,23,W*.343,75);disc(g,'#ac2834',W*.683,61,24);
+         glyph(g,'手机维修',W*.249,149,W*.318,27,chalk);
+         glyph(g,'中国移动 5G',W*.706,151,W*.413,37,chalk,'SimHei')
+       });
+       shutter(A,.263,.339,1.596,w-.813,2.531);diamond(A,.247,1.48,.398,.281);
+       A.b(-w*.408,1.759,.38,.581,1.926,.118,chalk)
+    }else if(j===1){
+       sign('美利达横招',(g,W)=>{
+          glyph(g,'MERIDA',W*.439,78,W*.6,63,chalk,'Arial');
+          glyph(g,'美利达自行车',W*.44,146,W*.439,41,chalk,'SimHei');
+          for(let k=0;k<2;k++){
+             g.fillStyle=k?'#191e22':'#5cb938';g.beginPath();g.moveTo(.829*W,36+k*44);g.lineTo(.938*W,118);g.lineTo(.71*W,118);g.fill()
+          }
+       });
+       A.b(0,2.873,.526,w-.116,.101,.789,iron);
+       ac(A,w*.383,.689,.48,.994,false);
+       for(let k=0;k<2;k++){
+          const D=A.sub(w*.449-.478*k,.892);
+          D.b(0,.644,0,.384,.817,.421,k?'#a33632':'#39694a');D.b(0,1.059,0,.428,.051,.472,iron)
+       }
+    }else if(j===2){
+       sign('楷模',title('楷 模 造 型',foam,'SimHei',.59));
+       A.b(0,2.797,.319,w*.864,.379,.527,'#271f24');
+       for(let k of [-1,1]){
+          A.b(k*w*.367,1.62,.47,.316,1.978,.073,chalk);
+          for(let i=0;i<4;i++)A.b(k*w*.367,.954+i*.436,.514,.239,.275,.026,i%2?'#896253':'#766965')
+       }
+    }else{
+       sign('爵士男发',lines(['爵 士',.28,.507,.393,.614,'#8e273c','SimHei'],['男发馆',.742,.581,.338,.318,'#a03552','SimHei']));
+       for(let k=-1;k<=1;k++)A.b(.643+.679*k,1.616,.375,.059,2.44,.059,'#96242c');
+       A.b(.639,2.786,.387,1.439,.138,.157,'#96242c');
+       ac(A,1.626,.712,.518,.762,false)
     }
     a+=w
  }
@@ -296,26 +382,10 @@ function returnJunction(G){
  part('公寓北街回望七号楼');
  const F=G.sub(100.628,-1030.424,-.0093);
  const W=F.sub(0,0,-PI/2);
- // Pale end wall. Existing openings use the same jamb centres.
- W.b(-11.676,4.784,.039,23.27,9.124,.102,'#d6caa9');
- W.b(-11.697,9.419,.154,23.706,.187,.418,'#b9b5a4');
- for(let j=0;j<4;j++){
-    const u=-3.697-4.82*j;
-    W.b(u,1.941,.255,2.717,3.983,.19,'#cec7ae');
-    windowBay(W,u,2.124,.423,2.435,3.437,3,'#d6d1bc',false);
-    for(const y of [.533,1.899,3.06,3.842])W.b(u,y,.547,2.494,.051,.068,'#cdc9b6');
-    W.b(u,6.899,.252,2.685,2.466,.144,'#d8ceb4');
-    windowBay(W,u,6.924,.37,2.422,2.141,2,'#dfd8c4',false);
-    W.b(u,5.734,.491,2.763,.123,.487,'#b8b09b')
- }
- W.b(-1.054,3.471,.33,1.772,2.925,.172,'#a94842');
- W.b(-1.044,2.235,.429,1.73,.598,.051,'#d6c494');
- // Cracked hoarding, pipe and a pair of overhead wires.
- for(let j=0;j<3;j++)for(let i=0;i<3;i++){
-    W.b(-1.603+i*.547,4.342-j*.552,.451,.413,.454,.037,['#c1bc55','#cf4652','#dcae46','#d3ca8a'][(i+2*j)%4])
- }
- W.disc(-5.362,4.592,.356,.077,.084,8.756,'#aea894',9);
- for(let i=0;i<4;i++)W.disc(-5.362,1.486+2.197*i,.356,.098,.098,.072,alloy,9);
+ // The shared gable and equipment recess are now built by westOfHotel.
+ // Preserve the ground paving, downpipe and the two wires at this junction.
+ W.disc(-4.987,4.592,.358,.074,.082,8.756,'#aea894',9);
+ for(let i=0;i<4;i++)W.disc(-4.987,1.486+2.197*i,.358,.096,.098,.072,alloy,9);
  for(let i=0;i<2;i++)cable(G,[100.524,8.42+i*.153,-1032.41],[99.735,7.242+i*.152,-1008.812],1.584,.014,iron,21);
  W.b(-11.721,.218,.734,23.342,.123,1.522,'#c1bba9');
  W.paving(-11.706,.769,23.326,1.593,.282,'#cec5b3','石板',3.671);

@@ -1,20 +1,22 @@
 // Weihe Road pedestrian underpass. Profile shared with walking, export,
 // terrain cuts and tests. School panoramas locate the mouths. The 2023
 // stair photographs constrain the finishes and the campus-facing inscription.
+import {lattice,stairPicture,galleryWall,channelTrim} from './market-underlights.mjs';
 import {PI,face,texture,group,tone} from './mesh.mjs';
 import {frame,seeded,sides} from './site-kit.mjs';
 import {subway as S,stairGrade} from './market-plan.js';
 import {glyph,dash,print,fill,disc} from './market-print.mjs';
 import {relief} from './market-letters.mjs';
 const R=seeded(7228),D=S.deck,B=S.bottom,N=S.arm-3,L=S.flight,soffit=B+S.clear,cap=D+3.54;
-const cream='#fff9f5',strip='#a35132',clay='#b66a4d',brass='#ac805a',slate='#313738',light='#fffbee';
+const cream='#fff9f5',strip='#8b5b4c',clay='#b66a4d',brass='#ac805a',slate='#313738',light='#fffbee';
 const tile='北街 · 陶棕碎拼',wall='北街 · 地道卡扣板',tread='北街 · 灰麻踏面',lampTile='北街 · 顶灯';
 const nosing='北街 · 止滑踏石',stud='北街 · 触感点阵',skin='北街 · 赤陶拼缝';
 function finishes(){
+ lattice();
  texture(tile,768,768,(g,w,h)=>{
    fill(g,'#e4ccb1',0,0,w,h);
    // Square tesserae on sheets. Group joints stay visible at a distance.
-   const c=['#753627','#562629','#281f20','#ad6744','#c57957','#d69669','#ebb68e','#ebc1a5','#e8b996','#f9dfca','#f9e0c7','#fbe4ce','#fce5cd','#fff3db','#f7d8b4'];
+   const c=['#63352c','#593735','#2c2527','#98624e','#aa6d50','#ad826e','#d7af96','#e3baa1','#dba98f','#ead8bf','#f2ddcb','#e8d4c4','#f2ebdc','#fff3db','#e5c3a9'];
    for(let j=0;j<64;j++)for(let i=0;i<64;i++){
      const x=i*12,y=j*12;
      fill(g,c[Math.floor(R()*c.length)],x+.54,y+.54,10.98,10.98);
@@ -111,32 +113,25 @@ function exit(F,u,y,s,direction){
    dash(g,c,17,[w*.648,117],[w*.572,165]);
  },90)
 }
-// Photographs show a cool landscape lightbox across the return. The
-// illustration is newly drawn. The actual publicity artwork changes.
-function mural(F,w,y,v,id){
- F.b(0,y,v,w+.09,1.693,.083,'#463d35');
- print(F,'归途灯箱'+id,0,y,v+.047,w,1.604,'#214267',(g,W,h)=>{
-   const grad=g.createLinearGradient(0,0,0,h);
-   for(let [k,c] of [[0,'#217dae'],[.48,'#70caee'],[.68,'#deedf2'],[.82,'#83b6d6'],[1,'#16517c']])grad.addColorStop(k,c);
-   fill(g,grad,0,0,W,h);
-   const sky=R()*.13+.22;
-   for(let i=0;i<620;i++){
-     let x=R()*W;
-     disc(g,'#fffbf418',x,42+Math.sin(x*.029)*17+R()*32,5+R()*49,.7+R()*3)
-   }
-   for(let j=0;j<6;j++){
-     g.fillStyle=['#acd2e8','#8cc4e1','#6aaacb','#4287b8','#286899','#134a6b'][j];
-     g.beginPath();g.moveTo(0,h);
-     for(let x=0;x<=W+3;x+=1.7){
-        let t=x/W,shore=1-Math.exp(-4*Math.abs(t-sky));
-        g.lineTo(x,h*(.65+j*.069)-shore*(45+R()*5+Math.sin(t*23+j)*15+Math.sin(t*64+3*j)*3))
-     }
-     g.lineTo(W,h);g.closePath();g.fill()
-   }
-   for(let j=0;j<110;j++)fill(g,'#d9f5ff66',(sky+(R()-.5)*.48)*W,146+R()*51,R()*31,.74)
- },286)
+// Two directions on opposite walls at the street stair, as seen 00:01–00:14.
+function returnSign(F){
+ const A=F.sub(.752,2.979,PI),y=D+1.873;
+ relief(A,'渭河路北',-.153,y+.017,.006,1.161,.245,.028,{color:'#f0f5ff',side:'#b5ac9e'});
+ print(A,'渭河路北英译',-.273,D+1.689,.019,1.485,.161,strip,(g,w)=>{
+   glyph(g,'North Of WeiHe Road',w*.5,100,w*.967,157,'#f3f9ff','Arial','normal')
+ },107,false);
+ const x=.596;
+ for(const [a,b] of [[[0,0],[.18,.194]],[[.18,.194],[.18,.022]],[[.18,.194],[.016,.194]]]){
+    A.link([x+a[0],y-.056+a[1],.042],[x+b[0],y-.056+b[1],.042],.0168,'#faf9f7',9)
+ }
+ // Small side box above the right rail, distinct from the litter bins.
+ const C=F.sub(2.061,2.909,PI);
+ C.b(0,D+2.564,0,.186,.231,.165,'#cdd0c8');
+ C.b(0,D+2.592,.084,.145,.145,.016,'#adb3ad');
+ C.b(0,D+2.558,.096,.09,.042,.015,'#646663');
+ C.b(0,D+2.693,.012,.202,.026,.19,'#d7d9cf');
+ C.link([0,D+2.697,.009],[0,D+2.927,.012],.013,'#adb3ad',6)
 }
-
 // Model the eave as a continuous folded skin. The inner face of the
 // flared cut-out is visible at eye level, particularly from the forecourt.
 const lip=-S.overhang,edge=3.318,top=cap+.472;
@@ -254,7 +249,15 @@ function stairFinish(F,north){
    // sawtooth. Both continue through the return without following each step.
    ribbon(F,s,-.074,1.856,D+1.822,D+1.822,.519);
    ribbon(F,s,1.856,L,D+1.822,B+1.824,.519);
-   ribbon(F,s,L,N+(s>0?6:0),B+1.824,B+1.824,.519);
+   ribbon(F,s,L,N,B+1.824,B+1.824,.519);
+   if(!north){
+     for(let j=3;j<grade.length;j++){
+       const a=grade[j-1],b=grade[j];
+       const y=stairGrade(a),t=stairGrade(b);
+       ribbon(F,s,a,b,y+.73,t+.73,1.652,'#a97158',.027);
+       channelTrim(F,s,a,b,y,t)
+     }
+   }
    ribbon(F,s,-.046,0,D+.078,D+.078,.149,'#573326',.023);
    ribbon(F,s,-.037,3.353,D+.226,D+.926,.305,strip,.017);
    ribbon(F,s,4.765,6.021,stairGrade(4.765)+.254,stairGrade(6.021)+1.869,.289,strip,.016);
@@ -267,12 +270,12 @@ function stairFinish(F,north){
  // ceiling but still inside the cut in the terrain.
  F.paving((L+10.681)/2,0,L-10.656,6.164,D+.004,'#c0b2a0',tread,2.43);
  for(let [a,b] of [[lip,1.12],[1.12,L],[L,N]])ceiling(F,a,b,roof(a),roof(b),a<0);
- // The campus arrow and inscription are legible only on the left side
- // of the north entrance. Leave the opposite location free of invented text.
+ // Confirmed at the northern approach. The opposite mouth is left unlettered.
  if(north){
-   const W=F.sub(.591,-2.983);
-   relief(W,'山科大北门',.312,D+1.917,.006,1.552,.24,.032);
-   print(W,'校名英译',.451,D+1.694,.023,1.894,.172,strip,(g,w,h)=>{
+   returnSign(F);
+   const W=F.sub(.817,-2.982);
+   relief(W,'山科大北门',.184,D+1.913,.006,1.282,.234,.032,{color:'#f5f7ff'});
+   print(W,'校名英译',.133,D+1.694,.023,1.575,.168,strip,(g,w,h)=>{
       glyph(g,'North Entrance Of SDUST',w*.5,100,w*.973,133,light,'Arial','normal',3)
    },88,false);
    for(let [a,b] of [[[-.913,2.03],[-.762,1.877]],[[-.918,1.877],[-.762,1.877]],[[-.762,2.022],[-.762,1.877]]])
@@ -327,15 +330,14 @@ function steps(F){
 function portal(side,z,block){
  const north=side>0,F=frame(S.x+side*S.arm,z,north?PI:0,block);
  hood(F,north);stairFinish(F,north);steps(F);
+ // Long walls extend through the turn. The lamp depicting the library
+ // is on the short wall facing the corridor, to the right when descending.
  const End=F.sub(N+6,0,-PI/2);
  End.block(0,-.142,6.48,.294);
- panel(End,-3,3,B-.054,B-.054,soffit+.046,soffit+.046,0,cream,tile,1.67);
- End.b(0,B+.067,.024,6.016,.137,.063,'#684232');
- End.b(0,B+1.813,.019,6.012,.523,.026,strip);
- mural(End,4.267,B+1.566,.081,north?0:1);
  F.block(N+3,3.138,6.175,.288);
  panel(F,N,N+6,B-.021,B-.021,soffit+.041,soffit+.041,3,cream,tile,1.67);
  ribbon(F,1,N,N+6,B+.069,B+.069,.143,'#654135');
+ stairPicture(F.sub(N+3,2.987,PI),north);
  ceiling(F,N,N+6,soffit,soffit)
 }
 export function buildSubway(block){
@@ -344,19 +346,11 @@ export function buildSubway(block){
  T.paving(u/2,0,u+6,6,B,'#eee8e3',tread,2.499);
  ceiling(T,3,u-3,soffit,soffit);
  for(let s of sides){
-   const a=3,b=u-3;
-   panel(T,a,b,B-.028,B-.028,soffit+.023,soffit+.023,s*3,cream,tile,1.67);
    T.block(u/2,3.136*s,u-6+.05,.274);
-   T.b(u/2,B+.072,2.963*s,u-6,.143,.078,'#613928');
-   T.b(u/2,soffit-.139,2.979*s,u-6,.093,.051,'#86513a');
-   ribbon(T,s,a,b,B+1.824,B+1.824,.519);
-   for(let t of [6.54,16.15,u-16.15,u-6.54])exit(T,t,B+.672,s,(t<u/2)===(s>0)?'→':'←');
-   for(let i=1;i<6;i++){
-     const x=3+i*S.bore/6;
-     T.b(x,B+1.518,2.99*s,.022,2.956,.025,'#926c55');
-     T.b(x,B+1.516,2.94*s,.011,2.924,.012,'#e3d5c3')
+   galleryWall(T,s);
+   for(let t of [5.177,16.986,25.989,u-6.54]){
+      exit(T,t,B+.672,s,(t<u/2)===(s>0)?'→':'←')
    }
-   for(let [j,t] of [11.15,u-11.15].entries())mural(T.sub(t,2.916*s,s>0?PI:0),4.299,B+1.557,0,(s>0?j:1-j));
    T.paving(u/2,s*2.883,u-6,.104,B+.01,'#7b7163');
    for(let k of [-1,1])T.paving(u/2,s*2.883+k*.028,u-6,.018,B+.016,'#b7aaa0')
  }

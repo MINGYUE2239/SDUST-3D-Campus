@@ -72,7 +72,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  for(const [term,list] of [
    ['J4',['J4 教学楼','J4 门廊','J4 南侧前庭']],
    ['电气与自动化',['J11 教学楼','J11 东门雨篷']],
-   ['图书馆',['图书信息中心','图书馆南门廊','图书馆东翼','图书馆北门','J1 北面连廊']]
+   ['图书馆',['图书信息中心','图书馆南门廊','图书馆东翼','图书馆北门','J1 北面连廊','地道图书馆灯箱估位']]
  ]){
    await p.locator('#search').fill(term);
    assert.deepEqual(await p.locator('#places button:visible').allTextContents(),list);

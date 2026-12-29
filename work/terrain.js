@@ -137,7 +137,7 @@ export function trailLevel(data,x,z,h){
  return best
 }
 export function levelAt(data,x,z,above=false){
- if(data.street&&z<-902&&x>27&&x<148){
+ if(data.street&&z<-902&&x>24.95&&x<148){
     const h=marketFloor(x,z,above);if(h!==undefined)return h
  }
  // A 40 cm paving raster cannot resolve the 32 cm stepping stones.

@@ -172,6 +172,37 @@ footer a{text-decoration:underline}
 .supplement h3{margin-top:4px;font-size:19px}.supplement small{color:#46766a;font-size:12px;letter-spacing:1px}
 #plan .jump{padding:7px 8px;font-size:13px}.route:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:600px){#align,.supplement{padding:16px}#fitCount{display:block;margin:6px 0 0}.supplement h3{font-size:16px}}
+#recheck{padding:16px 18px;background:#ecefe5;border-radius:14px;margin:8px 0 13px;color:#214c3d}
+#recheck>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 19px}
+#recheck>div span{color:#586c64;font-size:12px;line-height:1.65}
+#recheckTypes{display:flex;gap:6px 9px;flex-wrap:wrap;margin-top:12px}
+#recheck button{display:flex;align-items:center;gap:8px;text-align:left;color:#285344;background:#f9fbf5;padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid #d2ddcf;letter-spacing:0}
+#recheck button:hover{border-color:#578776}
+#recheck button[aria-pressed="true"]{background:#204e40;color:#fffaf1;border-color:#204e40}
+#recheckTypes b{font-variant-numeric:tabular-nums;font-size:15px}
+#traceGrid:not([hidden]){margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,174px),1fr));gap:4px;max-height:227px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#recheck #traceGrid{gap:9px;max-height:min(53vh,440px);scroll-padding:5px}
+#recheck #traceGrid button{display:block;line-height:1.38;min-width:0;overflow:hidden;position:relative;padding:4px 4px 9px}
+#traceGrid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px;margin-bottom:7px}
+#traceGrid b{color:#fff;background:#102b23da;position:absolute;top:9px;left:9px;font:600 12px/1.45 Consolas,monospace;letter-spacing:.3px;border-radius:4px;padding:2px 5px}
+#traceGrid strong,#traceGrid small{display:block;margin:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#traceGrid strong{font-weight:600}
+#traceGrid small{margin-top:3px;font-size:11px;opacity:.83}
+#recheck .sort{margin-left:auto}
+#recheck #miniMode{padding:5px 10px;min-height:30px}
+#recheck #traceGrid.compact{gap:4px;max-height:228px}
+#recheck #traceGrid.compact button{display:flex;align-items:center;min-height:39px;padding:7px 8px;gap:3px}
+#traceGrid.compact b{position:static;flex:none;background:none;color:inherit;padding:0}
+#traceGrid.compact img,#traceGrid.compact small{display:none}
+#traceStep:not([hidden]){display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;margin:12px 0 2px;padding:9px;border:1px solid #d3ddd3;border-radius:9px;color:#38584c;background:#f2f5ed;font-size:13px}
+#traceStep button{font-size:12px;color:#244e40;background:#fff;border:1px solid #b9ccbd;border-radius:7px;padding:7px 9px;line-height:1.35}
+#traceStep button:hover{background:#e8eee3}
+#tracePos{margin-right:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+#review .tools label{max-width:100%}
+#whichShop{max-width:min(73vw,325px)}
+#review .tools label select{flex:1}
+#recheck button:focus-visible{outline:2px solid #c26134;outline-offset:1px}
+@media(max-width:550px){#recheck{padding:14px}#recheckTypes{gap:6px}#recheck button{font-size:12px;gap:5px;padding:7px 9px;min-height:38px}#recheckTypes b{font-size:13px}#traceGrid:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#traceStep{gap:6px}#traceStep button{padding:6px 8px}#tracePos{flex:100%}}
 </style></head>
 <body><main>
 <header class="top">
@@ -181,7 +212,7 @@ footer a{text-decoration:underline}
 </header>
 <section class="intro">
 <div><h1>北门小吃街</h1><p>从北门穿过渭河路地道，逛逛天和工业园的街角和摊棚。</p></div>
-<div class="data"><span><b>36</b>步行视点</span><span><b>07</b>航拍视点</span><span><b>08</b>漫游路线</span></div>
+<div class="data"><span><b>48</b>步行视点</span><span><b>07</b>航拍视点</span><span><b>10</b>漫游路线</span></div>
 </section>
 <div class="stage">
 <section class="view">
@@ -198,10 +229,10 @@ footer a{text-decoration:underline}
 </div>
 </section>
 <aside class="rail" data-tab="list">
-<div class="tabs"><button data-tab="list" aria-pressed="true">选视点<span>43</span></button><button data-tab="plan" aria-pressed="false">看位置</button><button data-tab="shops" aria-pressed="false">找店招<span id="nshops"></span></button></div>
+<div class="tabs"><button data-tab="list" aria-pressed="true">选视点<span>55</span></button><button data-tab="plan" aria-pressed="false">看位置</button><button data-tab="shops" aria-pressed="false">找店招<span id="nshops"></span></button></div>
 <div class="railbox">
 <div id="list" aria-label="街区视点"></div>
-<div id="shops" hidden aria-label="店招索引"><p>按模型街段排列，点店名直接走到门前。部分位置为估算，店铺可能已更换。</p><input id="shopFind" type="search" aria-label="查找店铺或街段" placeholder="搜索店名、品类或街段"><p id="emptyShop" hidden>没有对应记录</p></div>
+<div id="shops" hidden aria-label="店招索引"><p>输入店名、街段或编号，点选可进入对应模型位置。</p><input id="shopFind" type="search" aria-label="查找店铺或街段" placeholder="找店铺、街段或编号，如 K005"><p id="emptyShop" hidden>没有对应记录</p></div>
 <div id="plan" hidden>
 <svg id="minimap" viewBox="-36 -37 277 211" role="group" aria-label="街区方位示意图"></svg>
 <p>虚线是地道路线。点圆点可切换视点，短线指向模型中的机位。</p>
@@ -212,16 +243,21 @@ footer a{text-decoration:underline}
 </div>
 <dialog id="large"><div><strong id="pinName">北门与街区</strong><button id="closePlan">收起地图</button></div><div id="mapFrame"></div></dialog>
 <section id="review" aria-labelledby="auditHeading">
-<div class="head"><h2 class="heading" id="auditHeading">逐店核对</h2><small>150 格都能近看。虚线为 88 个待核位置和 2 处转角侧面。</small></div>
+<div class="head"><h2 class="heading" id="auditHeading">逐店核对</h2><small>174 个位置可近看，包含通道、接缝和侧面。虚线表示仍需正面实拍。</small></div>
+<section id="recheck" aria-label="原88处复核结果">
+ <div><strong>原 88 处复核</strong><span>选择类别浏览模型近景。点击卡片可查看依据与拍摄缺口。</span><button type="button" id="miniMode" class="sort" aria-controls="traceGrid" aria-pressed="false">切换到列表</button></div>
+ <div id="recheckTypes" role="group" aria-label="按核对情况筛选"></div>
+ <div id="traceGrid" aria-label="复核位置" hidden></div>
+</section>
 <details id="pending">
- <summary>待核清单　<span id="gapCount"></span></summary>
- <p>按缺少资料的格数排序。选择一段，从首格开始看。序号仅用于模型，店名、相邻顺序和开间数量仍需连续实拍确认。</p>
+ <summary>待补实拍　<span id="gapCount"></span></summary>
+ <p>共 36 处，包括 22 处待核、8 处局部可辨和 6 处只见外形。下列范围按街段格号排列，点选可定位到该段首格。</p>
  <div id="gapRows"></div>
 </details>
 <div class="tools">
  <label>街段<select id="whichRow"></select></label>
  <label>定位<select id="whichShop"></select></label>
- <button type="button" id="nextGap">下一处待核 →</button>
+ <button type="button" id="nextGap">下一处待补 →</button>
  <div id="direction"></div>
 </div>
 <div class="card">
@@ -229,23 +265,24 @@ footer a{text-decoration:underline}
   <img id="referenceRender" alt="">
   <svg id="unitMap" hidden viewBox="0 0 864 486" role="group" aria-label="门面方位图，点色块切换格位"></svg>
   <figcaption><span id="sceneCap"></span><span id="camCap"></span></figcaption>
-  <div id="mapLegend" hidden>橙色为当前格，深绿色为有可辨线索的位置，灰色为待核或侧面。深色边朝街，格深仅示意。</div>
+  <div id="mapLegend" hidden>橙色为当前格，深绿色为有可辨线索的位置，灰色为待补或侧面。虚线标记通道和接缝，格深仅示意。</div>
   <div id="mapControls" role="group" aria-label="选择对照方式"><button data-m="photo">模型图</button><button data-m="near">看相邻</button><button data-m="wide">看全街</button></div>
  </figure>
  <div class="copy" aria-live="polite">
   <div class="context"><span id="tag"></span><span id="sourceDate"></span></div>
   <h3 id="checkName"></h3><p id="checkSeen"></p><p class="muted" id="checkLimit"></p>
   <div id="nearby"></div><div id="refForShop"></div>
+  <div id="traceStep" hidden><strong id="tracePos" aria-live="polite"></strong><button id="prevTrace">← 上一处</button><button id="nextTrace">下一处 →</button><button id="backTrace">回到筛选</button></div>
   <div class="actions"><button id="leftUnit">← 前一格</button><button id="rightUnit">后一格 →</button><a id="thisDoor">到店前 ↗</a><a id="thisRow">逐格看 ↗</a><a id="workroom" href="北门实景补录.html?view=4" hidden>看后厨 ↗</a></div>
  </div>
  <div id="strip" aria-label="同排门面"></div>
 </div>
-<div id="shopMapNote">共 79 格门面、64 处摊位、2 处连棚与 5 处流动摊。60 处已有可辨线索，包含残字、品类、空铺和摊车。街照的页面更新时间不等于拍摄时间。</div>
+<div id="shopMapNote">100 格固定门面、49 处摊位、11 段棚背、7 处通道和接缝、2 片连棚、5 处流动摊。门牌、店名与摊位可能变化。页面日期不代表拍摄日，宽度和坐标均为模型估值。</div>
 </section>
 <h2 id="tours" class="heading">选一段路走走</h2>
 <section class="routegrid" id="paths"></section>
 <aside class="supplement">
-  <div><small>沿街补录　/　2026</small><h3>走到取餐台后面</h3><p>查看八号楼正新鸡排的后厨，也可以近看恰好食光美食城、厨四哥和小宋烧烤。后三处暂时无法确定具体门牌，单独展示。</p></div>
+  <div><small>沿街补录　/　2026</small><h3>走到取餐台后面</h3><p>近看恰好食光美食城的五组灯箱和正新鸡排取餐台。厨四哥和小宋烧烤的具体位置仍待核，单独展示。</p></div>
   <a href="北门实景补录.html" id="details">查看四处模型 ↗</a>
 </aside>
 <details id="align"><summary>北门全景取点与复核　<span id="fitCount"></span></summary>
@@ -276,7 +313,7 @@ function shape(kind,values,parent=map){
 const xy=([x,z])=>[x-5,z+1051];
 // Legible tap targets for clustered views. Lines terminate at actual
 // model positions. Display offsets never change a camera or route.
-const layout={"192":[82,113],"193":[8,145],"194":[44,134],"195":[94,108],"196":[68,75],"197":[118,104],"198":[106,96],"199":[82,83],"200":[73,58],"201":[56,98],"202":[97,78],"203":[133,99],"204":[79,22],"205":[106,111],"206":[76,99],"207":[101,64],"208":[82,43],"209":[47,82],"210":[92,53],"211":[108,31],"212":[23,76],"213":[-16,144],"214":[9,130],"215":[27,151],"216":[32,104],"217":[46,109],"218":[65,112],"219":[26,127],"220":[-16,107],"221":[169,103],"222":[151,105],"223":[157,73],"224":[192,97],"225":[71,-5],"226":[92,-21],"227":[88,13]};
+const layout={"192":[82,113],"193":[8,145],"194":[44,134],"195":[94,108],"196":[68,75],"197":[118,104],"198":[106,96],"199":[82,83],"200":[73,58],"201":[54,95],"202":[97,78],"203":[133,99],"204":[79,22],"205":[107,112],"206":[76,99],"207":[101,64],"208":[82,43],"209":[47,82],"210":[92,53],"211":[108,31],"212":[23,76],"213":[-16,144],"214":[9,130],"215":[27,151],"216":[32,104],"217":[40,113],"218":[66,113],"219":[26,127],"220":[-16,107],"221":[169,103],"222":[151,105],"223":[157,73],"224":[192,97],"225":[71,-5],"226":[92,-21],"227":[89,12],"228":[15,157],"229":[0,114],"230":[-27,129],"231":[-25,96],"232":[16,97],"233":[53,111],"234":[30,87],"235":[166,51],"236":[24,-12],"237":[23,13],"238":[15,39],"239":[16,61]};
 const labelPos=q=>layout[q.key]||xy([q.x,q.z]);
 function coords(ps){return ps.map(xy).map(p=>p.join(',')).join(' ')}
 function textAt(x,y,s,a={}){
@@ -349,7 +386,7 @@ function shift(x){
  const text=x===100?'日景':x===0?'夜景':mode==='day'?'昼夜对比，进入日景':'昼夜对比，进入夜景';
  $('status').textContent=rows[current].group+'　·　'+text;
  $('drag').setAttribute('aria-valuetext',x+'% 日景');
- for(const a of qs('#shops a'))a.href=base+'shop='+a.dataset.id+(mode==='night'?'&time=night':'');
+ for(const a of qs('#shops a'))a.href=base+a.dataset.link+(mode==='night'?'&time=night':'');
  if(focusUnit)linkUnits(focusUnit);
  for(let [i,a] of [...$('paths').children].entries())a.href=base+paths[i].href+(mode==='night'?'&time=night':'')
 }
@@ -375,23 +412,29 @@ for(let [i,r] of rows.entries()){
  t.textContent=r.name;g.textContent=String(i+1).padStart(2,'0')+'   /   '+r.group;
  wrap.append(t,g);b.append(img,wrap);b.onclick=()=>show(i);$('list').append(b)
 }
-$('nshops').textContent=shops.length;
-for(let [i,shop] of shops.entries()){
- if(!i||shops[i-1].group!==shop.group){
-   const h=document.createElement('h3');h.textContent=shop.group;$('shops').append(h)
+const missing=u=>u.revisit&&['只见外形','局部可辨','待核'].includes(u.tag);
+const labelFor=u=>u.name||u.blade||u.row+' 第'+u.slot+'格';
+const selectorValue=u=>u.id==null?u.cam:String(u.id);
+const searchIndex=inventory.slice().sort((a,b)=>a.bayRank-b.bayRank);
+const shopMap=new Map(shops.map(s=>[s.id,s]));
+$('nshops').textContent=searchIndex.length;
+for(let [i,u] of searchIndex.entries()){
+ if(!i||searchIndex[i-1].row!==u.row){
+   const h=document.createElement('h3');h.textContent=u.row;$('shops').append(h)
  }
  const a=document.createElement('a'),img=new Image();
- img.src=shop.thumb;img.alt='';
- const u=inventory.find(u=>u.id===shop.id);
+ img.alt='';img.loading='lazy';img.src=(shopMap.get(u.id)||u).thumb;
  const txt=document.createElement('span'),note=document.createElement('small');
- note.textContent=u.tag+' · '+u.row+' '+u.slot;
- txt.append(shop.name,note);a.append(img,txt);
- a.dataset.keys=[shop.name,shop.group,u.row,u.blade,u.sign].join(' ').toLowerCase();a.dataset.id=shop.id;
- a.setAttribute('aria-label',shop.name+'，在三维漫游中查看');$('shops').append(a)
+ note.textContent=u.cam+' · '+u.tag+' · '+u.row+' '+u.slot;
+ const name=labelFor(u);txt.append(name,note);a.append(img,txt);
+ a.dataset.keys=[name,u.cam,u.row,u.kind,u.blade,u.tag,u.sign].join(' ').toLowerCase();
+ a.dataset.id=selectorValue(u);a.dataset.link=u.href.slice(1);
+ a.classList.toggle('unknown',missing(u));
+ a.setAttribute('aria-label',u.cam+' '+name+'，在三维漫游中查看');$('shops').append(a)
 }
 for(let [i,row] of paths.entries()){
  const a=document.createElement('a');a.className='route';
- a.innerHTML='<span class="mark">0'+(i+1)+'</span><div><div class="nm"><h3>'+row.name+'</h3><small>约 '+row.len+' 米</small></div><p>'+row.desc+'</p></div><svg class="arrow" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6 18 18 6M6 6h12v12"/></svg>';
+ a.innerHTML='<span class="mark">'+String(i+1).padStart(2,'0')+'</span><div><div class="nm"><h3>'+row.name+'</h3><small>约 '+row.len+' 米</small></div><p>'+row.desc+'</p></div><svg class="arrow" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6 18 18 6M6 6h12v12"/></svg>';
  $('paths').append(a)
 }
 $('drag').oninput=e=>shift(+e.target.value);
@@ -412,7 +455,7 @@ const byId=new Map(audited.map(u=>[u.id,u]));
 const groups=[...new Set([...audited,...inventory].map(q=>q.row))];
 function linkUnits(u){
  const light=mode==='night'?'&time=night':'';
- $('thisDoor').textContent=u.id===null?'逐格看 ↗':'到店前 ↗';
+ $('thisDoor').textContent=u.id===null?'逐格看 ↗':u.kind==='通道与接缝'?'看位置 ↗':'到店前 ↗';
  $('thisDoor').href=base+u.href.slice(1)+light;
  $('thisRow').hidden=u.id===null;
  $('thisRow').href=base+'bay='+u.bay+light
@@ -420,8 +463,7 @@ function linkUnits(u){
 const column=$('strip'),allUnits=groups.flatMap(row=>inventory.filter(u=>u.row===row));
 let focusUnit=null;
 for(const group of groups)$('whichRow').add(new Option(group,group));
-$('whichShop').add(new Option('待核或侧面','-1'));
-for(const u of audited)$('whichShop').add(new Option(u.name,''+u.id));
+for(const u of searchIndex)$('whichShop').add(new Option(u.cam+'　'+labelFor(u),selectorValue(u)));
 // Use the same coordinates as the Blender properties and the exported CSV.
 // The coloured edge is the front plane. Block depth only increases tap area.
 let mapMode='photo';
@@ -437,7 +479,9 @@ function drawUnits(u){
  const k=near?Math.min(16.7,361/(u.width*1.7)):3.272;
  const fx=near?u.x+Math.sin(u.turn)*1.74:132.56,fy=near?u.y-Math.cos(u.turn)*1.74:1009.13;
  const draw=(type,attr,parent=here)=>shape(type,attr,parent);
- const depth=v=>v.kind==='流动摊'?.69:v.name==='友客'||v.blade==='友客侧面'||v.name==='双面空铺'||v.blade==='双面空铺侧面'?2.13:v.kind==='摊位'?1.94:3.13;
+ // One 3.42 m row, selectable from both sides. The old S036 location
+ // indicates a join, marked on the aisle lip rather than over the kiosk.
+ const depth=v=>v.kind==='棚背'?1.46:v.cam==='S036'?1.26:v.kind==='流动摊'?.69:v.name==='友客'||v.blade==='友客侧面'||v.name==='双面空铺'||v.blade==='双面空铺侧面'?2.13:v.kind==='摊位'?1.94:3.13;
  const point=(east,north)=>[432+(east-fx)*k,243-(north-fy)*k];
  const project=ps=>ps.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
  const line=(a,b,stroke,width=1,add={})=>draw('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':width,class:'guide',...add});
@@ -461,11 +505,12 @@ function drawUnits(u){
  const box=(v,t,v0)=>{
    const cs=Math.cos(v.turn),sn=Math.sin(v.turn);
     if(v.kind==='流动摊')v0+=depth(v)/2;
+    if(v.cam==='S036')v0+=depth(v);
    return point(v.x+t*cs+v0*sn,v.y+t*sn-v0*cs)
  };
  // Make the active module the final SVG hit target, never behind a neighbour.
  for(const v of [...inventory.filter(v=>v!==u),u]){
-   const work=v===u,same=u.row===v.row,known=v.id!==null;
+   const work=v===u,same=u.row===v.row,known=!missing(v)&&v.tag!=='相邻侧面';
    const w=v.width*.489,d=depth(v);
    const [cx,cy]=box(v,0,-d*.48);
    const color=work?'#bf4723':known?same?'#1d5748':'#397666':'#adb4ac';
@@ -477,7 +522,7 @@ function drawUnits(u){
    const title=v.row+' · '+v.slot+'　'+unitLabel(v);
    const g=draw('g',{'aria-label':title,'aria-pressed':String(work),'data-slot':inventory.indexOf(v),role:'button',tabindex:screen(cx,cy)?0:-1});
    draw('title',{},g).textContent=title;
-   draw('polygon',{points:project(poly),fill:color,stroke:'#fffef7','stroke-width':near?1.8:1.2},g);
+   draw('polygon',{points:project(poly),fill:color,stroke:'#fffef7','stroke-width':near?1.8:1.2,...(v.kind==='通道与接缝'?{'stroke-dasharray':'4 3','fill-opacity':.43,stroke:edge}:{})},g);
    draw('line',{x1:poly[0][0],x2:poly[1][0],y1:poly[0][1],y2:poly[1][1],stroke:edge,'stroke-width':near?3:1.9},g);
    const activate=keyboard=>{
       record(v);if(keyboard)here.querySelector('[aria-pressed="true"]').focus({preventScroll:true})
@@ -530,15 +575,17 @@ function drawUnits(u){
 function record(u){
  if(!u)return;
  focusUnit=u;
+ traceState();
  const list=inventory.filter(t=>t.row===u.row);
  const photo=keyed.get(u.id);
- $('whichShop').value=String(u.id??-1);$('whichRow').value=u.row;
+ $('whichShop').value=selectorValue(u);
+ for(const item of qs('#traceGrid button'))item.setAttribute('aria-pressed',String(item.dataset.cam===u.cam));$('whichRow').value=u.row;
  $('tag').textContent=u.tag;
  $('sourceDate').textContent=u.date;
  $('direction').textContent='按 '+u.angle+' 排列　共 '+list.length+' 格';
  $('checkName').textContent=unitLabel(u);
  $('checkSeen').textContent=u.detail;
- $('checkLimit').textContent=u.gap+' 模型面宽约 '+u.width.toFixed(1)+' 米。';
+ $('checkLimit').textContent=u.gap+' 模型所占宽度约 '+u.width.toFixed(1)+' 米。';
  $('sceneCap').textContent=u.row+'　/　第 '+u.slot+' 格';
   const near=$('nearby'),i=list.indexOf(u);
   near.replaceChildren();
@@ -552,7 +599,9 @@ function record(u){
 
  $('referenceRender').src=photo?photo.photo:u.photo;
  $('referenceRender').alt=u.row+' 第 '+u.slot+' 格 · '+unitLabel(u)+'的模型近景';
- $('workroom').hidden=!photo||u.id!==5;
+ $('workroom').hidden=!photo||![5,72].includes(u.id);
+ $('workroom').href='北门实景补录.html?view='+(u.id===72?1:4);
+ $('workroom').textContent=u.id===72?'近看入口灯箱 ↗':'近看后厨 ↗';
  linkUnits(u);
  $('refForShop').replaceChildren();
  for(const [name,url,when] of u.refs){
@@ -562,19 +611,69 @@ function record(u){
  for(const v of list){
    const el=document.createElement('button'),cap=document.createElement('small');
    cap.textContent=String(v.slot).padStart(2,'0')+'　'+v.width.toFixed(1)+' m';
-   el.append(cap,v.name||v.blade||'待核');el.className=(u===v?'active ':'')+(v.id===null?'blank':'');
+   el.append(cap,v.name||v.blade||'待核');el.className=(u===v?'active ':'')+(missing(v)?'blank':'');
    el.setAttribute('aria-pressed',String(u===v));el.onclick=()=>{const keyboard=el.matches(':focus-visible');record(v);if(keyboard)column.querySelector('.active').focus({preventScroll:true})};
    column.append(el)
  }
  const chosen=column.querySelector('.active');
  column.scrollLeft+=chosen.getBoundingClientRect().left-column.getBoundingClientRect().left+(chosen.offsetWidth-column.clientWidth)*.5
 }
-const pendingUnits=allUnits.filter(u=>u.tag==='待核');
+const pendingUnits=allUnits.filter(missing).sort((a,b)=>a.bayRank-b.bayRank);
+const oldRecords=allUnits.filter(u=>u.revisit).sort((a,b)=>a.cam.localeCompare(b.cam));
+let currentType='',currentSet=[];
+function traceState(){
+ const index=currentSet.indexOf(focusUnit);
+ $('traceStep').hidden=index<0;
+ $('tracePos').textContent=index<0?'':(currentType==='全部'?'原 88 处':currentType)+'　'+(index+1)+' / '+currentSet.length;
+}
+for(const [id,delta] of [['prevTrace',-1],['nextTrace',1]])$(id).onclick=()=>{
+ const i=currentSet.indexOf(focusUnit),n=currentSet.length;
+ if(n&&i>=0)record(currentSet[(i+n+delta)%n])
+};
+$('backTrace').onclick=()=>{
+ const card=$('traceGrid').querySelector('[aria-pressed="true"]');
+ if(card){card.scrollIntoView({block:'center'});card.focus({preventScroll:true})}
+};
+$('miniMode').onclick=()=>{
+ const compact=$('traceGrid').classList.toggle('compact');
+ $('miniMode').setAttribute('aria-pressed',String(compact));
+ $('miniMode').textContent=compact?'切换到图卡':'切换到列表';
+ if(!currentSet.length)$('recheckTypes').lastElementChild.click();
+};
+for(let tag of ['招牌可辨','局部可辨','只见外形','校正空间','待核','全部']){
+ const records=oldRecords.filter(u=>tag==='全部'||u.tag===tag);
+ const b=document.createElement('button'),num=document.createElement('b');
+ b.type='button';b.dataset.tag=tag;b.setAttribute('aria-controls','traceGrid');b.setAttribute('aria-pressed','false');
+ num.textContent=records.length;b.append(tag,num);
+ b.onclick=()=>{
+    const grid=$('traceGrid');
+    currentType=currentType===tag?'':tag;
+    for(let el of qs('#recheckTypes button'))el.setAttribute('aria-pressed',String(el.dataset.tag===currentType));
+    currentSet=currentType?records:[];
+    traceState();
+    grid.replaceChildren();grid.hidden=!currentType;if(grid.hidden)return;
+    for(const u of records){
+      const item=document.createElement('button'),cam=document.createElement('b');
+      item.type='button';item.dataset.cam=u.cam;cam.textContent=u.cam;
+      const preview=new Image(),heading=document.createElement('strong'),detail=document.createElement('small');
+      preview.alt='';preview.src=u.thumb;preview.width=194;preview.height=109;
+      preview.style.height='auto';
+      heading.textContent=u.name||u.row+' 第'+u.slot+'格';
+      detail.textContent=(u.name?u.row+' · ':'')+u.tag;
+      item.append(preview,cam,heading,detail);item.title=u.cam+' · '+heading.textContent+' · '+detail.textContent;
+      item.onclick=()=>{mapMode='photo';record(u);$('review').querySelector('.tools').scrollIntoView({block:'start'})};
+      item.setAttribute('aria-pressed',String(focusUnit===u));grid.append(item)
+    }
+    grid.scrollTop=0
+ };
+ $('recheckTypes').append(b)
+}
+
 $('gapCount').textContent=new Set(pending.map(p=>p.row)).size+' 个街段 · '+pendingUnits.length+' 格';
 for(const g of pending){
  const b=document.createElement('button'),count=document.createElement('span'),parts=document.createElement('small');
  const range=g.start===g.end?g.start:g.start+'–'+g.end;
- count.textContent=g.count+' 格 ↗';
+ count.textContent=g.status+' · '+g.count+' 格 ↗';
  parts.textContent=g.angle+'　'+g.before+' → 第 '+range+' 格 → '+g.after;
  b.append(g.row,count,parts);b.dataset.bay=g.first;
  b.onclick=()=>{
@@ -592,7 +691,7 @@ function stepUnit(n){
  const i=allUnits.indexOf(focusUnit);
  record(allUnits[(i+n+allUnits.length)%allUnits.length])
 }
-$('whichShop').onchange=e=>e.target.value==='-1'?record(allUnits.find(u=>u.id===null)):record(byId.get(+e.target.value));
+$('whichShop').onchange=e=>record(inventory.find(u=>selectorValue(u)===e.target.value));
 $('whichRow').onchange=e=>{const list=inventory.filter(u=>u.row===e.target.value);record(list.find(u=>u.id!==null)||list[0])};
 $('leftUnit').onclick=()=>stepUnit(-1);$('rightUnit').onclick=()=>stepUnit(1);
 $('shopFind').oninput=e=>{
@@ -605,8 +704,10 @@ $('shopFind').oninput=e=>{
  $('emptyShop').hidden=!!document.querySelector('#shops a:not([hidden])')
 };
 const initial=new URLSearchParams(location.search).get('bay');
-record(inventory.find(t=>String(t.bay)===initial)||byId.get(28));
-plan();show(0)
+const requestedCam=(new URLSearchParams(location.search).get('cam')||'').toUpperCase();
+record(inventory.find(t=>String(t.bay)===initial||t.cam===requestedCam)||byId.get(28));
+plan();show(0);
+if(location.hash==='#recheck')$('recheckTypes').lastElementChild.click()
 </script>
 </body>
 </html>

@@ -32,29 +32,38 @@ if street:
     floors = []
     stores = [q for q in poses if q['kind'] == '店招']
     supplements = [q for q in poses if q['kind'] == '格位']
-    assert len(supplements) == 90 and len(cameras) == 43 + len(stores) + len(supplements)
-    assert {q['bay'] for q in stores + supplements} == set(range(150))
+    assert len(supplements) == 90 and len(cameras) == 55 + len(stores) + len(supplements)
+    assert {q['bay'] for q in stores + supplements} == set(range(174))
     for i, q in enumerate(supplements):
         assert q['name'].startswith(f'K{i+1:03d} · ')
         assert cameras[q['name']]['网页店招'] == '?bay=' + str(q['bay'])
-    assert len(stores) == 60
+    assert len(stores) == 84
     for i, q in enumerate(stores):
         assert cameras[q['name']]['网页店招'] == '?shop=' + str(i)
-        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 228)
+        assert q['index'] == i + 1 and q['sourcePlace'] in range(192, 240)
     rows = bpy.data.collections['41 · 北门小吃街']
     counts = json.loads((base/'北门小吃街模型检查.json').read_text(encoding='utf-8'))
     single = {(o.get('分区'),o.get('门面')) for o in rows.all_objects if o.get('门面')}
-    assert len(single) == counts['cabins'] + counts['bays'] + counts['vendors'] == scene['可编辑门面数'], len(single)
+    assert counts['cabins'] + counts['bays'] + counts['vendors'] == counts['positions'] == scene['逐格镜头数'] == 174
+    assert len(single) == counts['positions']-counts['openings'] == scene['可编辑门面数'] == 167, len(single)
+    marks = [o for o in rows.all_objects if o.get('通道标记')]
+    assert len(marks) == counts['openings'] == scene['通道与接缝数'] == 7
+    assert {o['通道标记'] for o in marks} == {'K043','K044','K045','K046','S015','S016','S036'}
+    assert any(o.get('附属立面') == 'S014' for o in rows.all_objects)
     slots = json.loads((base/'北门小吃街门面核对表.json').read_text(encoding='utf-8'))
     expected_by_key = {(s['row'], s['slot']): s for s in slots}
     linked = set()
     for obj in list(rows.all_objects) + [cameras[q['name']] for q in stores + supplements]:
-        if not obj.get('门面') and obj.type != 'CAMERA':
+        if not (obj.get('门面') or obj.get('通道标记') or obj.get('附属立面')) and obj.type != 'CAMERA':
             continue
         key = (obj['核对表街段'], obj['核对表格位'])
         u = expected_by_key[key]
         assert obj.get('网页店招', '') == u['href']
         assert obj['网页逐格'] == '?bay=' + str(u['bay'])
+        assert obj['镜头前缀'] == u['cam'] and obj['参考链接'] == u['refs'][0][1]
+        if u['kind'] == '通道与接缝' and obj.type != 'CAMERA':
+            assert obj.type == 'EMPTY' and obj.hide_render
+            assert max(abs(obj.location.x-u['x']), abs(obj.location.y-u['y'])) < .0002
         assert obj['实景线索'] == u['detail'] and obj['核对状态'] == u['tag']
         if obj.type == 'CAMERA':
             assert obj.name.startswith(u['cam'] + ' · ')
@@ -65,12 +74,13 @@ if street:
     assert any('蜜雪冰城' in s for r,s in single)
     assert any('驴肉火烧' in s for r,s in single)
     assert all(len({o.get('门面') for o in c.objects if o.get('门面')}) <= 1 for c in rows.children_recursive)
-    assert any('九号台球棋牌' in s for r,s in single)
+    assert any('梨花韩食' in s for r,s in single)
+    assert any('恰好食光' in s for r,s in single)
     assert sum(1 for r,s in single if r == '流动摊') == 5
     assert sum(1 for r,s in single if r == '八九号楼连棚') == 2
     assert len([o for o in rows.all_objects if o.type == 'LIGHT']) == 14
     assert len([o for o in cameras if o.startswith('F')]) == 7
-    assert len([o for o in cameras if o.startswith('P')]) == 36
+    assert len([o for o in cameras if o.startswith('P')]) == 48
 else:
     floors = bpy.data.collections['11 · 图书馆室内'].children
     assert len(floors) == 13, [c.name for c in floors]
@@ -108,6 +118,8 @@ report = {'cameras': len(cameras), 'packed': len(images), 'instances': instances
 print('CHECKED', report, flush=True)
 if street:
     report['editable'] = len(single)
+    report['openings'] = len(marks)
+    report['registered'] = len(linked)
 (base/('北门小吃街工程检查.json' if street else 'Blender检查.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
 if '--still' in sys.argv:
     scene.render.resolution_percentage = 50

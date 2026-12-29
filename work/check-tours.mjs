@@ -49,6 +49,6 @@ for(const tour of excursions(data)){
 }
 const summary={metres:r(paths.reduce((r,d)=>r+d.length,0)),tours:paths.length,segments:paths.reduce((r,d)=>r+d.segments,0),intersections:paths.reduce((r,d)=>r+d.hits.length,0)};
 console.log(summary);writeFileSync('../outputs/漫游路线视线检查.json',JSON.stringify({...summary,paths},null,2)+'\n');
-assert.equal(paths.length,28);
-assert.deepEqual(paths.slice(19).map(p=>p.name),['踏石入红亭','从北门到小吃街','小吃街两侧店铺','横街到八号楼西墙','后巷到美食广场','北门过街看横街','八号楼到九号楼','后巷穿过连棚','沿公寓北行']);
+assert.equal(paths.length,30);
+assert.deepEqual(paths.slice(19).map(p=>p.name),['踏石入红亭','从北门到小吃街','小吃街两侧店铺','横街到八号楼西墙','后巷到长生美食城','北门过街看横街','八号楼到九号楼','后巷穿过连棚','沿公寓北行','从后巷东口到济南大包','从美食城回到街角']);
 assert.equal(summary.intersections,0,'Eye-level collision on automatic walk');

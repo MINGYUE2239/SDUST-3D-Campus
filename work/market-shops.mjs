@@ -1,3 +1,5 @@
+import {eastEnd,eastColours} from './market-faces.mjs';
+import {field,fieldKey} from './market-field.js';
 import {kitchen,kitchenDepth} from './market-kitchen.mjs';
 import {foodCourt,rearRow} from './market-north.mjs';
 import {aBlock,southernShop,marketEntrance} from './market-apartment.mjs';
@@ -14,13 +16,13 @@ const F8=frontage.a,L=frontage.w;
 const sideKey='北街 · 细条红砖';
 const pale='北街 · 浅色外墙';
 // South elevation aligned with the canopy in the campus panorama and
-// the three overlapping store views. The yellow and rose-coloured signs
-// beyond Yang Guo Fu cannot be read. Leave the last fronts unnamed.
+// the three overlapping store views. East of Yang Guo Fu the March walk
+// and upper pier lines constrain four groups with multiple entry doors.
 export const eastRow=[
  ['古茗',2.881,'#aba298'],['刘八两牛肉板面',2.873,'#e9e3da'],['知音网咖',1.95,'#29272a'],
  ['兰州拉面',3.836,'#147963'],['自助小火锅',3.118,'#981725'],['正新鸡排',3.048,'#a32129'],
- ['啵啵鱼 石锅鸡',2.289,'#b51a23'],['杨国福',3.445,'#e67522'],['',6.691,'#db9c35'],
- ['',7.914,'#bb7e72'],['',4.233,'#986453'],['',L-42.278,'#a14333']
+ ['啵啵鱼 石锅鸡',2.289,'#b51a23'],['杨国福',3.445,'#e67522'],['',5.697,eastColours[0]],
+ ['',5.973,eastColours[1]],['',5.826,eastColours[2]],['',L-40.936,eastColours[3]]
 ];
 export const westRow=[
  ['友客',6.36,'#eeede9'],['蜜雪冰城',5.26,'#c81226'],['',3.34,'#e9b238'],['',5.21,'#285329'],
@@ -415,27 +417,11 @@ function store8(data,block){
  }
  let x=0;
  for(let [i,[name,w,c]] of eastRow.entries()){
-    if(data.editable)group(front+'／'+String(i+1).padStart(2,'0')+' '+(name||'待核门面'));
+    if(data.editable)group(front+'／'+String(i+1).padStart(2,'0')+' '+(name||field[fieldKey('K',i-3)].name));
     const B=F.sub(x+w/2,0);
     data.street.bays.push({row:'八号楼南面',name,xz:B.xz(0,0),width:w,a:F8,color:c});
-    if(i<9)foodRow(B,i,name,w,c);
-    else{
-       outerBay(B,w,c,'',i,.54);
-       blank(B,w,1.674,5.02,c,.201);
-       const rose=i===9;
-       for(let m=0;m<(rose?4:3);m++){
-         const dw=w/(rose?4:3);
-         B.b((m+.5)*dw-w*.5,5.05,.214,dw-.082,1.546,.064,tone(c,.998-m*.015))
-       }
-       for(let s of [-1,1])B.b((w-.11)*.5*s,5.03,.248,.101,1.68,.24,rose?'#762f28':'#883322');
-       B.b(-w*.396,5.096,.327,w*.104,.972,.207,rose?'#772d2b':'#b56d27');
-       B.b(w*.193,5.416,.256,w*.286,.261,.039,tone(c,1.226));
-       blank(B,w,1.135,3.573,i===10?'#4a3f3e':i===11?'#deae29':'#903a35',.344);
-       if(rose){
-         B.b(-w*.166,3.346,.538,w*.664,.103,1.026,'#922e27');
-         for(let s of [-1,1])B.link([s*w*.246-w*.166,3.943,.089],[s*w*.246-w*.166,3.383,1.004],.022,iron,6)
-       }
-    }
+    if(i<8)foodRow(B,i,name,w,c);
+    else eastEnd(B,w,i-8);
     x+=w
  }
  group(front);
@@ -455,7 +441,7 @@ function store8(data,block){
    for(let k=-5;k<=5;k++)F.paving(u+k*.071,v,.039,.418,.16,'#282626')
  }
  let joint=0;
- for(let [,w] of eastRow.slice(0,9)){
+ for(let [,w] of eastRow.slice(0,11)){
      joint+=w;
      F.b(joint,4.482,.351,.031,2.477,.074,tin)
  }
@@ -510,6 +496,53 @@ function store8(data,block){
 
 }
 
+// The two public faces either side of the supermarket differ from the
+// dormitory returns. The west wing has repeated balconies. The south
+// wing has glazed projections broken by strongly recessed window stacks.
+function cornerWings(F,w,west){
+ const count=west?10:9,jump=w/count;
+ F.plane(w/2,12.71,.027,w,17.474,sideKey,'#fcf3ec',w/2.384,7.712);
+ const masonry='#e9e3d8';
+ for(let i=0;i<count;i++){
+   const x=jump*(i+.5),open=west?i===count-1||i===0:i===2||i===6;
+   const white=west||!open;
+   const B=F.sub(x,0);
+   // Upper storey tucked under the red roof beam.
+   glazing(B,0,19.956,jump*.561,1.741,2,.092,'#433f3e');
+   B.b(0,20.943,.192,jump*.589,.112,.455,masonry);
+   if(i%2===1)ac(B,jump*.387,19.492,.187,.74,false);
+   if(white)for(let a of [-1,1])B.b(a*(jump*.5-.091),11.496,.441,.176,14.912,.843,masonry);
+   for(let j=0;j<4;j++){
+      const y=6.556+j*3.477;
+      if(open){
+         glazing(B,0,y+.163,jump*.666,2.293,3,.14,'#4e4441');
+         B.b(0,y+1.391,.179,jump*.717,.108,.487,masonry);
+         B.b(0,y-1.349,.496,jump-.195,.181,1.065,masonry);
+         for(let k=0;k<9;k++)B.b((k-4)*.347,y-.848,.972,.031,.883,.034,iron);
+         for(let h of [-.422,-.71])B.b(0,y+h,.966,jump-.19,.044,.055,steel);
+         ac(B,(j%2?1:-1)*1.042,y-.921,.573,.766,false)
+      }else if(west){
+         B.b(0,y,.076,jump-.142,3.151,.138,'#a19b90');
+         glazing(B,0,y+.014,jump-.509,2.817,4,.259,'#3b4141',true);
+         for(let a of [-1,1])B.b(a*(jump*.5-.132),y,.811,.184,3.334,.418,'#dbd9d2');
+         B.b(0,y-1.478,.426,jump,.405,1.201,masonry);
+         B.b(0,y-.084,1.016,jump,.051,.046,tin);
+         for(let k=0;k<13;k++)B.b((k-6)*jump/14,y-.724,1.013,.022,1.229,.019,alloy);
+         B.g(0,y-.739,.987,jump-.299,1.142,.032,'#77898c');
+         if((j+i)%3)ac(B,.989,y-.928,.549,.719,false)
+      }else{
+         B.b(0,y,.379,jump-.07,3.416,.75,'#97a5a0');
+         glazing(B,0,y,jump-.14,3.003,4,.764,'#d0d5ce',true);
+         B.b(0,y-1.649,.449,jump,.302,1.123,masonry);
+         B.b(0,y+1.611,.513,jump,.206,1.054,'#e6e4d9');
+         for(let t of [-1,1])B.b(t*(jump*.5-.11),y,.923,.192,3.312,.143,'#e7dfd8')
+      }
+   }
+   // Ground level is joined across the structural grid in market-yuanbao.mjs.
+ }
+ F.b(w/2,18.805,.367,w,.31,.984,'#ebe7dc');
+ F.b(w/2,21.49,.129,w+.019,.167,.384,'#d7d6cd')
+}
 function dorm(F,w,count,south=false,near=false){
  const jump=w/count;
  F.plane(w/2,12.762,.022,w,17.428,sideKey,'#f6ece4',w/2.32,7.627);
@@ -588,14 +621,21 @@ function apartmentBody(data,block){
     const F=frame(x,z,Math.atan2(z-v,u-x),block);
     F.b(d/2,10.698,-.289,d,21.434,.579,i===2||i===3?brick:'#c5c1b9');
     if(i===1||i===7)flank(F,d);
+    else if(i===4||i===6)cornerWings(F,d,i===4);
     else if(i===5){
        F.b(d/2,11.012,.089,d,20.726,.414,brick);
        marketEntrance(data,F,d);
        group('北门小吃街／天和公寓外檐')
     }else dorm(F,d,Math.max(3,Math.round(d/3.786)),i===6||i===0,i===6);
-    if(i===6)for(let k=0;k<8;k++){
-       const w=d/8,B=F.sub(w*(k+.5),.147);
-       southernShop(data,B,w,k,outerBay,chain)
+    if(i===6){
+       // The utility column is much narrower than a door bay. Preserve
+       // the actual length of the surveyed wall and distribute the signs
+       // between the chamfer and the two-faced convenience store.
+       const marks=[0,.059,.225,.329,.506,.633,.721,.845,1];
+       for(let k=0;k<8;k++){
+          const w=d*(marks[k+1]-marks[k]),B=F.sub(d*marks[k]+w*.5,.147);
+          southernShop(data,B,w,k,outerBay,chain)
+       }
     }
     if(i===6)group('北门小吃街／天和公寓外檐');
  }
@@ -662,7 +702,7 @@ function westShops(data,block){
  let start=0;
  for(let [j,[name,w,c]] of westRow.entries()){
    if(aBlock(data,F,start,j,w)){start+=w;continue}
-    if(data.editable)group('北门小吃街／公寓底商与街角／'+String(j+1).padStart(2,'0')+' '+(name||'待核门面'));
+    if(data.editable)group('北门小吃街／公寓底商与街角／'+String(j+1).padStart(2,'0')+' '+(name||'黄底双人头像牌'));
    const A=F.sub(start+w/2,0);
    data.street.bays.push({row:'西列',name,xz:A.xz(0,.036),width:w,a:PI/2,color:c,structural:j});
    outerBay(A,w,c,'',j,.248,false);
@@ -767,16 +807,9 @@ function court(data,block){
  F.b(23.7,9.382,-11.73,47.703,.223,23.699,'#626665');
  F.b(23.67,9.713,-.059,47.73,.691,.174,'#b3bcae');
  F.b(23.67,10.126,-.043,47.845,.157,.284,iron);
- for(let s of [0,47.39]){
-   const B=F.sub(s,0,s?PI/2:-PI/2);
-   for(let j=0;j<4;j++)for(let y of [2.722,6.899])glazing(B,(s?1:-1)*(3.697+4.82*j),y,2.41,2.247,3,.101,tin);
-   F.b(s,5.241,-.147,.277,8.195,.342,'#9fac97')
- }
- for(let i=0;i<10;i++){
-   let x=2.33+i*4.731;
-   glazing(F,x,6.664,3.689,2.485,4,.068,tin);
-   if(i%2===1)F.b(x+2.181,4.587,.114,.109,8.943,.092,steel)
- }
+ const eastWall=F.sub(47.39,0,PI/2);
+ for(let j=0;j<4;j++)for(let y of [2.722,6.899])glazing(eastWall,3.697+4.82*j,y,2.41,2.247,3,.101,tin);
+ F.b(47.39,5.241,-.147,.277,8.195,.342,'#9fac97');
  foodCourt(data,F,block);
  rearRow(data,block);
  group('北门小吃街／北段侧巷');

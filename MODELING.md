@@ -64,7 +64,7 @@ npm.cmd run pages
 
 道路、广场和运动场采用模型铺装顶面。构建时把铺装高度写入 0.4 米间距的分区网格，浏览器按所在区域读取。跨层楼梯、桥面及下沉庭院仍用独立高度函数。脚下的曲面经过平滑，楼梯上的视线按坡度上升，摄像机不会逐级颠簸。
 
-`npm.cmd run test:sight` 对 228 个室外机位检查遮挡、门前视线和视线高度，再沿 56 段道路、台阶和坡道以至多 24 厘米的间距检查向下首先相交的网格。结果保存在 `视线检查.json` 和 `沿途高度检查.json`。这些数值衡量漫游控制与模型之间的一致性，无法代替现场测量。
+`npm.cmd run test:sight` 对 240 个室外机位检查遮挡、门前视线和视线高度，再沿 56 段道路、台阶和坡道以至多 24 厘米的间距检查向下首先相交的网格。结果保存在 `视线检查.json` 和 `沿途高度检查.json`。这些数值衡量漫游控制与模型之间的一致性，无法代替现场测量。
 
 `npm.cmd run test:tours` 分段检查自动漫游视线是否穿过三维几何。检查轨迹包括转角处的实际曲线，写入 `漫游路线视线检查.json`。
 
@@ -75,7 +75,7 @@ npm.cmd run pages
 ~~~powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 4.4/blender.exe'
 & $blender --background --factory-startup --python-exit-code 1 --python blend.py -- --street
-& $blender --background --factory-startup '../outputs/北门小吃街.blend' --python-exit-code 1 --python check-blend.py -- --street --still S016
+& $blender --background --factory-startup '../outputs/北门小吃街.blend' --python-exit-code 1 --python check-blend.py -- --street --still S073
 & $blender --background --factory-startup --python-exit-code 1 --python blend.py
 & $blender --background --factory-startup '../outputs/青岛校区建模工程.blend' --python-exit-code 1 --python check-blend.py -- --still P185
 & $blender --background '../outputs/青岛校区建模工程.blend' --python-exit-code 1 --python library-only.py
@@ -83,7 +83,7 @@ $blender = 'C:/Program Files/Blender Foundation/Blender 4.4/blender.exe'
 & $blender --background --factory-startup --python-exit-code 1 --python check-library-glb.py
 ~~~
 
-校园工程有 54 台航拍、228 台步行与楼号、63 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 63 个室内和 10 个外景取景，启动在时间轴第 13 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
+校园工程有 54 台航拍、240 台步行与楼号、63 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 63 个室内和 10 个外景取景，启动在时间轴第 13 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
 
 ## 整理可分发文件
 

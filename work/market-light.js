@@ -1,9 +1,18 @@
-import {island,subway as S} from './market-plan.js';
+import {subway as S} from './market-plan.js';
 // Local response to skylights, warm serving counters and covered walkways.
 // Only the precinct materials compile this additional shader code.
 export function marketLight(tex,tunnel,glass){
  const sign=tex.startsWith('标识_'),ground=['沥青','石板','北街 · 灰麻踏面','人行道 · 透水砖','北街 · 渭河路面','北街 · 门前灰麻'].includes(tex);
  if(tex==='北街 · 顶灯')return 'outgoingLight=vec3(2.8,2.45,1.91);';
+ if(tex==='北街 · 地道孔带')return `{
+   // Preserve the dot pitch near the wall. Use the coverage of one
+   // circular hole when a group projects onto fewer than two pixels.
+   vec2 at=vec2(wP.z+wP.x,wP.y)/.0624;
+   float footprint=max(fwidth(at.x),fwidth(at.y));
+   float atten=smoothstep(.118,.593,footprint);
+   vec3 original=diffuseColor.rgb*(.57+1.487*smoothstep(.113,.558,diffuseColor.g));
+   outgoingLight=mix(original,vec3(.061,.083,.099),atten*.956);
+ }`;
  if(tunnel)return `
  {
    float arm=min(abs(wP.z+${(-S.south).toFixed(3)}),abs(wP.z+${(-S.north).toFixed(3)}));
@@ -58,6 +67,7 @@ export function marketLight(tex,tunnel,glass){
     float index=floor(dot(wP.xz,abs(nw.zx))*.37+.091);
     float room=h2(vec2(index,3.));
     float sideShop=step(80.1,wP.x)*step(wP.x,82.41)*step(-1026.,wP.z)*step(wP.z,-969.3);
+    float portal=1.-smoothstep(4.28,5.43,distance(wP.xz,vec2(39.89,-1065.58)));
     float retail=sideShop*max(step(-976.31,wP.z),step(wP.z,-1020.1));
     vec2 pane=vec2(dot(wP.xz,abs(nw.zx)),wP.y);
     vec2 uv=pane+vec2(dot(rd.xz,abs(nw.zx)),rd.y)*(-.84/max(.25,abs(dot(rd,nw))));
@@ -91,6 +101,8 @@ export function marketLight(tex,tunnel,glass){
     float wallLight=.325+.675*step(.1,band);
     vec3 wash=mix(vec3(.27,.237,.193),vec3(.334,.272,.177),room);
     dim+=max(apron,northDoors)*(.087+night*.39)*(wash*wallLight+vec3(.65,.54,.31)*ceiling);
+    float lightGap=1.-smoothstep(.024,.073,abs(fract(uv.y*1.71+.316)-.5));
+    dim=mix(dim,dim*vec3(.886,.827,.706)+vec3(1.,.854,.471)*(.092+.815*ceiling+.046*lightGap)*(.55+night*.917),portal);
     dim+=cabinet*vec3(.104,.094,.067)*(.586+1.33*night);
     dim*=1.-.367*step(104.9,wP.x)*step(wP.x,107.23);
     vec3 outer=reflectedC*vec3(.17,.211,.242)*(.211+1.24*fres)*(.54+.32*room);
@@ -140,10 +152,8 @@ export function marketLight(tex,tunnel,glass){
       -.169*mix(turned,tracks,centerPatch)-.10*(1.-centerPatch);
    `:''}
    float zone=step(-1023.,wP.z)*step(wP.z,-951.)*step(79.,wP.x)*step(wP.x,100.);
-   float nx=step(wP.z,-966.85);
-   float wK=mix(84.58,${(island.west-.27).toFixed(3)},nx);
-   float eK=mix(93.23,${(island.east+.25).toFixed(3)},nx);
-   float shop=min(min(abs(wP.x-97.17),abs(wP.x-82.64)),min(abs(wP.x-wK),abs(wP.x-eK)));
+   float shop=min(abs(wP.x-97.17),abs(wP.x-82.64));
+   if(wP.z>-965.)shop=min(shop,min(abs(wP.x-84.58),abs(wP.x-93.23)));
    float aisle=exp(-.61*shop)*zone;
    float marketLane=exp(-.37*abs(wP.z+959.591))*step(wP.x,81.);
    float northern=exp(-.42*abs(wP.z+1028.6))*step(100.,wP.x)*step(wP.x,148.);
@@ -167,6 +177,12 @@ export function marketLight(tex,tunnel,glass){
    float snacks=step(-962.,wP.z)*step(wP.z,-952.)*step(39.,wP.x)*step(wP.x,84.7);
    float taskLight=smoothstep(.74,1.213,wP.y)*(1.-smoothstep(2.08,2.41,wP.y))*max(sides,max(southFood,snacks));
    outgoingLight+=taskLight*diffuseColor.rgb*vec3(1.,.804,.515)*(.226+.61*night);
+   float vestibule=distance(wP.xz,vec2(38.872,-1064.877));
+   float entry=exp(-.346*vestibule);
+   float awest=exp(-.588*abs(wP.x-35.394))*smoothstep(-1024.,-1020.,wP.z)*(1.-smoothstep(-983.,-980.,wP.z));
+   float eastStrip=exp(-.665*abs(wP.z+994.34))*smoothstep(113.,135.,wP.x)*(1.-smoothstep(226.,236.,wP.x));
+   pool+=1.85*entry+(.847+.22*cos(2.16*wP.z))*awest+.708*eastStrip;
+   outgoingLight+=diffuseColor.rgb*vec3(1.,.773,.529)*night*max(mcN.y,0.)*(.073*awest+.781*entry);
    pool+=1.13*exp(-.45*distance(wP.xz,vec2(38.6,-973.54)));
    float pergola=1.-smoothstep(2.3,6.12,wP.y);
    outgoingLight+=diffuseColor.rgb*vec3(1.,.736,.467)*pool*pergola*(.107+.86*night);

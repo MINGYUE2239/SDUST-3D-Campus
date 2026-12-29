@@ -1,6 +1,8 @@
 // Removable food cabins are a separate layer from the building envelopes.
 // Rows of the same construction have their own shutter states, serving
 // counters and stock. Names are opt-in, never filled from a menu generator.
+import {codeAt,coveredCabin,rearSkin} from './market-strip.mjs';
+import {field} from './market-field.js';
 import {outdoor} from './market-vendors.mjs';
 import {relief} from './market-letters.mjs';
 import {island,lane,wallSigns,southSigns,laneSigns,gableRow,returnRow,pitch,inscription} from './market-plan.js';
@@ -59,7 +61,7 @@ function lettering(F,w,name,striped,i){
    for(let k=0;k<5;k++)F.b((R()-.5)*w*.88,y+(R()-.5)*.319,.12,.011,.013,.009,'#805b36')
  }
 }
-function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false,hood=false){
+function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false,hood=false,unread=-1){
  const base=.154,steelBlue=striped?blue:'#3f4545',v=-d*.5;
  F.b(0,1.458,-d+.045,w,2.581,.089,steelBlue);
  F.b(0,.217,v,w,.132,d,'#5f6662');
@@ -88,6 +90,34 @@ function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false,hood=false){
  bar(F,0,1.117,-.177,w-.132,.074,.933,alloy);
  F.b(0,1.046,.273,w-.136,.047,.047,'#525457');
  for(let a of [-1,1])F.link([a*w*.337,.814,.042],[a*w*.337,1.092,.271],.014,iron,5);
+ if(unread>=0){
+   // K085–K090 are only visible at a shallow angle. Depict the exposed
+   // counter and metalwork, without food, menus or inferred tenants.
+   F.b(0,1.728,-d+.126,w-.16,1.506,.09,'#736951');
+   F.b(0,1.401,-.692,w-.195,.562,.062,'#655c4d');
+   for(let x of [-1,1]){
+     F.b(x*(w*.5-.198),1.691,-.792,.047,1.091,1.412,'#a59578');
+     F.b(x*(w*.5-.209),2.21,-.779,.075,.089,1.411,alloy)
+   }
+   bar(F,0,1.21,-.652,w-.237,.086,.376,tin);
+   for(let k=0;k<3;k++)F.b(0,2.30-.042*k,-.024,w-.183,.036,.092,'#a4a199');
+   if(unread!==0)lampLine(F,0,2.265,-.157,w*(unread===3?.47:.763));
+   if(unread===3){
+      F.b(-.436,2.097,-.472,.912,.206,.649,tin);
+      F.b(-.436,1.984,-.474,.933,.04,.664,alloy)
+   }
+   if(unread===4){
+      F.b(.681,1.724,.197,.337,1.094,.044,'#6a5f55');
+      F.b(.681,1.722,.234,.302,1.073,.037,'#ded4b7');
+      for(let side of [-1,1])F.b(.681+.151*side,1.712,.238,.024,1.11,.032,tin)
+   }
+   if(unread===5){
+      F.b(-.638,1.409,.103,.735,.53,.334,'#ddd9bf');
+      F.b(-.638,1.703,.122,.753,.065,.361,steel);
+      F.b(-.638,1.449,.279,.559,.273,.032,'#b7b7a8')
+   }
+   return
+ }
  const shut=quiet||name==='上海特色鸡柳'||(!name&&i%9===5&&striped);
  if(shut){
    const part=name==='上海特色鸡柳';
@@ -135,7 +165,20 @@ function foodStand(F,w,d,striped,i,name,quiet=false,eaves=false,hood=false){
 }
 function bank(data,block,row,start,a,width,n,depth,style,titles={},offset=0){
  const F=frame(...start,a,block);
+ const surveyed=row==='巷中西窗';
  const rowData={row,start,a,width,n,depth,style,titles};
+ if(surveyed)rowData.checkOnly=true;
+ if(row==='横街内排'){
+   const step=width/12;
+   // S036 now marks the joint beside the skewers, not an extra unit.
+   rowData.spans=Array.from({length:n},(_,j)=>j===10?[step*9,.681]:[(j+.5-(j>10?1:0))*step,step]);
+   rowData.spans[10][0]=9.077*step
+ }
+ if(row==='横街公寓侧'){
+    const widths=[2.444,2.668,2.757,...Array(8).fill((width-7.869-1.32)/8)];
+    let u=0;
+    rowData.spans=widths.map((w,i)=>{if(i===3)u+=1.32;u+=w;return [u-w/2,w]})
+ }
  if(row===returnRow){
     // A real break, with a folded hose, separates 地瓜坊 from 一品串串香.
     const widths=[2.67,2.71,2.58,2.54,2.64,2.57,2.79,2.81,2.96];
@@ -147,27 +190,31 @@ function bank(data,block,row,start,a,width,n,depth,style,titles={},offset=0){
     if(Math.abs(width-u)>.001)throw Error('South pitch '+u);
     F.block(9.25,-depth/2+.048,18.5,depth+.101);
     F.block(22.115,-depth/2+.048,5.77,depth+.101)
- }else F.block(width/2,-depth/2+.048,width,depth+.101);
+ }else if(row==='横街公寓侧'){
+   for(const [u,w] of rowData.spans)F.block(u,-depth/2+.048,w,depth+.101)
+ }else if(!surveyed)F.block(width/2,-depth/2+.048,width,depth+.101);
  data.street.kiosks.push(rowData);
+ if(surveyed)return F;
  group('北门小吃街／'+row);
  for(let i=0;i<n;i++){
-    if(data.editable)group('北门小吃街／'+row+'／'+String(i+1).padStart(2,'0')+' '+(titles[i]||'摊位'));
+    const code=codeAt(row,i);
+    if(code==='S036')continue;
+    const active=field[code]?.name||titles[i]||(style===2?'后板':'外观');
+    if(data.editable)group('北门小吃街／'+row+'／'+String(i+1).padStart(2,'0')+' '+active);
     const [u,w]=pitch(rowData,i),X=F.sub(u,0);
-    if(row===returnRow&&i>=n-2){
+    if(code){
+      coveredCabin(X,w,depth,code,i,fabric)
+    }else if(row===returnRow&&i>=n-2){
       endBooth(X,w,depth,i===n-1)
     }else if(row==='冰糖葫芦转角'){
       dualWindow(X,w,depth);
       tanghulu(X)
     }else if(style===2){
-      X.b(0,1.362,-depth/2,w-.041,2.419,depth,'#424440');
-      X.b(0,2.641,-depth/2,w-.021,.151,depth+.09,'#635e5b');
-      X.b(0,2.58,.166,w,.061,.34,warm);
-      shutter(X,0,.054,1.384,w-.12,2.249);
-      X.b(0,2.189,.23,w-.046,.116,.476,'#393a36')
+      rearSkin(X,w,depth,i)
     }else{
       const blue=style===1||style===3||style===5||style===6;
       const hood=style===5?i<5:style===6?i===6?2:1:row==='横街内排'&&i<=10;
-      foodStand(X,w,depth,blue,i+offset,titles[i]||'',style===3&&i%5===2&&!titles[i],style===4,hood)
+      foodStand(X,w,depth,blue,i+offset,row===returnRow&&i===5?'木子':titles[i]||'',false,style===4,hood,row===returnRow&&i<6?i:-1)
     }
  }
  if(data.editable)group('北门小吃街／'+row);
@@ -239,30 +286,20 @@ export function stalls(data,block){
  const A=bank(data,block,'街口西亭',[84.333,lane.back],PI/2,2.452,1,2.449,0,{},14);
  const C=bank(data,block,'街口东亭',[93.478,-955.686],-PI/2,3.118,1,2.458,0,{},5);
  bank(data,block,'横街临路排',[81.872,lane.south],PI,43.372,14,2.445,3,{},2);
- bank(data,block,'横街内排',[41.55,lane.north],0,39.639,13,2.565,3,laneSigns,5);
+ bank(data,block,'横街内排',[41.55,lane.north],0,29.801,13,2.565,3,laneSigns,5);
  bank(data,block,'横街公寓侧',[80.54,lane.inner],PI,34.994,11,1.193,2);
  bank(data,block,gableRow,[97.436,-986.336],-PI/2-.0077,22.79,8,2.211,5,wallSigns,1);
  const V=bank(data,block,returnRow,[125.694,-955.817],PI-.0095,25,9,3.762,6,southSigns,19);
  const K=bank(data,block,'冰糖葫芦转角',[84.333,lane.north],PI/2,3.24,1,3.142,3,{0:'冰糖葫芦'},7);
+ bank(data,block,'横街东段',[72.671,lane.north],0,8.518,3,2.565,3,{0:'东北凉拌菜',1:'陕西汉中凉皮',2:'武汉鸭货'},8);
  // Return faces are independent from the printed customer side.
  group('北门小吃街／棚背与通风口');
  returnPanels(frame(95.944,-955.724,PI,block),2.491,1,'#95938b');
  returnPanels(frame(96.012,-952.576,PI/2,block),3.136,2,'#9d9b94');
  returnPanels(frame(84.33,lane.south-.024,PI,block),2.431,1,'#5a7196');
  returnPanels(frame(125.686,-952.036,PI/2,block),3.791,2,'#888b89');
- returnPanels(frame(east+.04,south,PI/2,block),len,6,'#5084a9');
- for(const k of [1,3,5]){
-    const D=frame(east+.195,south-len*(k+.5)/6,PI/2,block);
-    D.b(0,1.267,.006,.979,2.205,.091,steel);
-    D.b(0,1.221,.065,.901,2.074,.06,'#deded5');
-    D.g(0,1.762,.104,.749,.782,.029,'#35474d');
-    D.b(-.371,1.018,.133,.035,.191,.043,graphite);
-    D.b(0,2.43,.025,1.08,.112,.189,tin)
- }
  group('北门小吃街／街口零摊与公示板');
- backPanel(frame(west+w1/2,south+.096,0,block),w1-.025,true,'#dc9727');
  backPanel(frame(94.676,-952.487,0,block),2.371,false,'#b22a28');
- backPanel(frame((west+east)/2,north-.081,PI,block),east-west-.054,false,'#555257');
  // Two contrasting returns in the close portrait of the street entrance.
  fabric(A.sub(1.193,0),2.112,.527);
  fabric(C.sub(1.477,.046),2.198,.74,true);
@@ -286,10 +323,36 @@ export function stalls(data,block){
  parked(S,94.313,-951.515,.026,4,.16);
  parked(S,91.622,-943.176,.136,4,.16,.831);
  parked(S,93.058,-954.819,1.865,2,.144,.893);
- parked(W,9.832,.878,-.28,1,.143,.87);
- parked(W,4.741,.833,.267,0,.143,.888);
- easel(S,east-.421,south+.785,.944,0,.143,.163);
- easel(W,8.342,.964,1.029,0,.143,.483);
+ group('北门小吃街／开敞路中与停车分界');
+ // Stagger the centre-line posts. A pedestrian can pass on either side.
+ for(let j=0;j<14;j++){
+   if([4,7,10,11].includes(j))continue;
+   const x=91.327+.057*j,z=-984.01+j*1.244;
+   S.disc(x,.419,z,.045,.056,.559,'#cc9529',9);
+   S.disc(x,.699,z,.051,.048,.047,'#473e38',9);
+   S.disc(x,.582,z,.051,.051,.047,'#ead8ac',9);
+   S.disc(x,.186,z,.093,.084,.074,'#837871',9);
+   S.block(x,z,.129,.129)
+ }
+ for(const [x,z,q] of [[92.211,-981.239,1],[92.558,-976.101,2],[92.819,-971.593,3],[92.795,-970.382,0]]){
+   parked(S,x,z,.225+q*.092,q,.147,.877)
+ }
+ const R=S.sub(92.156,-968.989,.118);
+ for(let k of [-1,1])for(let s of [-1,1])R.b(k*.412,.502,s*.277,.046,.72,.046,tin);
+ for(let y of [.288,.788])for(let side of [-1,1]){
+   R.b(0,y,side*.277,.856,.04,.046,tin);R.b(side*.412,y,0,.036,.036,.577,tin)
+ }
+ R.b(0,.876,0,.941,.052,.644,'#655747');R.block(0,0,.945,.64);
+ for(const [x,z] of [[92.196,-967.314],[91.576,-978.731]]){
+    S.disc(x,.388,z,.033,.14,.499,graphite,9);
+    S.disc(x,.514,z,.047,.07,.074,tin,9);S.b(x,.161,z,.353,.037,.352,graphite);S.block(x,z,.311,.311)
+ }
+ for(const [x,z] of [[91.636,-965.553],[93.198,-965.576]]){
+    const H=S.sub(x,z,.019);
+    H.b(0,.311,0,1.091,.338,.396,'#d69d19');
+    for(let j of [-1,1])H.b(j*.289,.321,0,.182,.342,.404,'#383638',-.065);
+    H.block(0,0,1.091,.401)
+ }
  // Across the *mouths*, not in front of each shop. Preserve a walking gap.
  for(const [x,z,a] of [[99.424,-960.725,.009],[99.549,-958.266,.045],[99.687,-956.583,-.046]])
     bollard(S,x,z,PI/2+a);
@@ -478,7 +541,7 @@ function endBooth(F,w,d,door){
  }
  F.b(0,y,.042,w-.017,.641,.227,'#bd7b2e');
  for(let s of [-1,1])F.b(0,y+s*.316,.087,w-.017,.03,.273,steelGrey);
- const name=door?'驴肉火烧':'一品串串香';
+ const name=door?'宇森驴肉火烧':'一品串串香';
  print(F,'沿路端头'+name,0,y,.169,w-.102,.616,door?'#d18b29':'#d98b22',title(name,'#f7efde','SimHei',.641,1.389),201);
  if(door){
    const G=F.sub(-w*.51-.04,.21);

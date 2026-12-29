@@ -112,7 +112,7 @@ const doorChecks=[];
 const west=d.street.bays.filter(q=>q.name&&q.row==='西列');
 const doors=storeWalk(d.street);
 for(const [i,b] of west.entries()){
- const q=doors.find(t=>t.name===b.name);
+ const q=doors.find(t=>t.key===b.name);
  const depth=({'友客':.446,'蜜雪冰城':.446,'阿水大杯茶':.479,'品奈眼镜':.49,'7-ELEVEN':.446,'温州眼镜':.461})[b.name]??.449;
  const rx=b.name==='7-ELEVEN'?.084:.26;
  for(const look of [-1.45,0,1.45]){
@@ -127,33 +127,34 @@ for(const [i,b] of west.entries()){
 // Check the sign plane of each relocated booth, including both edges.
 const counterChecks=[];
 for(const row of d.street.kiosks)for(const i of Object.keys(row.titles)){
- const b=booth(row,Number(i)),q=doors.find(o=>o.name===b.name),{x,z}=q;
+ const prior=booth(row,Number(i)),q=doors.find(o=>o.key===prior.name),{x,z}=q;
+ // Former island labels are now longer sightlines onto the matching wall windows.
+ const b=row.checkOnly?booth(d.street.kiosks.find(r=>r.row===gableRow),Number(i)-1):prior;
  for(let j=0;j<8;j++)check(x+.201*Math.cos(j*Math.PI/4),z+.201*Math.sin(j*Math.PI/4),levelAt(d,x,z),q.name);
  if(row.row===bend.row)continue;
- const [depth,mid]=row.row==='巷中西窗'?[.178,2.821]:row.row===returnRow&&i>6?[.187,+i===7?2.921:3.011]:[.18,2.893];
+ const [depth,mid]=row.row==='巷中西窗'?[.185,2.858]:row.row===returnRow&&i>6?[.187,+i===7?2.921:3.011]:[.18,2.893];
  const eye=new Vector3(x,levelAt(d,x,z)+1.77,z);
  for(const y of [mid-.15,mid,mid+.15])for(const du of [-.39,0,.39]){
     const h=b.width*du,a=b.a,goal=new Vector3(b.xz[0]+h*Math.cos(a)+depth*Math.sin(a),y,b.xz[1]-h*Math.sin(a)+depth*Math.cos(a));
     const off=goal.sub(eye),hit=cast(eye,off.clone().normalize(),off.length(),objects);
-    counterChecks.push({name:b.name,y,du,clear:!hit,occluder:hit?.[0],distance:hit?.[1]})
+    counterChecks.push({name:q.key,title:q.name,y,du,clear:!hit,occluder:hit?.[0],distance:hit?.[1]})
  }
 }
-// Check the actual sign plane at every new northern/return view, including
-// the low signs through the parasol, stair canopy and overhead cables. Use
-// the visible lettering region only (the Mango fragment sits at left).
+// Probe the observed lettering, including the folded awning and directional signs.
+// Legacy keys keep stable share URLs when the sign visible in a later pass changes.
 const returnChecks=[];
 const surfaces={
  '造型（残字）':[.516,3.448,.157,.222,.182],
  '双面空铺':[.439,3.552,.363,-.042,.196],
  '美甲（残字）':[.535,3.429,.297,0,.141],
  'B座入口':[.558,3.417,.298,0,.175],
- '庆客隆':[.594,7.451,.371,0,.318],
+ '庆客隆':[.607,7.451,.371,0,.318],
  '京华眼镜':[.464,3.605,.29,.064], '幸运咖':[.473,3.599,.293,.039],
- '原浆啤酒':[.472,3.685,.302], '芒果（残字）':[.469,3.609,.133,-.213],
+ '原浆啤酒':[.472,3.685,.302], '芒果（残字）':[.481,3.609,.264,-.045],
  '益禾堂':[.278,2.937,.257], '济南大包':[.27,2.941,.252],
- '悦强超市':[.27,2.969,.238], '好时光美食广场':[.388,3.416,.314],
- '可临宁':[.361,3.333,.342], '南京灌汤包':[.402,3.038,.251,-.159],
- '烧烤大排档':[.343,3.1,.244,.088],
+ '悦强超市':[.314,2.969,.231,-.135], '好时光美食广场':[.431+.099+.008,3.39,.314],
+ '可临宁':[.499,3.19,.258,.127], '南京灌汤包':[.427,2.961,.27,-.14],
+ '烧烤大排档':[.391+.064+.008,3.123,.244,.088],
  '九号台球棋牌':[.514,4.975,.363,.02,.242],
  '烧烤广场':[.332,3.777,.225,.113,.313],
  '人间烟火 烧烤':[.334,3.822,.383,-.006,.302],
@@ -161,10 +162,34 @@ const surfaces={
  '水果车':[.499,1.103,.321,0,.098],
  '保温桶长桌':[.314,1.06,.404,0,.133],
  '紫色手推车':[.421,.677,.328,0,.204],
- '年糕':[-.193,2.605,.123,-.283,.214]
+ '年糕':[-.193,2.605,.123,-.283,.214],
+ '蜀南人家':[.295,2.954,.231,-.097],'麻辣香锅':[.295,2.957,.224,.086],
+ '贤友居菜馆':[.284,2.973,.278],'巴爷重庆鸡公煲':[.292,2.951,.297],
+ '老四川川菜馆':[.289,2.962,.302],'陈子川三鲜水煮鱼':[.287,2.972,.323],
+ '川香源川菜馆':[.289,2.979,.293],'稻乡源四川自贡菜':[.296,2.961,.209,.156],
+ '牛杂 · 烧烤':[.292,2.961,.134],
+ // The top lettering uses 79 mm raised faces. Probe 8 mm in front of
+ // those faces, just as we do on the printed surfaces.
+ '恰好食光美食城':[1.264+.079+.008,7.762,.257,-.041/15.534,.285],
+ '向云端网咖':[.667,3.642,.313],
+ 'MUQING 浅牌':[.569,3.698,.27],
+ '图文快印':[.677,3.523,.169],
+ '今天自习吧 · 壹号台球':[.546,3.748,.248,-.095],
+ '阿茜螺蛳粉':[.61,3.576,.321],
+ '海文考研':[.614,3.562,.335],
+ '六号公馆 · 美发专业店':[.614,3.571,.337],
+ 'No.1 美发连锁':[.61,3.576,.317],
+ '昌悦祥宾馆':[.713,3.641,.338],
+ '西服定制':[.61,3.14,.269,-.056],
+ '正宗南京小笼包':[.698,3.457,.343]
 };
-for(const [name,[depth,y,r,centre=0,span=.151]] of Object.entries(surfaces)){
-  const b=[...d.street.bays,...d.street.vendors].find(t=>t.name===name),q=doors.find(t=>t.name===name);
+const courtFaces=[
+  ['大龍燚',1.501+.088+.008,5.291,2.23,.714,.285],
+  ['燚',1.542+.078+.008,5.208,.411,-3.741,.411],
+  ...[-3.679,-2.312,-.0785,2.2175,3.6365].map((u,i)=>['小灯箱 '+(i+1),.884,3.219,i===2?1.127:.498,u,.319])
+].map(([panel,v,y,r,u,h])=>['恰好食光美食城',[v,y,r/15.534,u/15.534,h],panel]);
+for(const [name,[depth,y,r,centre=0,span=.151],panel] of [...Object.entries(surfaces),...courtFaces]){
+  const b=[...d.street.bays,...d.street.vendors,...d.street.extension,...d.street.west].find(t=>t.name===name),q=doors.find(t=>t.key===name);
   const {x,z}=q,origin=new Vector3(x,levelAt(d,x,z)+1.77,z);
   for(let j=0;j<8;j++)check(x+.204*Math.cos(j*Math.PI/4),z+.204*Math.sin(j*Math.PI/4),levelAt(d,x,z),name);
   for(const f of [-r,0,r])for(const dy of [-span,0,span]){
@@ -175,14 +200,14 @@ for(const [name,[depth,y,r,centre=0,span=.151]] of Object.entries(surfaces)){
     const t=delta.dot(U)*Math.tan(q.fov*Math.PI/360);
     const hit=cast(origin,delta.clone().normalize(),delta.length(),objects);
     const inFrame=t>0&&Math.abs(delta.dot(H))<t*16/9&&Math.abs(delta.dot(V))<t;
-    returnChecks.push({name,f,dy,inFrame,clear:!hit&&inFrame,occluder:hit?.[0],distance:hit?.[1]});
+    returnChecks.push({name,panel,title:q.name,f,dy,inFrame,clear:!hit&&inFrame,occluder:hit?.[0],distance:hit?.[1]});
   }
 }
 // Some sign/counter checks already run from the aisle, in addition to
 // the per-camera walk. Keep these aligned with the registry.
 const sampled=new Set([...returnChecks,...doorChecks,...counterChecks,...signs].map(x=>x.name));
 sampled.add('冰糖葫芦'); // Both faces exercised from P206 above.
-assert.deepEqual([...sampled].sort(),doors.map(q=>q.name).sort());
+assert.deepEqual([...sampled].sort(),doors.map(q=>q.key).sort());
 // A model slot can have an unlettered shutter rather than a sign.
 // Check three target points just clear of its front. The red notice and
 // the shallow canopy above the shutters have different mounting heights.
@@ -198,9 +223,10 @@ for(const q of bayWalk(d.street,doors)){
    '公寓南面':[3.481,.491],'天和公寓沿街':[3.701,.497],
    '八号楼南面':[5.051,.598],'七号楼南面':[3.521,.482],
    '后巷西口':[2.94,.307],'八号楼后巷':[2.954,.312],
-   '九号楼南面':[4.964,.649],'公寓A北排':[3.371,.561],
+   '九号楼南面':[4.855,.799],'公寓A北排':[3.371,.561],
    '公寓B东排':[3.444,.585],'公寓B南排':[3.431,.561],
-   '街口西亭':[1.679,.254],'横街公寓侧':[2.13,.311]
+   '街口西亭':[1.679,.254],'横街公寓侧':[2.13,.311],
+   '巷中西窗':[1.106,.029]
  })[q.section]||[2.883,.231];
  const U=new Vector3(Math.sin(q.yaw)*Math.cos(q.pitch),Math.sin(q.pitch),-Math.cos(q.yaw)*Math.cos(q.pitch));
  const H=new Vector3(Math.cos(q.yaw),0,Math.sin(q.yaw)),V=H.clone().cross(U);
@@ -219,8 +245,8 @@ console.log({blockedViews:views.filter(v=>!v.clear),count,alongEaves,hits:proble
 console.log('West lettering',doorChecks.length,'obstructions',doorChecks.filter(a=>!a.clear).slice(0,4));
 console.log('Counter lettering',counterChecks.length,'obstructions',counterChecks.filter(a=>!a.clear).slice(0,8));
 console.log('Return street lettering',returnChecks.length,'obstructions',returnChecks.filter(a=>!a.clear).slice(0,5));
-assert(returnChecks.length===216&&returnChecks.every(a=>a.clear),'Obstructed return sign');
-assert(counterChecks.length===135&&counterChecks.every(a=>a.clear),'Obstructed serving window sign');
+assert(returnChecks.length===468&&returnChecks.every(a=>a.clear),'Obstructed return sign');
+assert(counterChecks.length===162&&counterChecks.every(a=>a.clear),'Obstructed serving window sign');
 assert(doorChecks.length===324&&doorChecks.every(a=>a.clear),'Obstructed west fascia');
 console.log('Additional optical probes',bayChecks.length,'obstructions',bayChecks.filter(a=>!a.clear).slice(0,6));
 assert(bayChecks.length===270&&bayChecks.every(q=>q.clear),'Bay not visible from audit pose');

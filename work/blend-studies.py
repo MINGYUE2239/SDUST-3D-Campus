@@ -127,7 +127,7 @@ def build():
         else:
             i = int(o['study'])
             groups[i][0].objects.link(o)
-        o['说明'] = '八号楼南面 S006 局部' if 'shop' in stages[i] else '独立片段，不代表地理位置'
+        o['说明'] = {5: '八号楼南面 S006 局部', 72: '公寓 B 座斜角 S073 局部'}.get(stages[i].get('shop'), '独立片段，不代表地理位置')
     for o in originals:
         if o.type == 'EMPTY':
             bpy.data.objects.remove(o, do_unlink=True)

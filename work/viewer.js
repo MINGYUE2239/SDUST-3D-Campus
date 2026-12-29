@@ -37,7 +37,7 @@ const canvas=$('view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.
 let data,renderer,sky,sun,hemi,fade,tagOn=true,mode='fly',tour=false,selected=-1,t=0,route,routeLength;
 const start=views[1];
 const p={...start};
-let walkFov=67,knownDoors=[],bayViews=[],doorViews=knownDoors,activeShop=-1;
+let walkFov=67,knownDoors=[],bayViews=[],doorViews=bayViews,activeShop=-1;
 let keys=new Set(),stick=[0,0],lift=0,drag=null,touchDist=0,pinch=new Map(),counter=0,modal=null,unmap=null,active=true,need=true;
 let lastMap=0,lastInput=0,taglist=[],cacheShadow=[1e4,1e4,0],shadowCasts=true;
 const cast=new T.Raycaster(),clock=new T.Clock();
@@ -120,7 +120,7 @@ function jumpStore(i,list=doorViews){
  doorViews=list;walkFov=q.fov;activeShop=i;
  updateUI();
  const title=list===bayViews?q.section+' 第 '+q.slot+' 格':q.group;
- msg('<span>'+title+'</span>'+(q.lens&&!q.name.endsWith('侧面')?'待核':q.name)+'　·　H 查看实景依据',2600)
+ msg('<span>'+title+'</span>'+q.name+(q.note?.tag&&!q.name.includes(q.note.tag)?' · '+q.note.tag:'')+'　·　H 查看实景依据',2600)
 }
 function nextStore(dir){
  if(!doorViews.length)return;
@@ -131,7 +131,7 @@ function nextStore(dir){
 function storeControls(){
  const near=!tour&&!indoors&&mode==='walk'&&inMarket(p.x,p.z)&&doorViews.length>0;
  if(!near)activeShop=-1;
- if(activeShop<0)doorViews=knownDoors;
+ if(activeShop<0)doorViews=bayViews;
  $('dock').classList.toggle('market',near);
  $('dock').classList.toggle('atShop',activeShop>=0);
  $('placeLabel').textContent='青岛校区';$('placeLabel').title='';
@@ -194,7 +194,7 @@ function toggleTour(){
    const id=indoors.f===1?'woodstair':indoors.f===2?(p.z+433>12?'atrium':'vessel'):indoors.f===3?'academy':indoors.f<8?'quiet':'atrium';
    indoorTravel(library.plan.spots.find(q=>q.id===id));return
  }
- const nearby=p.z< -1031&&p.x<98?27:p.x>148?(p.z< -962?26:25):p.z< -944?21:p.x< -3||p.x<31&&p.z< -913?24:20;
+ const nearby=p.z< -979&&p.x<49?29:p.z< -1031&&p.x<98?27:p.x>160&&p.z< -990?28:p.x>148?(p.z< -962?26:25):p.z< -944?21:p.x< -3||p.x<31&&p.z< -913?24:20;
  startTrip(journeys[inMarket(p.x,p.z)?nearby:0])
 }
 function runTour(dt){
@@ -224,7 +224,7 @@ function runTour(dt){
       yaw-=.741*on(q.x-107,5.2);pitch+=.169*on(q.x-107,5.7)
    }
  }
- if(id>=23&&id<=27){
+ if(id>=23&&id<=29){
    // Slow side glances toward the actual elevations; keep the walking
    // centreline independent from the view direction.
    const gaze=(x,z,w)=>Math.exp(-((q.x-x)**2+(q.z-z)**2)/(w*w));
@@ -237,6 +237,16 @@ function runTour(dt){
    }else if(id===25){
      yaw-=.87*gaze(109.15,-958.7,6.3)+.74*gaze(121,-958.7,6.6)+.988*gaze(151,-958,6.57)+.736*gaze(161.65,-956,4.14);
      pitch+=.168*gaze(113,-958.5,13)+.189*gaze(159,-956,11)
+   }else if(id===28){
+     for(const x of [222,199,178,137,114]){
+        yaw-=.927*gaze(x,-991.2,7.7);pitch+=.117*gaze(x,-991.2,9.1)
+     }
+   }else if(id===29){
+     const on=(z,r)=>Math.exp(-(((q.z-z)/r)**2));
+     const t0=clamp((q.z+1048.45)/9.75,0,1);
+     const aim=.244+t0*2.773-.955*on(-1033.27,4.373)-.916*on(-1014.47,5.421)-.969*on(-1002.842,5.882);
+     yaw+=atan2(sin(aim-yaw),cos(aim-yaw))*.946;
+     pitch+=.14*on(-1047,6.1)+.15*on(-1015,5.676)+.12*on(-1003,7)
    }else if(id===27){
      yaw-=.862*gaze(89.751,-1026,5.42)+.795*gaze(91.6,-1065,6.882);
      yaw+=.632*gaze(78.6,-1057.26,4.275);
@@ -269,7 +279,9 @@ function runTour(dt){
    if(currentTrip.target){
      p.yaw=currentTrip.target.yaw;p.pitch=currentTrip.target.pitch;selected=currentTrip.dest;
    }
-   stopTour();msg((id===0?'已到达图书信息中心':name+'　·　已走完')+'　·　可以继续自由行走')
+   stopTour();
+   if(Number.isInteger(currentTrip.bay)){jumpStore(currentTrip.bay,bayViews);return}
+   msg((id===0?'已到达图书信息中心':name+'　·　已走完')+'　·　可以继续自由行走')
  }
 }
 function resize(){
@@ -490,6 +502,23 @@ function pageText(){
   places:'点选后直接抵达。按 F 切换航拍。',numbers:'“估位”代表楼号与位置的对应关系有待核实。',flights:'按 F 可落到这个区域的地面视点。',routes:'选择路线即可出发。途中可以调整速度。'
  })[atlas]
 }
+function matchMarket(term,active){
+ const hits=$('marketHits');
+ hits.hidden=true;
+ if(!active)return 0;
+ const code=term.match(/^([sk])0*(\d{1,3})$/);
+ const found=all('#marketResults button').filter(b=>{
+   const q=bayViews[+b.dataset.bay];
+   const keep=code?q.code===code[1].toUpperCase()+code[2].padStart(3,'0'):b.dataset.query.includes(term);
+   b.hidden=!keep;
+   if(keep)mapView.ids.add(q.place);
+   return keep
+ });
+ if(!found.length)return 0;
+ hits.hidden=false;
+ $('marketCount').textContent='北门沿街 · '+found.length+' 个位置　按 H 查看依据';
+ return found.length
+}
 function runFilter(){
  const raw=normalize($('search').value),term=raw.replace(/^g([abc]\d+)$/,'$1');
  const nums=atlas==='numbers',first=atlas==='places',walking=first||nums;
@@ -514,6 +543,7 @@ function runFilter(){
        })
     }
  }
+ visible+=matchMarket(term,first&&!!(term||filter==='小吃街'));
  $('places').hidden=!walking;
  $('noResults').hidden=visible!==0;
  $('indexScroll').scrollTop=0;
@@ -531,7 +561,7 @@ function tab(name){
  $('classes').replaceChildren();
  let names=name==='places'?['',...Object.keys(region)]:name==='numbers'?['','A','B','C']:[];
  $('classes').hidden=!names.length;
- $('search').placeholder=({places:'搜索地标、学院或楼号',numbers:'输入楼号，如 A13、GC12',flights:'搜索航拍地点',routes:'搜索步行路线'})[name];
+ $('search').placeholder=({places:'搜索地点、楼号、店名或编号',numbers:'输入楼号，如 A13、GC12',flights:'搜索航拍地点',routes:'搜索步行路线'})[name];
  for(let s of names){
    const b=document.createElement('button');b.textContent=s?s+(name==='numbers'?' 区':''):'全部';b.value=s;
    b.onclick=()=>{filter=s;$('search').value='';runFilter()};$('classes').append(b)
@@ -550,10 +580,10 @@ function visit(i){
  }
  if(directions)navigate(q.x,q.z,i);else go(i)
 }
-function navigate(x,z,i=-1){
- const start=safe(p.x,p.z),target=data.places[i];
+function navigate(x,z,i=-1,bay=undefined){
+ const start=safe(p.x,p.z),target=bayViews[bay]||data.places[i];
  if(hypot(x-start[0],z-start[1])<1.82){
-    if(target)go(i);else{closeSheet();teleport(x,z,p.yaw,.045)}
+    if(bay!==undefined)jumpStore(bay,bayViews);else if(target)go(i);else{closeSheet();teleport(x,z,p.yaw,.045)}
     return
  }
  $('disclaimer').textContent='正在查找可通行的校园道路…';
@@ -562,13 +592,26 @@ function navigate(x,z,i=-1){
    planWalk??=planner(data,test);
    const line=planWalk(start,[x,z]);
    if(!line){$('disclaimer').textContent='此处暂时没有连通的小路。请改选附近路面，或关闭步行后直接抵达。';return}
-   startTrip({name:target?.name||'自选地点',line,speed:3.97,dest:i,id:-1,target})
+   startTrip({name:target?.name||'自选地点',line,speed:3.97,dest:i,id:-1,target,bay})
  }))
 }
 function bindAtlas(){
  for(const b of all('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
  $('search').oninput=runFilter;
- $('search').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$(['numbers','places'].includes(atlas)?'places':atlas).querySelector('button:not([hidden])')?.click()};
+ $('search').onkeydown=e=>{
+   if(e.key!=='Enter'||e.isComposing)return;
+   const shop=atlas==='places'&&!$('marketHits').hidden&&normalize($('search').value)&&$('marketResults').querySelector('button:not([hidden])');
+   (shop||$(atlas==='numbers'?'places':atlas).querySelector('button:not([hidden])'))?.click()
+ };
+ for(const q of [...bayViews].sort((a,b)=>a.rank-b.rank)){
+   const b=document.createElement('button'),s=document.createElement('small');
+   b.dataset.bay=q.bay;b.dataset.code=q.code;
+   b.dataset.query=normalize([q.code,q.name,q.section,q.note?.sign,q.note?.tag].join(' '));
+   b.textContent=q.name;
+   s.textContent=q.code+' · '+q.section+(q.note?.tag&&!q.name.includes(q.note.tag)?' · '+q.note.tag:'');
+   b.append(s);b.onclick=()=>directions?navigate(q.x,q.z,q.place,q.bay):jumpStore(q.bay,bayViews);
+   $('marketResults').append(b)
+ }
  $('directions').onclick=()=>{directions=!directions;pageText()};
  for(const [id,items] of [['flights',views],['routes',journeys]])items.forEach((q,i)=>{
    let b=document.createElement('button');b.textContent=q.name;
@@ -853,8 +896,8 @@ async function startScene(){
  if(track)track.rooms=Object.fromEntries(library.plan.spots.map(q=>[q.id,q.f]));
  data=JSON.parse(new TextDecoder().decode(raw));
  ({blocked,safe,test}=createCollision(data));
- doorViews=knownDoors=storeWalk(data.street);
- bayViews=bayWalk(data.street,knownDoors);
+ knownDoors=storeWalk(data.street);
+ doorViews=bayViews=bayWalk(data.street,knownDoors);
  flight=airspace(data);journeys=excursions(data);
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',logarithmicDepthBuffer:true});
  renderer.setPixelRatio(pixelRatio());renderer.setSize(innerWidth,innerHeight,false);

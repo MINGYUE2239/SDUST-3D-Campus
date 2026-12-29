@@ -1,10 +1,12 @@
 // The street scene, the offline ledger and Blender use the same ordering.
 // Never infer a tenant from a blank fascia, or count a second face twice.
 import {booth,returnRow,gableRow} from './market-plan.js';
+import {fieldKey,rechecked} from './market-field.js';
 import {sources} from './market-survey.js';
 
 export function frontageRows(street){
  const modules=[...street.bays.map(q=>({kind:'固定门面',...q})),...street.vendors,...street.kiosks.flatMap(q=>Array.from({length:q.n},(_,i)=>({...booth(q,i),kind:'摊位'})))];
+ modules.push(...(street.extension||[]),...(street.west||[]));
  const rows=new Map();
  for(const m of modules){
    const row=m.row==='西列'?'天和公寓沿街':m.row;
@@ -14,7 +16,7 @@ export function frontageRows(street){
  return rows
 }
 const gaps={
- '横街公寓侧':['stroll','依街景可见的背板与通道位置暂分格。模型用卷帘表示未看清的部分，需确认这里有几处开口、是否与另一面共用摊位。'],
+ '横街公寓侧':['stroll','依街景可见的背板与通道位置暂分格。模型用背板表示未看清的部分，后门和连接缝的数目仍待核。'],
  '街口西亭':['stroll','街口红色招商侧板与临路围挡相接。模型将字样简写为小吃街招商，实际全称、摊面开口和当前用途待核。'],
  '街口东亭':['stroll','以街口两侧的棚边、路牌和转角相对位置估放。彩板、遮阳篷和柜台为示意，仍缺近照。'],
  '公寓B南排':['bside','第 7 张只见造型店以西有绿、灰、深色牌面。格数和门宽据照片估计，未补写店名。'],
@@ -45,8 +47,8 @@ export function unresolved(row,blade){
 // optional shift in local frontage coordinates. Camera eye is at walking
 // height. The short offsets keep lenses clear of carts, cars and curbs.
 const positions={
- '公寓南面':[209,3.65,.132,68],
- '八号楼南面':[203,4.91,.229,70],
+ '公寓南面':[209,3.657,.161,70],
+ '八号楼南面':[203,4.91,.298,71],
  '天和公寓沿街':[196,5.05,0.158,56],
  '七号楼南面':[211,6.785,0.168,60],
  '八号楼后巷':[210,5.048,0.147,61],
@@ -55,7 +57,7 @@ const positions={
  '公寓B南排':[225,4.905,0.184,65],
  '公寓B东排':[226,5.969,.153,61,-7.539],
  '公寓A北排':[227,5.066,0.157,62],
- '巷中西窗':[199,3.43,0.015,57],
+ '巷中西窗':[199,3.43,.036,57],
  '街口西亭':[192,3.586,0.011,56],
  '街口东亭':[192,3.586,0.011,56],
  '横街临路排':[201,3.07,0.001,62],
@@ -69,15 +71,18 @@ const adjustments={
  '公寓南面/8':[209,3.592,.135,67,3.761],
  '九号楼南面/3':[224,5.561,.251,68,.375],
  '公寓B南排/1':[225,7.778,.239,51,.427],
- '公寓B南排/2':[225,5.123,.193,62,.597],
+ '公寓B南排/2':[225,7.932,.153,51,.597],
  '横街公寓侧/1':[209,2.789,.003,65],
+ '横街公寓侧/2':[209,2.681,.047,66],
+ '横街公寓侧/10':[209,1.683,.041,87],
+ '横街公寓侧/11':[209,1.685,.041,87],
  '渭河路北侧摊/2':[205,3.365,.013,60],
  '渭河路北侧摊/3':[205,3.188,.013,64]
 };
 export function bayWalk(street,doors){
  const result=[],rows=frontageRows(street);
  const groups=new Set([...doors].sort((a,b)=>a.rank-b.rank).map(d=>d.row==='西列'?'天和公寓沿街':d.row));
- const byName=new Map(doors.map(d=>[d.name,d]));
+ const byName=new Map(doors.map(d=>[d.key||d.name,d]));
  let lens=0;
  for(const [row,modules] of rows){
    groups.add(row);
@@ -89,12 +94,12 @@ export function bayWalk(street,doors){
      if(!opt||b.name)throw Error('Unmapped bay '+row+' '+slot);
      const [place,dist,pitch,fov,lateral=0]=opt;
      const {a,xz:[x,z],width,blade=''}=b,c=Math.cos(a),s=Math.sin(a);
-     const info=unresolved(row,blade);
-     result.push({id:null,bay,lens:++lens,slot,row,section:row,group:row,place,width,
-       name:blade||row+' '+String(slot).padStart(2,'0')+' · 待核',
+     const info=unresolved(row,blade),code=fieldKey('K',lens+1),current=rechecked(code);
+     result.push({id:null,bay,code,lens:++lens,slot,row,section:row,group:row,place,width,
+       name:current?.name||blade||row+' '+String(slot).padStart(2,'0')+' · 待核',
        front:[x,z],x:x+s*dist+c*lateral,z:z+c*dist-s*lateral,
        yaw:-a+Math.atan2(-lateral,dist),pitch,fov,fit:Math.min(.663,.546*width/(dist-.263)),
-       note:{seen:row+' 第 '+slot+' 格 · '+info.tag+'　'+info.detail,
+       note:current||{seen:row+' 第 '+slot+' 格 · '+info.tag+'　'+info.detail,
          inferred:info.gap+' '+info.refs[0][2]+'。',refs:info.refs}})
    }
  }

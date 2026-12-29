@@ -281,6 +281,51 @@ function wicket(G){
    },119,false)
  }
 }
+// Looking west from the tunnel exit (BV1QM4y117X8 01:18–01:22).
+// The table, masonry foot and plaques are shown as observed in that shot.
+function eastDesk(G){
+ const A=G.sub(17.129,-901.211,-PI/2+.04);
+ A.b(0,.882,0,1.642,.074,.657,'#c7b89f');
+ A.b(0,.92,0,1.659,.014,.671,'#eee4d5');
+ for(let s of sides){
+    for(let t of sides){
+       A.link([s*.667,.852,t*.219],[s*.704,.181,t*.272],.023,nickel,6);
+       A.disc(s*.704,.178,t*.272,.033,.038,.033,graphite,6)
+    }
+    A.b(.679*s,.401,0,.034,.042,.476,alloy);
+    A.link([.665*s,.831,0],[.345*s,.477,0],.017,tin,5)
+ }
+ A.b(0,.506,0,1.389,.034,.042,dark);
+ A.b(.431,.946,.02,.263,.03,.344,'#29517b',-.127);
+ A.b(.433,.964,.02,.237,.014,.319,'#ece7dc',-.127);
+ A.disc(-.644,1.054,.142,.042,.043,.251,'#9f3833',10);
+ A.block(0,0,1.691,.718);
+ const F=G.sub(18.882,-899.502,PI);
+ const C=F.sub(.119,.23);
+ C.disc(0,.262,0,.433,.428,.216,foam,24);
+ for(let i=0;i<12;i++){
+    const pt=(q,y)=>C.p(.435*Math.cos(PI*q/6),y,.435*Math.sin(PI*q/6));
+    face([pt(i,.164),pt(i,.36),pt(i+.473,.36),pt(i+.473,.164)],'#aa2630')
+ }
+ C.block(0,0,.828,.819);
+ C.disc(0,1.292,0,.017,.024,1.873,iron,8);
+ C.b(0,2.382,0,.646,1.86,.074,steel);
+ C.b(0,2.384,.051,.627,1.828,.033,'#e1e1dc');
+ print(C,'门前蓝牌',0,2.382,.076,.601,1.795,'#204179',(g,W,H)=>{
+    for(let [i,t] of [...'外来人员车辆登记入校'].entries())glyph(g,t,W*(.278+(i%2)*.44),H*(.116+Math.floor(i/2)*.191),W*.337,H*.132,foam,'SimHei')
+ },303,false);
+ const W=G.sub(21.707,-898.611,PI);
+ for(let i=0;i<2;i++){
+   const x=1.017-i*1.232;
+   W.b(x,1.818,.409,.551,.888,.026,tin);
+   print(W,'门前公示'+i,x,1.819,.426,.523,.851,'#eeeae1',(g,w)=>{
+     fill(g,i?'#b54c3c':'#2b6595',1,1,w-2,19);
+     for(let j=0;j<12;j++)fill(g,'#887d6e',11,44+11*j,(j%4===3?.638:.84)*w,2)
+   },104,false);
+   W.b(x,.261,.741,.231,.172,.313,'#195381');
+   W.b(x,.357,.748,.093,.232,.114,'#1f5888')
+ }
+}
 function fences(G){
  // East pedestrian lane bends outwards at the tent. The two central rails
  // follow the distinctive flattened U in the overhead view.
@@ -296,6 +341,7 @@ function fences(G){
  for(let s of sides){
    tent(G.sub(s*15.826+.433,-901.292,s*.076));
    trafficArms(G.sub(gate.x,-899),s);
+   if(s===1){eastDesk(G);continue}
    const A=G.sub(s*18.852+.31,-899.14,PI);
    A.b(0,1.802,.148,.581,1.924,.081,'#194783');
    A.b(0,1.779,.193,.452,1.759,.027,'#253e75');

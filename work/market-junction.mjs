@@ -1,5 +1,6 @@
 // Weihe Road in front of SDUST. The asymmetric lanes, bike separators,
 // town-side median and three zebra crossings follow the public gate view.
+import {hoopFence,boxMast,approach} from './market-crossing.mjs';
 import {group,PI,poly,texture,tone} from './mesh.mjs';
 import {seeded,sides} from './site-kit.mjs';
 import {subway as S,road as r,stairHoles,crossings,crossBar,poleFeet} from './market-plan.js';
@@ -53,21 +54,6 @@ function bike(F,x,z,turn){
  }
  for(let seg of [[[-.365,.104],[-.124,-.147],[.276,-.15],[0,.131],[-.365,.104]],[[-.195,-.331],[0,.13]],[[.359,.099],[.21,-.366],[.365,-.366]],[[-.313,-.335],[-.064,-.335]]])H.line(seg,.045,paint+.001,col)
 }
-function cage(F,x,z,length){
- // Slender wheel separators only on the west arm.
- const n=Math.ceil(length/3.006),w=length/n,A=F.sub(x,z);
- A.block(length/2,0,length,.164);
- for(let i=0;i<=n;i++){
-   let p=i*w;
-   A.b(p,.199,0,.311,.166,.421,'#373f40');
-   A.b(p,.574,0,.066,.899,.081,blue);
-   A.b(p,.903,0,.07,.132,.086,'#eff3e6');
-   A.b(p,1.049,0,.093,.062,.11,'#9ba9ac');
-   if(i===n)break;
-   for(let y of [.372,.914])A.b(p+w*.5,y,0,w+.016,.049,.043,'#acb7ba');
-   for(let j=0;j<11;j++)A.b(p+w*(j+.5)/11,.644,0,.024,.541,.02,'#d7d9d6')
- }
-}
 function traffic(G){
  group('北门小吃街／渭河路标线及隔离栏');
  for(const b of crossings)zebra(G,b);
@@ -92,7 +78,7 @@ function traffic(G){
  }
  long(-78.21,r.westStop,-937.102,4.464,5.173);
  for(let z of [r.westDivider-.612,r.westDivider+.612])stripe(-78.765,r.westStop,z,.122,'#d7b67b');
- for(let z of [-923.421,-940.338,r.westDivider])cage(G,-78.157,z,z===r.westDivider?62.78:62.107);
+ hoopFence(G,r.westDivider);
  for(let j=0;j<3;j++){
     const u=j*25.86;
     arrow(G,38.277+u,-931.96,PI,'Lonly');arrow(G,38.277+u,-935.178,PI,'ahead');arrow(G,38.277+u,-938.23,PI,'R');
@@ -139,51 +125,19 @@ function patches(G){
     }
  }
 }
-function mast(G,x,z,a,type){
- // Perpendicular white steel frames with blue end caps. No inferred
- // legal speed or weight limits are encoded in the reconstructed signs.
- const A=G.sub(x,z,a);
- const H=type==='mast'?6.986:6.423;
+function beam(G,x,z,a){
+ const A=G.sub(x,z,a),H=6.423;
  A.block(0,0,.535,.51);
  A.b(0,.27,0,.589,.297,.583,'#79736b');
  A.b(0,H*.5+.152,0,.37,H,.275,foam);
- A.b(0,H*.5+.159,.149,.258,H-.268,.026,'#adaca7');
  A.b(0,H+.077,0,.476,.428,.372,blue);
  A.b(5.371,H,0,10.997,.261,.223,foam);
  A.b(5.219,H+.122,0,10.51,.038,.241,'#e8e8e0');
- for(let j=0;j<3;j++)A.b(.187,H-1.519-j*1.186,0,.376,.137,.288,'#d2d3ce');
- if(type==='mast'){
-    for(let u of [3.755,8.784]){
-       A.b(u,H-.324,.083,2.11,.574,.176,graphite);
-       A.b(u,H-.323,-.045,2.069,.561,.123,'#a9b1b4');
-       for(let i=-1;i<=1;i++){
-          let k=u+.604*i;
-          A.b(k,H-.069,.255,.468,.057,.274,iron);
-          A.link([k,H-.352,.172],[k,H-.352,.243],.202,'#171e1d',14);
-          A.link([k,H-.352,.244],[k,H-.352,.261],.166,i===1?'#48af70':i===0?'#60472c':'#642822',16)
-       }
-    }
-    A.b(0,H-2.029,.241,.682,2.746,.059,white);
-    print(A,'路口圆牌竖列',0,H-2.029,.28,.673,2.739,'#eeeae1',(g,w,h)=>{
-       for(let i=0;i<3;i++){
-          const a=w*.5,b=40+i*60;
-          disc(g,'#ac2b2b',a,b,22);disc(g,i?'#fcf8f1':'#39498d',a,b,18);
-          if(!i)for(let t of sides)dash(g,'#d0333b',3.2,[a-12,b+13*t],[a+12,b-13*t]);
-          if(i===1){
-            fill(g,'#333335',a-13,b-3,26,8);
-            disc(g,'#393a3a',a-8,b+7,2.44);disc(g,'#393a3a',a+8,b+7,2.44);
-            dash(g,'#ae3232',3,[a-15,b-15],[a+15,b+15])
-          }
-          if(i===2)for(let t of sides)dash(g,'#353536',2,[a+8*t,b-9],[a+8*t,b+9],[a+4*t,b+5])
-       }
-    },349,false)
- }else{
-   A.b(0,1.035,0,.383,1.882,.288,blue);
-   for(let t of [4.234,7.476,9.84]){
-     A.b(t,H-.22,.031,.071,.416,.07,steel);
-     A.b(t,H-.431,.061,.382,.296,.518,'#dedbcf');
-     A.b(t,H-.436,.334,.221,.198,.056,'#3c474d')
-   }
+ A.b(0,1.035,0,.383,1.882,.288,blue);
+ for(let t of [4.234,7.476,9.84]){
+   A.b(t,H-.22,.031,.071,.416,.07,steel);
+   A.b(t,H-.431,.061,.382,.296,.518,'#dedbcf');
+   A.b(t,H-.436,.334,.221,.198,.056,'#3c474d')
  }
 }
 // Looking west from the entrance to the stalls. Both reverse faces and
@@ -248,8 +202,9 @@ function westboundBoards(G){
 function lamps(G){
  westboundBoards(G);
  for(let [x,z,a] of [[30.66,-917.493,PI/2],[...poleFeet[0],-PI/2],[...poleFeet[1],0]])
-    mast(G,x,z,a,'mast');
- for(let [x,z,a] of [[...poleFeet[2],PI],[...poleFeet[5],-PI/2]])mast(G,x,z,a,'beam');
+    boxMast(G,x,z,a,false);
+ boxMast(G,...poleFeet[2],PI,true);
+ beam(G,...poleFeet[5],-PI/2);
  for(let [i,x] of [-68.684,-38.61,poleFeet[3][0],65.842,91.367,116.95,147.894,177.525,207.18,237.608].entries()){
    const z=i===2?poleFeet[3][1]:r.north-.874;
    const A=G.sub(x,z);
@@ -283,15 +238,11 @@ function branch(G){
    let v=z-i*1.274;
    G.instance('proto_'+(i%4===3?'winePom':'greenPom'),x,.327,v,.754+R()*.144,R()*PI,.584+R()*.183)
  }
- // Two battered warning posts and a small collection bin mark the footway.
- let B=G.sub(22.807,-957.963,-.235);
- B.b(0,.65,0,1.073,.981,.963,'#287689');B.b(0,1.153,0,1.1,.077,1.026,'#3695a1');
- B.b(0,.702,.488,.755,.129,.022,'#faf7eb');B.block(0,0,1.117,1.044);
- for(let u of sides)B.disc(u*.489,.239,0,.083,.082,.218,graphite,8);
- for(let [x,z] of [[22.989,-950.512],[29.783,-949.644]]){
-    G.disc(x,.491,z,.065,.089,.71,'#8a805f',10);
-    G.disc(x,.72,z,.069,.075,.131,'#ecb741',10);G.block(x,z,.165,.165)
- }
+ // Pair of square stone posts at the entrance is built with the notice boards.
+ arrow(G,6.443,-964.401,-PI/2,'R');
+ bike(G,.263,-955.947,-PI/2);
+ bike(G,17.893,-959.463,PI/2);
+ arrow(G,13.478,-960.713,PI/2,'ahead')
 }
 function footwalks(G){
  // The two aprons are cut from the same stair coordinates as the terrain.
@@ -340,6 +291,6 @@ export function junction(G,district){
  group('北门小吃街／渭河路及地道外沿');
  pavement();
  G.paving(81.55,(r.south+r.north)/2,320.901,r.south-r.north,base,'#686766',asphalt,7.041);
- footwalks(G);branch(G);patches(G);traffic(G);if(district)tieIn(G);
+ footwalks(G);branch(G);patches(G);traffic(G);approach(G);if(district)tieIn(G);
  group('北门小吃街／路口灯架');lamps(G)
 }

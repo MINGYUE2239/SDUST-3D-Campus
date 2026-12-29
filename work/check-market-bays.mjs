@@ -1,4 +1,4 @@
-// Use the full customer file offline. All 150 stops, including both
+// Use the full customer file offline. All 174 stops, including both
 // duplicate faces, must resolve to the same pose as the GLB and the CSV.
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
@@ -16,8 +16,8 @@ const data=JSON.parse(readFileSync('modeldata.json'));
 const slots=read('北门小吃街门面核对表'),cameras=read('北门小吃街视角');
 const {test,safe}=createCollision(data);
 const list=bayWalk(data.street,storeWalk(data.street)),loop=[...list].sort((a,b)=>a.rank-b.rank);
-assert.equal(list.length,150);assert.equal(list.filter(q=>q.lens).length,90);
-assert.equal(cameras.length,193);
+assert.equal(list.length,174);assert.equal(list.filter(q=>q.lens).length,90);
+assert.equal(cameras.length,229);
 for(const [rank,p] of loop.entries()){
  const i=p.bay,u=slots[i],camera=cameras.find(q=>q.bay===i);
  assert(camera?.name.startsWith(u.cam+' · '));
@@ -53,7 +53,7 @@ try{
    assert.equal(v.destination,q.place,q.name);
    assert.equal(await get('location').textContent(),q.name);
    assert.equal(await get('placeLabel').textContent(),slots[q.bay].cam);
-   assert.equal(await get('shopCount').textContent(),q.rank+1+' / 150');
+   assert.equal(await get('shopCount').textContent(),q.rank+1+' / 174');
    assert(Math.hypot(v.position[0]-q.x,v.position[2]-q.z)<.001,q.name+' drift');
    assert(Math.hypot(v.orientation[0]-q.yaw,v.orientation[1]-q.pitch)<.001,q.name+' yaw');
    return v
@@ -89,7 +89,7 @@ try{
    if((k+1)%25===0)console.log('Bay',k+1,entry.cam,q.section,shots.length);
  }
  await key('BracketRight');await wait(first);await key('u');
- assert.equal(new Set(checked).size,150);
+ assert.equal(new Set(checked).size,174);
  assert.equal(new Set(shots.map(a=>a.cam)).size,90);
  await tab.setViewportSize({width:360,height:780});
  await tab.waitForTimeout(420);
@@ -98,11 +98,11 @@ try{
  await get('nextStore').click();await wait(list[first.next]);phone.push(first.next);
  await get('leaveStore').click();assert(await get('openStore').isVisible());
  assert.equal(await get('placeLabel').textContent(),'青岛校区');
- await get('openStore').click();await tab.waitForFunction(()=>window.campusStats?.bay===-1&&window.campusStats.shop>=0);
- assert.equal(await get('nextStore').textContent(),'下一家 ›');
+ await get('openStore').click();await wait(list[first.next]);
+ assert.equal(await get('nextStore').textContent(),'后一格 ›');
  await key('f');await tab.waitForFunction(()=>window.campusStats.mode==='fly'&&window.campusStats.shop===-1);
  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
- console.log('All 150 bay stops passed. 90 additional angle captures. No network or page errors.')
+ console.log('All 174 bay stops passed. 90 additional angle captures. No network or page errors.')
 }finally{
  writeFileSync(base+'逐格视角检查.json',JSON.stringify({checked,shots,errors,network,phone},null,2));
  await browser.close()

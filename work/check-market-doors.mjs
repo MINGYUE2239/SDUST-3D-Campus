@@ -9,8 +9,8 @@ import {storeWalk,previousShops} from './market-doors.js';
 import {createCollision} from './collision.js';
 const data=JSON.parse(readFileSync('modeldata.json'));
 const shops=storeWalk(data.street),{test}=createCollision(data);
-assert.equal(shops.length,60);
-assert.deepEqual(shops.slice(0,22).map(q=>q.name),previousShops);
+assert.equal(shops.length,84);
+assert.deepEqual(shops.slice(0,22).map(q=>q.key),previousShops);
 const tour=[...shops].sort((a,b)=>a.rank-b.rank);
 assert.equal(tour[0].id,0);
 for(const [n,q] of tour.entries()){
@@ -58,9 +58,9 @@ try{
     const i=q.id;
     if(rank>0)await key('BracketRight');
     const st=await wait(i);assert.equal(st.time,555);
-    if([21,22,25,28,32,34,41,45,46,47,48,49,50,51,52,53,54,55].includes(i)){
+    if([14,15,21,22,25,28,32,34,35,41,45,46,47,48,49,50,51,52,53,54,55,60,63,70,71,72,73,76,80,83].includes(i)){
        await key('u');await key('h');
-       await tab.waitForTimeout(125);assert((await tab.locator('#refSeen').textContent()).includes(q.name));
+       await tab.waitForTimeout(125);assert((await tab.locator('#refSeen').textContent()).includes(q.note?.detail||q.name));
        assert((await tab.locator('#refLinks a').count())>0);
        if(i===28)await snap('evidence');
        await key('Escape');await key('u');await tab.waitForTimeout(220)
@@ -71,15 +71,17 @@ try{
  await tab.waitForTimeout(420);await snap('phone');
  assert(await tab.locator('#nextStore').isVisible());
  await tab.locator('#nextStore').click();await wait(0);
- await tab.locator('#leaveStore').click();assert(await tab.locator('#openStore').isVisible());
- await tab.locator('#openStore').click();await wait(0);
  await snap('phone0');
- const phoneList=[45,3,8,9,11,12,13,14,16,20,21,22,23,25,26,27,28,31,33,38,40,43,46,47,48,49,50,51,52,53,54,55,56,57,58,59];
+ const phoneList=[45,3,8,9,11,12,13,14,16,20,21,22,23,25,26,27,28,31,33,38,40,43,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,63,66,70,71,72,75,76,79,80,82,83];
  for(const q of tour.slice(1)){
     await key('BracketRight');await wait(q.id);
     if(phoneList.includes(q.id))await snap('phone'+q.id)
  }
  await key('BracketLeft');await wait(tour.at(-2).id);
+ await tab.locator('#leaveStore').click();assert(await tab.locator('#openStore').isVisible());
+ await tab.locator('#openStore').click();
+ await tab.waitForFunction(()=>window.campusStats.bay>=0);
+ assert.equal(await tab.locator('#nextStore').textContent(),'后一格 ›');
  await key('f');await tab.waitForFunction(()=>window.campusStats.mode==='fly'&&window.campusStats.shop===-1);
  assert(await tab.locator('#nextStore').isHidden());
  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);

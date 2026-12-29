@@ -63,7 +63,7 @@ export function roadside(G,blocks){
     const x=34.782+(i%3)*3.68,z=-949.287-Math.floor(i/3)*1.547;
     G.instance(i%2?'proto_winePom':'proto_greenPom',x,.258,z,1.286,R()*PI,1.143)
  }
- tree('Bloom1',32.157,-951.457,.792,.837);
+ tree('Bloom1',33.842,-951.267,.498,.717);
  tree('Plane1',35.486,-952.658,.667,.724);
  for(let j=0;j<9;j++){
    const u=30.66+.921*j,v=-952.086;
@@ -72,8 +72,13 @@ export function roadside(G,blocks){
  tree('Bloom1',37.117,-946.438,.553,.71);
  for(let j=0;j<19;j++){
     const z=-963.848-j*3.619;
-    if(j<16&&j%2)tree('Plane'+(j%3?1:0),31.344,z,.752,.871);
-    G.instance('proto_'+(j%4===2?'winePom':'greenPom'),29.737,.15,z,.733,R()*PI,.531)
+    if(j<16&&j%2){
+      // The tree row is beside the cars. The far end of the arcade is visible from the corner.
+      const x=22.989+.297*(j%3),v=z-1.572;
+      tree('Plane'+(j%3?1:0),x,v,.614,.82);
+      for(let u=0;u<6;u++)G.disc(x,.427+.174*u,v,.163,.193,.174,u===5?'#9a4b3f':'#dcd7c8',10)
+    }
+    if(j>2)G.instance('proto_'+(j%4===2?'winePom':'greenPom'),28.337,.15,z,.58,R()*PI,.479)
  }
  // Keep a usable walk along the shops beyond both mouths.
  for(let j=0;j<5;j++) {

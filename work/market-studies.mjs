@@ -67,7 +67,7 @@ console.log('Studies',stats,v.issues.messages.filter(x=>x.severity<2).slice(0,2)
 assert.equal(stats.errors+stats.warnings,0);
 assert.equal(poses.length,16);
 write(target+file+'.glb',bytes);
-const source={...stats,name:file,poses,stages,note:'前三处未确认楼号，第四处对应 S006。四个局部模型的坐标互相独立，横向间距没有地理意义。'};
+const source={...stats,name:file,poses,stages,note:'美食城入口对应 B 座转角 S073，正新鸡排对应 S006。其余两处未确认街区位置。四个局部模型的坐标互相独立，横向间距没有地理意义。'};
 write(target+file+'.json',JSON.stringify(source,null,2)+'\n');
 if(!process.argv.includes('--model')){
  const result=await build({entryPoints:['study-walk.js'],bundle:true,format:'iife',minify:true,legalComments:'inline',target:'es2021',write:false});

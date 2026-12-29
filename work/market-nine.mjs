@@ -1,5 +1,7 @@
 // The two sides of the July turn. Only visible inscriptions are counted.
 // A screen hiding a long shed is not a sequence of independent shops.
+import {nineColors,nineDoors,lightbox} from './market-faces.mjs';
+import {field,fieldKey} from './market-field.js';
 import {group,PI,face,texture} from './mesh.mjs';
 import {seeded} from './site-kit.mjs';
 import {print,glyph,fill,dash,disc,lines} from './market-print.mjs';
@@ -10,7 +12,7 @@ const nineRow='九号楼南面',sheds='八九号楼连棚';
 const porcelain='#ecebe5',burgundy='#8e162c',red='#b91c31',sage='#d5d9c9',darkGreen='#18463a';
 const atlasSign=(F,key,u,y,z,w,h,bg,fn,size=224)=>print(F,key,u,y,z,w,h,bg,fn,size);
 function mount(data,F,row,i,width,color,name='',kind='固定门面'){
- if(data.editable)group('北门小吃街／'+row+'／'+String(i+1).padStart(2,'0')+' '+(name||'待核门面'));
+ if(data.editable)group('北门小吃街／'+row+'／'+String(i+1).padStart(2,'0')+' '+(row===nineRow?field[i?fieldKey('K',23+i):'S049'].name:field[i?'S051':'S050'].name));
  data.street.bays.push({row,name,xz:F.xz(0,0),width,a:F.a,color,kind})
 }
 function badge(g,x,y,r,col){
@@ -68,21 +70,23 @@ function nineSign(F,W){
  F.b(c,4.987,.323,W-.155,1.362,.322,'#27202b');
  F.b(c,4.226,.326,W,.146,.63,'#928c86');
  atlasSign(F,'九号／南一层上牌',c,4.986,.494,W-.281,1.287,'#291f2c',(g,w,h)=>{
-   badge(g,.093*w,105,52,'#983e49');
-   glyph(g,'九号',w*.272,101,w*.227,93,'#ea7d87');
-   glyph(g,'台球棋牌',w*.672,103,w*.512,95,'#ead9cf')
+   glyph(g,'上',w*.079,69,37,39,porcelain);glyph(g,'入口',w*.082,145,62,26,porcelain);
+   glyph(g,'豪杰台球俱乐部',w*.551,100,w*.818,102,'#e36b93','SimHei','bold',7)
  });
- atlasSign(F,'九号／南下牌',c,3.511,.443,W-.145,1.253,darkGreen,(g,w,h)=>{
-   badge(g,.107*w,96,63,'#276b55');
-   glyph(g,'九号台球棋牌',w*.571,83,w*.765,94,'#dfe8d2');
-   fill(g,'#d2daca',w*.555,154,w*.394,34)
+ F.b(c,3.511,.385,W-.04,1.32,.188,'#02736b');
+ atlasSign(F,'九号／南下牌',c,3.511,.489,W-.112,1.264,'#037c71',(g,w,h)=>{
+   disc(g,'#e8e0d0',w*.268,78,46);disc(g,'#a5586f',w*.268,78,39);
+   for(let j=0;j<8;j++)disc(g,'#f0c9ba',w*.268+21*Math.cos(j*PI/4),78+21*Math.sin(j*PI/4),9);
+   glyph(g,'梨花韩食',w*.643,100,w*.522,103,'#fff2dd','SimHei','bold',5);
+   glyph(g,'이화한식',w*.265,161,w*.213,34,porcelain,'Malgun Gothic')
  });
  // A solid return before the recessed glass lobby and a pair of
  // projecting equipment towers. The little posters omit the small print.
  F.b(W*.212,1.488,.239,W*.422,2.702,.215,'#80584e');
  for(let k=0;k<12;k++)F.b(W*.212,.253+.214*k,.351,W*.416,.009,.016,'#61433f');
- for(let k=0;k<3;k++){
-   const x=W*(.085+.131*k);
+ lightbox(F,'台球蓝牌',W*.109,2.109,.408,1.161,1.349,'#293755',lines(['九号',.5,.239,.8,.24],['台球棋牌',.5,.553,.892,.132],['←',.5,.795,.547,.139]));
+ for(let k=1;k<3;k++){
+   const x=W*(.135+.102*k);
    F.b(x,1.707,.382,W*.122,1.22,.045,'#e2dfda');
    print(F,'九号／贴画'+k,x,1.707,.41,W*.114,1.175,'#465b8a',(g,w,h)=>{
     const bg=[['#442836','#772745','#a74835'],['#223333','#446758','#947854'],['#354d68','#4b5670','#7e766c']][k];
@@ -106,30 +110,17 @@ function nineSign(F,W){
  F.b(c,2.787,.454,W,.095,.827,iron);
  lampLine(F,W*.663,2.712,.746,1.513);
 }
-export const signWidths=[.111,.095,.072,.055,.082,.108,.072,.106,.069,.079,.084,.067];
-export const plates=['#1c4639','#27232a','#9e2531','#ab8b69','#cec6b3','#aa9670','#736548','#4e3534','#ae7a58','#81625c','#686569','#777372'];
+const spans=[6.506,6.010,5.614,5.836,5.415,4.418,3.884,3.930,6.712,3.937,3.677,5.492];
+const total=spans.reduce((a,b)=>a+b,0);
+export const signWidths=spans.map(w=>w/total);
+export const plates=nineColors;
 export function southNine(F,L,data,lower){
  let edge=0;
  for(let [k,r] of signWidths.entries()){
-   const w=k===signWidths.length-1?L-edge:L*r,c=plates[k],A=F.sub(edge,0),u=w*.5;
-   mount(data,A.sub(u,0),nineRow,k,w,c,k===0?'九号台球棋牌':'');
-   lower(A,u,w,c,k===3||k===7||k===10);
-   if(k===0)nineSign(A,w);
-   else{
-     A.b(u,4.953,.316,w-.096,1.341,.312,c);
-     for(let j of [-1,1])A.b(.5*w+j*(u-.109),4.804,.506,.035,1.484,.032,tin);
-     for(let j=0;j<3;j++)A.b(u,4.38+j*.534,.509,w-.248,.023,.027,'#c6b8a2');
-     if(k<6){
-       const sign=A.sub(.79,1.35,-1.136);
-       sign.block(0,0,.943,.369);
-       sign.b(0,1.288,0,.963,2.225,.211,steel);
-       for(let a of [-1,1]){
-          sign.b(0,1.303,.111*a,.867,2.147,.025,['', '#302f31','#aa2c37','#a03b40','#bd8f59','#a14638'][k]);
-          for(let j=0;j<4;j++)sign.b(0,.88+j*.135,.134*a,.64-(j%2)*.147,.033,.02,foam)
-       }
-       sign.b(0,.203,0,1.08,.113,.362,iron)
-     }
-   }
+   const w=k===signWidths.length-1?L-edge:L*r,c=plates[k],A=F.sub(edge,0),u=w*.5,B=A.sub(u,0);
+   mount(data,B,nineRow,k,w,c,k===0?'九号台球棋牌':'');
+   if(!k){lower(A,u,w,c,false);nineSign(A,w)}
+   else nineDoors(B,w,k);
    edge+=w
  }
  if(data.editable)group('北门小吃街／九号楼街口')
@@ -230,7 +221,7 @@ function frontShade(data,G,i,x,z,w,d){
  mount(data,F,sheds,i,w,'#cfcbc2',i?'人间烟火 烧烤':'烧烤广场','连棚');
  rainCover(F,w,d,i?-1:1);
  if(!i){
-    letters(F,'烧烤广场',-.658,3.777,1.134,.882,.899);
+    letters(F,'北门烧烤广场',-2.718,3.777,1.098,.852,.899);
     F.b(-2.211,.982,.184,3.739,1.6,.096,'#81868b');F.block(-2.211,.18,3.739,.13);
     print(F,'西棚／出入口挡板',-2.211,.982,.242,3.69,1.535,'#839ca2',(g,w,h)=>{
       fill(g,'#a8b1a1',0,0,w,81);
@@ -243,8 +234,7 @@ function frontShade(data,G,i,x,z,w,d){
  }else{
     letters(F,'人间烟火',-2.965,3.832,1.073,.868,.941);
     letters(F,'烧烤',1.846,3.827,1.021,.792,.858);
-    // Two smaller, staggered characters between the large words. Their
-     // tentative reading is recorded separately from the stable shop ID.
+    // The two smaller characters are staggered between the large words.
      letters(F,'淄',.614,4.129,.7,.484,.485);
      letters(F,'博',1.188,3.548,.7,.471,.484);
     for(let u of [.744,1.122])F.b(u,3.845,.173,.041,.833,.051,steel);

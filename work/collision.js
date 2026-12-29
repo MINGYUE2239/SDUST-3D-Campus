@@ -78,7 +78,7 @@ export function createCollision(data){
  }
  function blocked(x,z,above=false){return !!test(x,z,0,above)}
  function safe(x,z){
-  x=max(-1780,min(1160,x));z=max(data.street&&marketLimit(x,z)?(x>35&&x<98?-1077.7:-1035):-962,min(300,z));
+  x=max(-1780,min(1160,x));z=max(data.street&&marketLimit(x,z)?(x<98?-1077.7:-1035):-962,min(300,z));
   if(!blocked(x,z))return [x,z];
   for(let r=.7;r<160;r+=1.05){
     const n=min(132,16+floor(r*1.58));

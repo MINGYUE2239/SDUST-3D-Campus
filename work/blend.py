@@ -135,6 +135,11 @@ if street:
         bits = item.get('kind', '').split('／')
         if len(bits) >= 3 and bits[0] == '北门小吃街' and bits[2] != '镀膜玻璃':
             groups.setdefault(bits[1], set()).add(bits[2])
+    # Some numbered fronts are now a real corridor. Keep stable observation
+    # codes on empties without creating artificial walls or mirrored shops.
+    by_code = {u['cam']: u for u in units}
+    gaps = [u for u in units if u['kind'] == '通道与接缝']
+    side_returns = {('公寓 A 北面', '便利店折角'): 'S014'}
     for part, names in groups.items():
         if part == '流动摊':
             carts = {u['name']: u for u in units if u['kind'] == '流动摊'}
@@ -142,12 +147,20 @@ if street:
             for key in names:
                 by_piece[part, key] = carts[key]
             continue
-        line = [u for u in units if u['row'] == aliases.get(part, part)]
+        names = [k for k in names if (part,k) not in side_returns]
+        row = aliases.get(part, part)
+        line = [u for u in units if u['row'] == row and u['kind'] != '通道与接缝']
         assert len(line) == len(names), (part, len(line), len(names))
-        for key, u in zip(sorted(names), line):
-            assert not u['name'] or key.endswith(' ' + u['name']), (part, key, u['name'])
+        for key, fallback in zip(sorted(names), line):
+            prefix = key.split(' ')[0]
+            u = by_code.get(prefix, fallback)
+            assert u['row'] == row and u not in gaps, (part, key, u['cam'])
+            assert not u['name'] or key.endswith(' ' + u['name']) or (
+                u['previous'] and key.endswith(' ' + u['previous'])) or (
+                key.endswith(' 外观') and u['cam'] in {'K047','K048','K090'}), (part, key, u['name'])
             by_piece[part, key] = u
-    assert len(by_piece) == len(units)
+    assert len(by_piece) + len(gaps) == len(units)
+    assert len(set(u['cam'] for u in by_piece.values())) == len(by_piece)
 
 
 def street_info(obj, unit):
@@ -163,6 +176,11 @@ def street_info(obj, unit):
     obj['不确定项'] = unit['gap']
     obj['来源日期'] = unit['date']
     obj['参考链接'] = unit['refs'][0][1]
+    for k, (caption,url,when) in enumerate(unit['refs'][1:], 2):
+        obj[f'参考链接 {k}'] = url
+    obj['原88处复核'] = unit['revisit']
+    obj['可见字样'] = unit['sign'] or ''
+    obj['模型位置'] = unit['name'] or unit['blade'] or unit['cam']
     if unit['cam']:
         obj['镜头前缀'] = unit['cam']
         obj['网页店招'] = unit['href']
@@ -224,10 +242,21 @@ for obj in originals:
         if len(pieces) > 1:
             # Collection names are global and capped at 63 UTF-8 bytes.
             tag = f'{street_parts.index(part)+1:02d}'
-            path += '/' + tag + ' · ' + pieces[1]
-            obj['门面'] = pieces[1]
-            if street:
-                street_info(obj, by_piece[part, pieces[1]])
+            key = part, pieces[1]
+            if street and key in side_returns:
+                owner = by_code[side_returns[key]]
+                path += '/便利店北面'
+                obj['附属立面'] = owner['cam']
+                street_info(obj, owner)
+            else:
+                label = pieces[1]
+                if street:
+                    unit = by_piece[key]
+                    label = unit['cam'] + ' ' + (unit['name'] or unit['blade'] or unit['tag'])
+                    obj['原结构编号'] = pieces[1].split(' ')[0]
+                    street_info(obj, unit)
+                obj['门面'] = label
+                path += '/' + tag + ' · ' + label
     elif label == '砚湖':
         part = obj.get('kind', obj.name).split('／')[-1]
         sub = '红亭' if part.startswith('红亭 · ') else part
@@ -565,7 +594,18 @@ if street_parts:
     if street:
         scene['场景说明'] = '独立街区，世界坐标与校园一致。米制。门宽及摊位位置为照片推估。'
         scene['可编辑门面数'] = len({(o.get('分区'), o.get('门面')) for o in scene.objects if o.get('门面')})
-        for i in range(192, 228):
+        for unit in gaps:
+            mark = bpy.data.objects.new(unit['cam'] + ' · ' + unit['name'], None)
+            mark.location = (unit['x'], unit['y'], .19)
+            mark.empty_display_type = 'CIRCLE'
+            mark.empty_display_size = min(.32, max(.08, .35*unit['width']))
+            mark.hide_render = True
+            mark['通道标记'] = unit['cam']
+            street_info(mark, unit)
+            folder('41 · 北门小吃街/通道与接缝定位').objects.link(mark)
+        scene['逐格镜头数'] = len(units)
+        scene['通道与接缝数'] = len(gaps)
+        for i in range(192, 240):
             cam = next(o for o in scene.objects if o.type == 'CAMERA' and o.name.startswith('P%03d' % i))
             cam['快捷检索'] = '北门小吃街'
 bpy.ops.object.select_all(action='DESELECT')
@@ -619,18 +659,26 @@ if street_parts:
 场景按米制建模。世界坐标与校区一致。X 向东，Y 沿校区中轴向北，Z 向上。
 在“41 · 北门小吃街”中可切换各排门面、摊位、地道和街巷设施。
 在独立街区工程内，展开各排集合即可分别选择每家店面和摊位。公用招牌图集已打包。
-F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。F050 至 F052 从同一位置看校门、路口和地道。F053 为公寓北街。P192 至 P227 为步行镜头。
-独立街区工程内另有 S001 至 S060，编号与网页的 shop 参数相差 1。S029 是八号楼西山墙的旭日小香锅。
+F047 从校门向街区。F048 俯视双巷。F049 八号楼南面。F050 至 F052 从同一位置看校门、路口和地道。F053 为公寓北街。P192 至 P239 为步行镜头。
+独立街区工程内另有 S001 至 S084，编号与网页的 shop 参数相差 1。S029 是八号楼西山墙的旭日小香锅。
 在独立街区选中门面或相机，自定义属性里可查格位、相邻关系、参考链接和网页逐格参数。
-K001 至 K090 对应 88 个待核格和 2 个转角侧面。K004 是友客南侧，K038 是空铺东侧。
+K001 至 K090 对应前一版 88 处复核点和 2 个转角侧面。
+按该轮公开影像，48 处招牌可辨，8 处局部可辨，6 处仅见外形，4 处校正空间，22 处待核。
+K043 至 K046、S015、S016、S036 为通道和接缝。七处空物体用于定位，渲染时隐藏。
+K004 是友客南侧，K038 是空铺东侧。
 例如公寓原有 05 号结构跨的 05A 和 05B 是两个门面，对应核对表第 5、6 格。
 选中镜头后按 Ctrl 与小键盘 0 切换活动相机。小键盘 0 可在相机和透视视图之间切换。
 地道的楼梯、店面进深、部分门宽、招牌字形、移动摊位和数量按多时点实景估计。
-正新鸡排招牌间宽度约 3.05 米，挂牌为 4 米。九号楼转角按 2026 年 7 月视频定位，南排后续门面分隔为估计。
+正新鸡排招牌间宽度约 3.05 米，挂牌为 4 米。九号楼按 3 月发布的连续走拍与 7 月转角影像排布，各门宽为推估。
 北口 5 个流动摊的招牌、位置与朝向只代表照片中的时刻。钢拱与路障参考连棚入口的同一段实拍。
 仅供虚拟参观，不能当作实测图纸或当前商户名录。
 公开参考
 学校云浏览  https://yyl.sdust.edu.cn/
+2026 年发布的实走  https://www.bilibili.com/video/BV13VAZz6ERB/
+公寓、横街  https://www.bilibili.com/video/BV1uEAZzTEyf/
+八、九号楼  https://www.bilibili.com/video/BV1QjAZzBEVY/
+美食城门楣  https://www.douyin.com/video/7682049267045636840
+过街通道实走  https://www.bilibili.com/video/BV1QM4y117X8/
 八号楼组照  https://qd.58.com/shangpu/89407795245532x.shtml
 公寓与摊位  https://qd.58.com/shangpu/86699993793500x.shtml
 条纹棚图集  https://www.douyin.com/video/7473361539278359865

@@ -1,4 +1,34 @@
-# 山东科技大学青岛校区 3D 漫游 v1.7.0 · 北门、地道与小吃街
+# 山东科技大学青岛校区 3D 漫游
+
+## v1.8.0 · 北门商铺与过街路线复核
+
+**[从北门步行到小吃街](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=20)**　｜　[小吃街昼夜导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)　｜　[原 88 处复核](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#recheck)　｜　[待核立面索引](https://mingyue2239.github.io/SDUST-3D-Campus/pending.html)　｜　[校园首页](https://mingyue2239.github.io/SDUST-3D-Campus/)
+
+[![七号楼转角，点击进入三维场景](https://raw.githubusercontent.com/MINGYUE2239/SDUST-3D-Campus/v1.8.0/media/north-street.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=211)
+
+- 复核上一版的 88 个位置。48 处能读到招牌，8 处可见局部字样，6 处仅确认外观，4 处校正为通道，22 处缺少足够画面。具体时段和未确认内容见 `原88处逐一复核.csv`。详见[实走资料及核对方法](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.8.0/NORTH-STREET.md)。
+- 保留原 150 个网页参数，新增 24 处，涵盖横街东端、后巷东段、B 座斜角、元宝山路西向店面。地图能按 S、K 编号和「待核」搜索。独立工程设 229 台相机，包含 167 个实体模块与 7 个定位标记。
+- 补充东门房、校门铺装、路侧护栏和信号架，细化地道内的中英文导向、墙板、扶手和灯箱。北门有 55 组昼夜视角和 10 条路线。全校有 240 个步行视角、54 个航拍视角和 30 条自动漫游路线。
+- 四组近景中的正新鸡排与美食城分别对应 S006 和 S073。厨四哥、小宋烧烤两处只提供局部模型。各片段摄于不同时期，门面尺寸和营业状态仍需线下复核。
+
+[走进后巷东段](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=28)　｜　[沿元宝山路漫游](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=29)　｜　[夜访美食城入口](https://mingyue2239.github.io/SDUST-3D-Campus/?shop=72&time=night)　｜　[四组近景](https://mingyue2239.github.io/SDUST-3D-Campus/studies.html)
+
+## 下载
+
+| 文件 | 用途 |
+| --- | --- |
+| [SDUST-Offline.zip](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Offline.zip) | 完整解压后打开 `小吃街导览.html` 或 `打开校园漫游.html`。包含立面索引、逐格核对表、实拍资料链接和图书馆、砚湖导览 |
+| [SDUST-Campus.html](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Campus.html) | 单文件校园漫游，约 149.7 MiB，含小吃街和图书馆 |
+| [北门小吃街 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Street.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Street.glb) | 229 台相机，174 处建模位置，Blender 4.4 工程含 36 张内嵌贴图 |
+| [全校 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Campus.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Campus.glb) | 360 台相机，含北门、渭河路和小吃街 |
+| [图书馆 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Library.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Library.glb) | 独立图书馆，沿用 v1.4.0 的 63 个室内视角与 10 个外景视角 |
+| [街区近景 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Studies.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Studies.glb) | 四组独立近景，共 16 个机位 |
+| [实走视频](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Preview.mp4) | 约 1 分 57 秒，1080p，30 帧每秒，无声 |
+| [SHA256SUMS.txt](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SHA256SUMS.txt) | 11 份下载文件的 SHA-256 校验值 |
+
+本项目为非官方三维重建。实景资料来自不同时期，部分尺寸、店面分界和摊位位置按画面估算。请勿用于现实导航或测量。
+
+## v1.7.0 · 北门、地道与小吃街
 
 **[从北门步行到小吃街](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=20)**　｜　**[小吃街昼夜导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)**　｜　[逐格核对](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#review)　｜　[四组近景](https://mingyue2239.github.io/SDUST-3D-Campus/studies.html)　｜　[校园首页](https://mingyue2239.github.io/SDUST-3D-Campus/)
 

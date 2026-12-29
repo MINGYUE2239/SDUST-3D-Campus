@@ -4,7 +4,9 @@
 
 在浏览器里沿中轴步行，从空中俯瞰校园，或走进图书馆的阅览区。手机和慢速网络可先打开导览页，选好出发点再加载 3D 模型。
 
-## v1.7.0 · 从北门穿过地道，走进小吃街
+## 北门小吃街 · 街巷实景复核
+
+[v1.8.0 下载与更新说明](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.8.0)　｜　[实走视频预览](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Preview.mp4)　｜　[原 88 处复核](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#recheck)　｜　[22 处待核立面索引](https://mingyue2239.github.io/SDUST-3D-Campus/pending.html)
 
 **[从北门自动步行到小吃街](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=20)**　｜　**[打开昼夜导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)**　｜　[逐格核对](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#review)　｜　[四处近景](https://mingyue2239.github.io/SDUST-3D-Campus/studies.html)
 
@@ -16,7 +18,7 @@
 | --- | --- | --- |
 | [![地道](media/north-underpass.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=217) | [![沿街转角](media/north-corner.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=221) | [![小吃街夜景](media/north-street-night.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=197&time=night) |
 
-北门周边共有 36 个步行视角、7 个航拍视角和 8 条自动路线。[小吃街导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)可以拖动分界线对照同一位置的昼夜画面。
+北门周边共有 48 个步行视角、7 个航拍视角和 10 条自动路线。[小吃街导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)可以拖动分界线对照同一位置的昼夜画面。
 
 | 校门与主街 | 后巷和公寓 |
 | --- | --- |
@@ -24,8 +26,11 @@
 | [小吃街两侧店铺](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=21) | [八号楼到九号楼](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=25) |
 | [横街到八号楼西墙](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=22) | [后巷穿过连棚](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=26) |
 | [后巷到美食广场](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=23) | [沿公寓北行](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=27) |
+| 从后巷东口到济南大包（`?walk=28`） | 从美食城回到街角（`?walk=29`） |
 
-[逐店核对](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#review)收录 24 个街段的 150 个模型格位。选择「逐格看」，用 `[` 和 `]` 切换。60 处有可辨线索，88 处待核，另有 2 处为转角侧面。格位数不等于实际商户数。[四组近景](https://mingyue2239.github.io/SDUST-3D-Campus/studies.html)可单独行走和旋转查看，其中三处仍待定位。详见[实景依据与建模说明](NORTH-STREET.md)。
+[逐店核对](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#review)收录 31 个街段的 174 个建模位置。选择「逐格看」，用 `[` 和 `]` 切换。原 88 处已逐一复核，48 处能辨认招牌，8 处只能读到局部，6 处只看清外形，4 处校正为通道，22 处仍待核。格位数不等于实际商户数。四组近景中的恰好食光美食城和正新鸡排可对应到街区的 S073 和 S006。详见[实景依据与建模说明](NORTH-STREET.md)。
+
+[![从公寓 B 座看美食城夜景，点击定位入口](media/north-hall.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=236&time=night)
 
 ## v1.4.0 · 图书馆室内漫游
 
@@ -44,16 +49,18 @@
 | [千人报告厅](https://mingyue2239.github.io/SDUST-3D-Campus/?room=auditorium) | [中庭悬梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=stairs) | [山科书院](https://mingyue2239.github.io/SDUST-3D-Campus/?room=academy) | [冥想空间](https://mingyue2239.github.io/SDUST-3D-Campus/?room=quiet) |
 
 - [馆内导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)提供 1 至 8 层的位置图和 63 个室内视角。44 处参照[美丽科大云浏览](https://yyl.sdust.edu.cn/)同名实景制作，可查看照片标记和模型投影，或叠加自己的照片。参见[楼层说明](LIBRARY.md)和[逐区核对记录](LIBRARY-FIELD.md)。
-- [校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)可筛选 228 个步行视角和 54 个航拍视角。可按地名、楼号检索。
+- [校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)可筛选 240 个步行视角和 54 个航拍视角。可按地名、楼号检索。
 - [室外实拍对照](https://mingyue2239.github.io/SDUST-3D-Campus/compare.html)包含 21 组取景和 420 个标记。点击载入实拍后可拖动分界线查看差异。外部照片需联网，也可使用本机图片。
 
 ## 下载与分享
 
-在线漫游分片加载，未压缩约 134 MiB，首次加载需解压模型并编译材质。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
+在线漫游分片加载，首次加载需解压模型并编译材质。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
 
-- [离线漫游包](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.7.0/SDUST-Offline.zip)包含校园漫游、小吃街导览、四组近景、图书馆和砚湖导览。完整解压后打开 `小吃街导览.html` 或 `打开校园漫游.html`。
-- [单文件漫游](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.7.0/SDUST-Campus.html)可下载后双击打开。
-- [全校、图书馆和北门小吃街的 Blender、GLB 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.7.0)附文件校验值。[独立小吃街工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.7.0/SDUST-North-Street.blend)含 193 台相机，贴图已打包。另有[四组独立近景](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.7.0/SDUST-North-Studies.blend)。独立图书馆工程在第 13 帧打开，前 63 帧为室内机位，后 10 帧为室外机位。
+以下是 v1.8.0 的文件。使用本地源码构建本轮街区，参见[构建说明](NORTH-STREET.md#从源文件构建)。
+
+- [离线漫游包](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Offline.zip)包含校园漫游、小吃街导览、22 处待核立面索引、四组近景、图书馆和砚湖导览。完整解压后打开 `小吃街导览.html` 或 `打开校园漫游.html`。
+- [单文件漫游](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Campus.html)可下载后双击打开。
+- [全校、图书馆和北门小吃街的 Blender、GLB 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.8.0)附文件校验值。[独立小吃街工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Street.blend)含 229 台相机和 36 张内嵌贴图。另有[四组独立近景](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Studies.blend)。独立图书馆工程在第 13 帧打开，前 63 帧为室内机位，后 10 帧为室外机位。
 
 ## 砚湖红亭
 
