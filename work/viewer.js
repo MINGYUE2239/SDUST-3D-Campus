@@ -45,11 +45,14 @@ let indoors=null,library,interior,guide,navigatorIn;
 const topDeck=(x,z)=>upperWalk(x,z,p.y-jump);
 const height=(x,z)=>indoors?indoors.y:levelAt(data,x,z,topDeck(x,z));
 function hallCamera(id){
- const q=typeof id==='object'?id:library.plan.spots.find(v=>v.id===id);if(!q)return false;
+ const anchor=typeof id==='object'?id:library.plan.spots.find(v=>v.id===id);if(!anchor)return false;
+ // Use the same visitor and camera position for door animation, mirrors,
+ // level visibility and detailed stills. Keep ordinary tour stops intact.
+ const q=compareWalls?detailFor(anchor.id)||anchor:anchor;
  const next=library.spotAt(q);if(!next)return false;
  closeSheet();closeSettings();stopTour();clearInput();
  indoors=next;mode='walk';selected=-1;flightIndex=-1;walkFov=q.fov;
- if(matchLibrary)indoorPlate=studyFrame?studyViews[q.id]||null:q.plate?{...q.plate,id:q.id}:null;
+ if(matchLibrary)indoorPlate=compareWalls?detailFrame(q.id,library.plan.levels):studyFrame?studyViews[q.id]||null:q.plate?{...q.plate,id:q.id}:null;
  walkingEase=jump=vy=overviewLens=airLens=0;
  Object.assign(p,{x:q.x,y:next.y+1.77,z:q.z-433,yaw:q.yaw,pitch:q.pitch});
  updateUI();lastMap=-1e5;need=true;
@@ -297,10 +300,12 @@ const track=location.hash==='#profile'?(window.campusStats={frames:0}):null;
 const proof=track&&location.search==='?reproject';
 // Explicit photo checks only. Normal interactive views retain the walking lens.
 import {studyViews} from './hall-study-views.js';
+import {detailFor,detailFrame} from './hall-details.js';
 import {cameras as lakePoses,lakePhotos} from './yan-lens.js';
 const matchYan=track&&new URLSearchParams(location.search).has('yanStudy');
 const matchLibrary=track&&new URLSearchParams(location.search).has('libraryPlate');
 const studyFrame=matchLibrary&&new URLSearchParams(location.search).has('structure');
+const compareWalls=matchLibrary&&new URLSearchParams(location.search).has('walls');
 let indoorPlate=null;
 const settings=$('weatherPanel');
 const timeString=()=>[Math.floor(env.minutes/60),Math.floor(env.minutes)%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -928,7 +933,8 @@ async function startScene(){
  const placeId=viewParam('place',data.places.length),shotId=viewParam('flight',views.length),journeyId=viewParam('walk',journeys.length);
  if(params.get('time')==='evening'){env.minutes=1080;lighting()}
  if(params.get('time')==='night'){env.minutes=1190;lighting()}
- if(params.has('room')&&hallCamera(params.get('room'))){}
+ const detail=params.get('detail')==='1'&&detailFor(params.get('room'));
+ if(params.has('room')&&hallCamera(detail||params.get('room'))){}
  else if(shopId>=0)jumpStore(shopId,knownDoors);
  else if(bayId>=0)jumpStore(bayId,bayViews);
  else if(placeId>=0)go(placeId);

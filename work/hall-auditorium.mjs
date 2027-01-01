@@ -6,7 +6,7 @@ import {PI,H,sides,room,frame,box,solid,block,plane,quad,pipe,face,cylinder,inst
   soffit,marble,boards,print,label,lamp,tally} from './hall-kit.mjs';
 import {beam,glassWall,pier,ceiling} from './hall-shell.mjs';
 import {rounded,shrub,vestibuleDoors} from './hall-furniture.mjs';
-import {auditorium as T,rowZ,rowBase,edgeAt,crossover} from './hall-section.js';
+import {eastWell,auditorium as T,rowZ,rowBase,edgeAt,crossover} from './hall-section.js';
 import {art} from './hall-prints.mjs';
 const W=T.w*.5,warm='#ad7146',dark='#74351f',blackout='#201e22',brass='#c69b67',height=10.239;
 const {sin,cos,abs}=Math;
@@ -99,10 +99,11 @@ function foyer(){
         box(x,3.328,z-.149,.499,.163,.043,'#589478');
         label('出口',x,3.329,z-.177,.448,.159,PI,'#568e72',white);
       }
-      if(k>0)beam(6.48,z,10.64,z,9.521,cream,.305,marble);
-      else beam(-6.11,z,-7.483,z,9.521,cream,.312,marble);
+      if(k>0)beam(6.48,z,.458-eastWell.header,z,9.719,cream,.305,marble);
+      else beam(-6.11,z,.458-T.entry,z,9.719,cream,.312,marble);
     }
-    for(let x of [0,6.643])pier(x,z,9.679,x?1.211:1.506,.911);
+    for(let x of [0,6.643])pier(x,z,9.719,x?1.211:1.506,.911);
+    box(.113,9.61,z,13.515,.217,.397,cream,marble);
     for(let k of sides){
       box(k*.177,2.018,z-.479,.239,.118,.037,white);
       box(k*.179,.371,z-.483,.241,.118,.011,'#50ab85',lamp);
@@ -112,45 +113,42 @@ function foyer(){
     block(-.768,z-.425,.351,.328);
     zone('阶梯报告厅门厅',.131,.281,10.297,8.131);mark('报告厅门厅',.149,2.861);
     spot('foyer','阶梯报告厅门厅',-1.712,-2.134,PI,.042,'rptSETQTc',88);
-    spot('eaststair','东厅木阶梯',-.633,-2.865,0,.151,'',78)
+    spot('eaststair','东厅木阶梯',.458-5.47,.648,-.482,.176,'',84)
   });
   frame(T.x,0,0,()=>{
-    // Recess the east side entrance behind the glazed bay. The old
-    // straight auditorium wall cut through the last two panes.
-    const front=4.442;
+    const front=T.entry;
+    // The open leaves face the tall foyer and the west bypass. Their
+    // short timber entrance passages meet the original downstage aisles.
+    function doorway(x,t,turn){
+      frame(x,t,turn,()=>{
+        const z=0;
+        box(0,6.112,z,2.372,6.88,.381,cream,marble);
+        box(0,2.592,z,2.423,.242,.377,dark,wood);
+        for(let s of sides){
+          const u=s*1.099;
+          solid(u,1.298,z,.123,2.599,.369,dark,wood);
+          // A pair of open doors, with kickplates and pull handles.
+          const v=u-s*.118;
+          solid(v,1.218,z+.655,.09,2.426,1.004,'#905328',wood);
+          box(v,1.775,z+.643,.109,.704,.28,'#3c2929',metal);
+          box(v,.124,z+.643,.11,.152,.951,steel,metal);
+          box(v-s*.101,1.201,z+1.035,.035,.471,.041,brass,metal);
+        }
+        label('报 告 厅',0,2.939,z-.222,1.093,.299,PI,dark,'#fbda9b');
+        box(0,2.951,z-.207,1.167,.378,.026,brass,metal);
+      })
+    }
+    doorway(T.east,front,0);
+    doorway(-W,T.west,H);
+    beam(-W,front,T.east-1.157,front,9.702,cream,.305,marble);
+    beam(T.east+1.157,front,W,front,9.702,cream,.304,marble);
     for(const k of sides){
-      const z=k>0?7.93:front;
-      if(k>0){
-        beam(.012,front,9.528,front,9.521,cream,.305,marble);
-        beam(9.528,front,9.528,z,9.521,cream,.229,marble);
-        beam(9.528,z,10.64,z,9.521,cream,.305,marble)
-      }else beam(k*.012,z,k*10.64,z,9.521,cream,.305,marble);
-      beam(k*12.982,z,k*W,z,9.521,cream,.304,marble);
-      box(k*11.823,6.112,z,2.372,6.88,.381,cream,marble);
-      box(k*11.823,2.592,z,2.423,.242,.377,dark,wood);
-      for(let s of sides){
-        const u=k*11.811+s*1.099;
-        solid(u,1.298,z,.123,2.599,.369,dark,wood);
-        // A pair of open doors, with kickplates and pull handles.
-        const v=u-s*.118;
-        solid(v,1.218,z+.655,.09,2.426,1.004,'#905328',wood);
-        box(v,1.775,z+.643,.109,.704,.28,'#3c2929',metal);
-        box(v,.124,z+.643,.11,.152,.951,steel,metal);
-        box(v-s*.101,1.201,z+1.035,.035,.471,.041,brass,metal);
-      }
-      label('报 告 厅',k*11.821,2.939,z-.222,1.093,.299,PI,dark,'#fbda9b');
-      box(k*11.814,2.951,z-.207,1.167,.378,.026,brass,metal);
       for(let j of [0,1]){
         box(k*7.545,2.122-j*1.781,front-.181,.36,.137,.052,j?'#56a78f':'#fbfafa',j?lamp:flat)
       }
-      box(k*4.05,1.997,5.22,7.701,3.983,.159,'#caaf8c',marble);
-      box(k*4.05,7.153,5.227,7.701,6.306,.123,'#744d41',wood);
     }
-    // The glazed east doors and timber flight are opposite one another.
-    // Two independent openings in the south wall lead to the auditorium.
-    block(-.388,4.817,19.783,1.037);
-    beam(-13.812,-4.616,5.11,-4.616,9.56,cream,.181,marble);
-    // Reception doors face the transverse corridor, not the timber steps.
+    block(-1.055,(front+T.front)/2,17.202,T.front-front);
+    zone('报告厅东入口',9.128,7.589,8.292,6.965)
   })
 }
 function stage(){
@@ -177,10 +175,13 @@ function stage(){
       box(x,y,T.apron-dz*.5,p+.008,.029,dz+.021,'#d49661',wood);
     }
     solid(s*(start+.762),4.499,T.apron-dz-.176,1.521,8.99,.352,warm,wood);
-    solid(s*(start+.799),4.497,(T.front+T.apron-dz-.349)*.5,1.598,8.99,d-dz-.349,warm,wood);
+    const returnStart=s>0?T.front+1.728:T.front;
+    const returnEnd=T.apron-dz-.349;
+    solid(s*(start+.799),4.497,(returnStart+returnEnd)*.5,1.598,8.99,returnEnd-returnStart,warm,wood);
+    if(s>0)beam(start,T.front,start,returnStart,8.99,warm,.107,wood);
     for(let j=0;j<3;j++)box(s*(start+.746),2.355+j*2.874,T.apron-dz+.007,1.438,2.853,.031,'#996239',wood);
     box(s*(start+.428),3.354,T.apron-dz+.029,.919,1.77,.054,'#8f5833',textile);
-    for(let [x,y,z] of [[s*7.105,h+1.284,10.073],[s*3.617,h+.166,11.115]]){
+    for(let [x,y,z] of [[s*7.105,h+1.284,T.apron-1.577],[s*3.617,h+.166,T.apron-.535]]){
       const main=abs(x)>5;
       const w=main?.513:.681,r=main?2.565:.342,l=main?.633:.466;
       solid(x,y,z,w,r,l,blackout);
@@ -189,30 +190,30 @@ function stage(){
     }
     for(let i=0;i<2;i++){
       const x=s*(4.263+i*.419);
-      pipe([x,8.093,10.623],[x,9.761,10.623],.018,iron);
+      pipe([x,8.093,T.apron-1.027],[x,9.761,T.apron-1.027],.018,iron);
     }
   }
   // Main LED wall, full-width valance, dark green legs and side masking.
-  box(0,4.319,5.763,12.051,6.377,.368,blackout);
-  print('audience',0,4.337,5.957,11.731,6.073,0,white,lamp);
-  block(0,5.827,12.228,.391);
-  box(0,1.119,6.11,12.221,.243,.443,'#614b49',textile);
-  block(0,6.182,12.246,.322);
-  box(0,8.965,10.153,17.987,2.531,.537,warm,wood);
-  box(0,8.721,10.435,16.011,.923,.076,blackout);
-  label('山 东 科 技 大 学   ·   图 书 信 息 中 心',0,8.708,10.488,12.884,.59,0,'#181616','#ed6742');
-  box(0,7.573,9.951,15.211,.463,.299,'#142822',textile);
-  for(let j=-75;j<=75;j++)box(j*.098,7.584,10.129,.048,.409,.071,j%2?'#214036':'#123128',textile);
+  box(0,4.319,T.front+.401,12.051,6.377,.368,blackout);
+  print('audience',0,4.337,T.front+.595,11.731,6.073,0,white,lamp);
+  block(0,T.front+.465,12.228,.391);
+  box(0,1.119,T.front+.748,12.221,.243,.443,'#614b49',textile);
+  block(0,T.front+.82,12.246,.322);
+  box(0,8.965,T.apron-1.497,17.987,2.531,.537,warm,wood);
+  box(0,8.721,T.apron-1.215,16.011,.923,.076,blackout);
+  label('山 东 科 技 大 学   ·   图 书 信 息 中 心',0,8.708,T.apron-1.162,12.884,.59,0,'#181616','#ed6742');
+  box(0,7.573,T.apron-1.699,15.211,.463,.299,'#142822',textile);
+  for(let j=-75;j<=75;j++)box(j*.098,7.584,T.apron-1.521,.048,.409,.071,j%2?'#214036':'#123128',textile);
   for(let s of sides)for(let j=0;j<4;j++){
-    const x=s*(6.054+.368*j),z=6.851+.871*j,w=.523;
-    block(x,z,w,1.169);
+    const x=s*(6.054+.368*j),z=T.front+.739+(d-2.636)*j/3,w=.523;
+    block(x,z,w,.951);
     for(let k=0;k<18;k++){
       const p=j===3?'#5f0c21':'#163329',sh=j===3?'#300916':'#101b18';
       const u=x+s*w*((k%9)/8-.5),v=z+Math.floor(k/9)*.475-.259+sin(k*2.847)*.093;
       cylinder(u,4.199+.048*cos(k*2.12),v,.097,6.294,k%3?p:sh,8,textile,.115)
     }
   }
-  frame(-5.081,9.571,0,()=>{
+  frame(-5.081,T.apron-2.079,0,()=>{
     rounded(0,h+.046,0,.696,.09,.493,.056,steel,metal);
     block(0,0,.728,.519);
     box(0,h+.557,0,.423,1.005,.313,dark,wood);
@@ -223,9 +224,9 @@ function stage(){
     pipe([-.221,h+1.371,.083],[-.062,h+1.431,.008],.009,black);
     pipe([-.105,h+1.417,.022],[-.034,h+1.442,-.002],.022,blackout)
   });
-  for(let x of [-3.218,-1.572,0,1.572,3.218])box(x,h+.009,9.645,.331,.008,.15,'#62493e',metal);
+  for(let x of [-3.218,-1.572,0,1.572,3.218])box(x,h+.009,T.apron-2.005,.331,.008,.15,'#62493e',metal);
   for(let j=0;j<2;j++){
-    const z=7.273+j*4.392;
+    const z=j?T.apron+.015:T.front+1.15;
     pipe([-7.992,7.18+j*2.319,z],[7.992,7.18+j*2.319,z],.047,black);
     for(let i=-6;i<=6;i++){
       const x=i*1.127,y=7.164+j*2.319;
@@ -305,20 +306,27 @@ function auditorium(){
   // Dark lower wall and the vertical acoustic panels on either side.
   for(let s of sides){
     const u=s*W;
-    beam(u,s>0?7.939:T.front,u,T.back,height,warm,.142,wood);
+    const lead=T.west+1.171;
+    if(s<0){
+      beam(u,T.entry,u,T.west-1.171,height,warm,.142,wood);
+      beam(u,lead,u,T.back,height,warm,.142,wood)
+    }else beam(u,T.entry,u,T.back,height,warm,.142,wood);
+    const bay=(T.back-lead)/9;
     for(let j=0;j<10;j++){
-      const z=6.847+j*3.097,cut=s>0&&j===0?2.63:0;
-      box(u-s*.11,5.093,z+cut*.5,.147,10.191,3.096-cut,j<3?'#af7853':'#cfb493',wood);
+      if(!j&&s<0)continue;
+      const z=j?lead+(j-.5)*bay:(T.entry+lead)/2;
+      const len=j?bay:lead-T.entry;
+      box(u-s*.11,5.093,z,.147,10.191,len-.002,j<3?'#af7853':'#cfb493',wood);
       if(j>=3){
-        for(let k=0;k<12;k++)box(u-s*.191,1.04+.683*k,z,.019,.674,3.069,'#d5b792',textile);
-        box(u-s*.232,6.954,z,.087,1.513,3.074,'#e4c39d',wood);
-        box(u-s*.282,6.118,z,.07,.151,3.085,'#b6916b',wood);
-        box(u-s*.354,8.817,z,.238,.243,3.105,'#aa8b69',wood);
-        for(let n=0;n<19;n++)box(u-s*.281,6.315+.067*n,z,.015,.008,3.064,'#bda082');
+        for(let k=0;k<12;k++)box(u-s*.191,1.04+.683*k,z,.019,.674,bay-.028,'#d5b792',textile);
+        box(u-s*.232,6.954,z,.087,1.513,bay-.023,'#e4c39d',wood);
+        box(u-s*.282,6.118,z,.07,.151,bay-.012,'#b6916b',wood);
+        box(u-s*.354,8.817,z,.238,.243,bay+.008,'#aa8b69',wood);
+        for(let n=0;n<19;n++)box(u-s*.281,6.315+.067*n,z,.015,.008,bay-.033,'#bda082');
       }
     }
-    for(let v of [17.003,21.978,30.796,35.272]){
-      box(u-s*.396,4.857,v,.538,9.702,.892,v===21.978?'#e2ba91':'#ac714c',wood);
+    for(let v of [rowZ(3)+.214,rowZ(9)+.215,rowZ(17)+.151,35.272]){
+      box(u-s*.396,4.857,v,.538,9.702,.892,v===rowZ(9)+.215?'#e2ba91':'#ac714c',wood);
       for(let k of sides)box(u-s*.672,5.298,v+k*.426,.024,7.507,.062,'#8e5e3e');
       box(u-s*.386,9.14,v,.725,.194,.961,'#d3ad89',wood);
       box(u-s*.521,9.034,v,.358,.081,.652,'#ffe9ce',lamp)
@@ -330,9 +338,9 @@ function auditorium(){
       box(u-s*.316,floor+1.072,exit+.066*k,.041,.281,.035,steel,metal);
     }
     box(u-s*.238,floor+2.751,exit,.084,.191,.582,'#58a081',lamp);
-    box(u-s*.234,4.055,20.98,.139,.93,.682,'#854422',wood);
-    print('fire-case',u-s*.311,4.055,20.98,.636,.859,-s*H);
-    frame(s*(W-1.183),14.25,-s*H+s*.623,()=>{
+    box(u-s*.234,4.055,rowZ(8),.139,.93,.682,'#854422',wood);
+    print('fire-case',u-s*.311,4.055,rowZ(8),.636,.859,-s*H);
+    frame(s*(W-1.183),T.start+.186,-s*H+s*.623,()=>{
       box(0,5.932,0,3.702,2.12,.183,blackout);
       print('audience',0,5.932,.099,3.552,1.981,0,white,lamp);
       for(let j of [-1,1])pipe([0,5.935,-.109],[j*.52,5.935,-1.928],.03,blackout);
@@ -345,7 +353,7 @@ function auditorium(){
     pipe([s*11.595-.371,rowBase(11)+.92,crossover-.832],[s*11.595+.371,rowBase(11)+.92,crossover-.832],.036,dark,wood);
     for(let i=0;i<6;i++){
       const u=8.593*s;
-      instance('speaker',u,9.481-i*.279,11.686+i*.057,0,()=>{
+      instance('speaker',u,9.481-i*.279,T.apron+.036+i*.057,0,()=>{
         box(0,0,0,.593,.266,.478,blackout);
         quad(0,0,.241,.582,.239,'#28282a',textile)
       })
@@ -357,7 +365,7 @@ function auditorium(){
 // edge along each bay, with narrow horizontal slots between acoustic sails.
 // See the oblique and stage views on the school's 2398 and 2529 pages.
 function fanCeiling(){
-  const divisions=48,edge=[5.22,10.95,14.71,18.53,22.38,26.29,30.441,36.517];
+  const divisions=48,edge=[T.entry,T.apron-.671,T.start+.572,rowZ(5),rowZ(10),rowZ(14),rowZ(18)+.576,T.back+.241];
   const sag=[0,.75,1.532,1.851,1.703,1.493,1.302,0];
   const y0=[10.028,9.726,9.352,9.21,9.228,9.267,9.358];
   const bound=(i,t)=>edge[i]+sag[i]*(1-t*t);
@@ -442,7 +450,7 @@ function backWall(){
   }
 }
 function timberLip(){
-  const z=13.302,w=9.992;
+  const z=T.start-.699,w=9.992;
   const p=(j,y,d)=>[j*w*.125,y,z-.016*j*j+d];
   for(let k=-4;k<4;k++){
     for(let d of [-.148,.163])face([p(k,0,d),p(k+1,0,d),p(k+1,1.014,d),p(k,1.014,d)],k%2?'#8b351c':'#983d22',wood);
@@ -461,11 +469,12 @@ export function lectureHall(){
   fittings();foyer();
   room(1,'千人报告厅');
   frame(T.x,0,0,()=>{
-    beam(-9.634,T.front,9.634,T.front,height,'#a56746',.193,wood);
+    beam(-9.634,T.front,T.stairStart,T.front,height,'#a56746',.193,wood);
     for(let s of sides){
-      beam(s*9.634,T.front,s*9.634,10.376,8.999,warm,.144,wood);
-      box(s*11.594,6.475,s>0?8.094:T.front,4.014,7.851,.247,warm,wood);
-      const zp=11.887;
+      beam(s*9.634,s>0?T.front+1.673:T.front,s*9.634,T.apron-1.274,8.999,warm,.144,wood);
+      box(s*11.594,6.475,T.front,4.014,7.851,.247,warm,wood);
+      if(s>0)box(8.566,6.475,T.front,2.118,7.851,.247,warm,wood);
+      const zp=T.apron+.237;
       const u=11.675,b=.887,edge=9.917;
       // Recessed side entrances with wall returns and a lintel. The first
       // riser sits forward of these doors rather than on their swing.
@@ -484,15 +493,16 @@ export function lectureHall(){
       box(s*u,2.683,zp+.164,.442,.174,.047,'#709d79',lamp);
       box(s*u,2.687,zp+.193,.241,.042,.007,'#deeadb',lamp);
       // Close the stage return without obstructing the landing at each step.
-      beam(s*8.993,10.274,s*10.053,10.274,height,warm,.183,wood);
-      box(s*8.229,9.572,9.742,1.587,1.294,1.157,warm,wood);
+      beam(s*8.993,T.apron-1.376,s*10.053,T.apron-1.376,height,warm,.183,wood);
+      beam(s*9.949,T.apron-1.376,s*9.949,zp,height,warm,.187,wood);
+      box(s*8.229,9.572,T.apron-1.908,1.587,1.294,1.157,warm,wood);
       box(s*9.461,6.467,zp-.46,.956,7.768,.193,warm,wood);
       box(s*9.58,9.711,zp-1.027,.571,1.079,1.143,warm,wood);
     }
     stage();auditorium();
-    zone('千人报告厅',0,20.798,T.w,30.944);mark('千人报告厅',.296,19.561);
+    zone('千人报告厅',0,(T.front+T.back)/2,T.w,T.back-T.front);mark('千人报告厅',.296,rowZ(6));
     spot('auditorium','千人报告厅',.012,crossover+.274,0,.021,'',65);
-    spot('rostrum','报告厅舞台',-.042,8.073,PI,-.013,'',67);
+    spot('rostrum','报告厅舞台',-.042,T.front+1.814,PI,-.013,'',67);
     spot('audrear','报告厅后排',5.848,35.728,-.231,-.119,'',44);
   })
 }

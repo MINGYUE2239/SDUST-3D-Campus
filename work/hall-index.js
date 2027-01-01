@@ -34,7 +34,7 @@ function roomIndex(){
      ctx.fillStyle='#465f53';ctx.fillText(text,0,0);
      ctx.restore()
    }
-   if(active.f===2)voidBay(41,5.36,68.94,36.78,'报告厅上空');
+   if(active.f===2)voidBay(41,11.18,68.94,36.78,'报告厅上空');
    if(active.f>=3&&active.f<=7)voidBay(-16.45,-10.6,16.45,7.6,'中庭挑空');
    if(active.f===8){voidBay(-16.45,-10.6,-8.6,7.6,'中庭');voidBay(8.6,-10.6,16.45,7.6,'中庭')}
    for(const b of geometry.blocks){

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {westWell,westService} from './hall-section.js';
+import {westWell,westService,eastWell,auditorium,crossover} from './hall-section.js';
 // Baked parts are in the campus frame. Use a light field inside the building
 // so a shadow map fitted to the mountains cannot turn the lobby pitch black.
 const vs=`
@@ -59,7 +59,7 @@ void main(){
     col*=texture2D(image,st).rgb;
   #endif
   float y=q.y-((q.y<5.97)?.6:(q.y<11.97)?6.:12.+5.*floor((q.y+.032-12.)/5.));
-  bool hall=q.x>41.26&&q.x<68.61&&q.z>(q.x>64.45?7.96:5.31)&&q.z<36.425&&q.y<11.53;
+  bool hall=q.x>41.26&&q.x<68.61&&q.z>${auditorium.entry}&&q.z<36.425&&q.y<11.53;
   if(hall)y=q.y-.60;
   float above=clamp(y*.281,0.,1.);
   float border=max(abs(local.x)/16.45,abs(local.z)/9.10);
@@ -331,9 +331,9 @@ void main(){
   if(hall){
     // Wall washers and pools of warmer light downstage.
     float ax=abs(q.x-54.93);
-    float row=clamp((q.z-14.064-smoothstep(23.49,25.54,q.z)*1.184)/.857,0.,23.);
-    base=q.z<11.65&&ax<7.51?1.592:.60+floor(row+.5)*.15;
-    float depthFromStage=(q.z-10.15)/5.8;
+    float row=clamp((q.z-${auditorium.start}-smoothstep(${(crossover-.958).toFixed(3)},${(crossover+.958).toFixed(3)},q.z)*${auditorium.cross})/${auditorium.pitch},0.,23.);
+    base=q.z<${auditorium.apron}&&ax<${auditorium.stairStart}?1.592:.60+floor(row+.5)*.15;
+    float depthFromStage=(q.z-${(auditorium.apron-1.5).toFixed(3)})/4.8;
     float key=exp(-depthFromStage*depthFromStage)*exp(-ax*.045);
     float wash=.18*pow(.5+.5*cos(q.z*1.927),7.)*smoothstep(3.,8.,y);
     float scallop=.103*pow(.5+.5*cos(ax*2.911),4.)*smoothstep(3.,9.,y);
@@ -347,13 +347,13 @@ void main(){
       if(q.z>15.&&abs(n.x)>.891&&ax>12.6)shade+=.108;
       if(kind==6.)shade+=.112+smoothstep(.63,.933,cos(ax*.988))*.452;
       shade-=.167*exp(-max(0.,(13.67-ax))*2.37)*exp(-max(0.,q.y-base)*1.48);
-      if(q.z>13.4&&q.y<base+1.23){
+      if(q.z>${(auditorium.start-.66).toFixed(3)}&&q.y<base+1.23){
         float cushioning=clamp(q.y-base,0.,1.);
         shade+=.16*(cushioning-.57);
         spec+=vec3(.074,.032,.012)*max(dot(n,v),.0)*pow(cushioning,6.);
       }
       col*=vec3(1.046,.978,.934);
-      col+=vec3(.083,.014,.013)*exp(-length(vec2(.44*ax,.19*(q.z-5.36))));
+      col+=vec3(.083,.014,.013)*exp(-length(vec2(.44*ax,.19*(q.z-${auditorium.front}))));
     }
   }
   if(q.y>base-.06&&q.y<base+1.14){
@@ -369,7 +369,7 @@ void main(){
     float ax=abs(q.x);
     float lum=.92+.08*day;
     float first=1.-smoothstep(4.22,6.,q.y);
-    float east=smoothstep(39.,43.,q.x)*(1.-smoothstep(3.9,5.24,q.z));
+    float east=smoothstep(39.,43.,q.x)*(1.-smoothstep(10.81,11.29,q.z));
     float west=(1.-smoothstep(-56.,-47.,q.x))*(1.-smoothstep(6.5,11.7,abs(q.z-7.23)));
     float gate=1.-smoothstep(-65.,-61.3,q.x);
     lum*=1.+.182*east*first+(.168-.192*gate)*west*(1.-smoothstep(6.,10.3,q.y));
@@ -498,7 +498,7 @@ function pools(plan,f){
   if(f===2||f===8)for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)add(i*5.85,j*5.842-1.5,7.86,131);
   if(f===1)for(let j=0;j<5;j++){
     add(-64+j*4.37,westWell.center,6.5,132);
-    add(64-j*4.37,-1.105,5.87,107)
+    add(64-j*4.37,eastWell.center,8.77,107)
   }
   if(f===2){
     // Luminous plinth under the desk and the twelve north-wall lightboxes.

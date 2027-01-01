@@ -1,7 +1,7 @@
 // Pure, shared walk controller. The campus navigation graph keeps its old
 // outdoor footprint; a pedestrian may enter a different layer only at a door.
 // Input coordinates here are library-local, in metres.
-import {auditoriumFloor,westWell,eastWell,stairX,span} from './hall-section.js';
+import {auditoriumFloor,westWell,eastWell,stairX,span,sideSill} from './hall-section.js';
 const {min,max,abs,floor,hypot}=Math;
 const inRect=(x,z,a,r=0)=>x>=a[0]-r&&x<=a[2]+r&&z>=a[1]-r&&z<=a[3]+r;
 export const hallDoors=[
@@ -33,8 +33,10 @@ export function walkHall(plan){
   function elevation(f,x,z){
     if(f===1){
       if(abs(x)<2&&z< -34.39)return min(1.08,1.08+(z+40.16)*.396);
-      if(abs(x)>70.54)return 1.26;
-      if(x>41&&z>5.24)return levels[1]+auditoriumFloor(x,z)
+      if(abs(x)>=sideSill.outside)return levels[1]+sideSill.rise;
+      if(abs(x)>sideSill.inside&&abs(z-sideSill.z)<sideSill.width/2)
+        return levels[1]+sideSill.rise*(abs(x)-sideSill.inside)/(sideSill.outside-sideSill.inside);
+      if(x>41&&z>eastWell.south)return levels[1]+auditoriumFloor(x,z)
     }
     return levels[f]
   }
@@ -56,7 +58,7 @@ export function walkHall(plan){
     if(!footprint(f,x,z)||abs(elevation(f,x,z)-y)>.285)return false;
     // Projecting onto the first-floor slab must not create a side entrance
     // halfway up a step or across a handrail.
-    return !(f===1&&((x>westWell.start&&x<westWell.end&&abs(z-westWell.center)<4)||(x>eastWell.end&&x<eastWell.start&&abs(z-eastWell.center)<4)))
+    return !(f===1&&((x>westWell.start&&x<westWell.end&&abs(z-westWell.center)<4)||(x>eastWell.end&&x<eastWell.start&&abs(z-eastWell.center)<eastWell.half)))
   }
   function test(f,x,z,y=levels[f],radius=.235,tag=null){
     if(!F[f])return null;

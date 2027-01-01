@@ -50,13 +50,35 @@ writeFileSync(local('outputs/站点分片检查.json'),JSON.stringify({offline:d
 console.log('GitHub Pages: docs/index.html',log);
 // Keep the local filenames in the deliverable. Resolve the equivalent
 // relative destinations in the static site without changing the viewer.
-for(const [source,output] of [['实拍对照.html','compare.html'],['校园图册.html','catalog.html'],['图书馆导览.html','library.html'],['砚湖导览.html','lake.html'],['小吃街导览.html','market.html'],['北门实景补录.html','studies.html']]){
+for(const [source,output] of [['实拍对照.html','compare.html'],['校园图册.html','catalog.html'],['图书馆导览.html','library.html'],['图书馆墙体对照.html','library-walls.html'],['砚湖导览.html','lake.html'],['小吃街导览.html','market.html'],['北门实景补录.html','studies.html']]){
  const file=local('outputs/'+source);
  if(!existsSync(file))continue;
- const html=readFileSync(file,'utf8').replaceAll('打开校园漫游.html','index.html').replaceAll('实拍对照.html','compare.html')
+ let html=readFileSync(file,'utf8').replaceAll('打开校园漫游.html','index.html').replaceAll('实拍对照.html','compare.html')
    .replaceAll('校园图册.html','catalog.html').replaceAll('图书馆导览.html','library.html').replaceAll('砚湖导览.html','lake.html')
    .replaceAll('北门小吃街漫游.html','index.html').replaceAll('小吃街导览.html','market.html')
-   .replaceAll('北门实景补录.html','studies.html');
+   .replaceAll('北门实景补录.html','studies.html').replaceAll('图书馆墙体对照.html','library-walls.html');
+ if(output==='library-walls.html'){
+   // Keep the tiny list thumbnails inline. Load just the selected pair of
+   // renders, sections or floor plans. Offline HTML still embeds every image.
+   mkdirSync(local('docs/walls/'),{recursive:true});
+   const ids=new Map();
+   html=html.replace(/data:image\/(jpeg|png);base64,([a-zA-Z0-9+/=]+)/g,(url,type,data)=>{
+     const raw=Buffer.from(data,'base64');
+     const width=type==='png'?raw.readUInt32BE(16):0;
+     if(type==='jpeg'&&raw.length<18000)return url;
+     const hash=digest(raw);
+     if(!ids.has(hash)){
+       const path='walls/'+String(ids.size+1).padStart(3,'0')+(type==='jpeg'?'.jpg':'.png');
+       assert(type==='jpeg'||width>=1280);
+       writeFileSync(local('docs/'+path),raw);
+       assert.equal(digest(readFileSync(local('docs/'+path))),hash);
+       ids.set(hash,path+'?v='+hash.slice(0,16));
+     }
+     return ids.get(hash);
+   });
+   assert(ids.size>0&&Buffer.byteLength(html)<1024*1024);
+   console.log('Wall comparisons:',ids.size,'external images,',Buffer.byteLength(html),'bytes in initial page');
+ }
  writeFileSync(local('docs/'+output),html);
  console.log('GitHub Pages: docs/'+output)
 }

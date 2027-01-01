@@ -49,6 +49,8 @@ npm.cmd run pages
 - `library:glb` 直接提取校园 GLB 里的图书馆外观、前庭、楼层、家具和 73 台相机。保留原始网格，根节点平移到馆内局部基准。`test:glb` 用 glTF Validator 校验两份 GLB，报告中包含文件的 SHA-256 摘要。
 - `test:hall` 检查入口净空、地面、楼梯、路径和馆内遮挡。逐区检查基于实际网格，沿路线核对头顶、脚下与两侧肩宽。东西两处玻璃门按漫游中的开合角度测试。`test:hall-web` 用离线浏览器检查进出馆、导航和手机布局。参见[馆内操作与精度说明](LIBRARY.md)。
 - `hall:shots` 使用实际浏览器导出 63 个漫游截图、44 个 4∶3 取景和 5 个构造视角，分别保存在 `outputs/hall-shots` 、`outputs/hall-aligned` 和 `outputs/hall-structure`。`hall:gallery` 将模型截图与核对点编入 `图书馆导览.html`。`test:gallery` 检查链接、各组投影、离线对照与不同宽度的屏幕布局。
+- `hall:walls` 生成 31 组室内定点画面、局部切面和 8 层总图。两版应在不同的构建目录中，用同一份 `hall-details.js`、`capture-hall.mjs --walls`、`hall-slices.mjs` 和同一套网页相机逻辑拍摄。参见[前后对照](LIBRARY-WALLS.md)。
+- 将 `BEFORE_DIR` 设为上一版的 `outputs/hall-walls` 绝对路径，在当前版依次执行 `npm.cmd run hall:wallbook`、`npm.cmd run test:wallbook`、`npm.cmd run hall:gallery` 和 `npm.cmd run pages`。生成的离线对照页内嵌全部画面，网页 `docs/library-walls.html` 从 `docs/walls` 按需载入配图。网站测试可在 PowerShell 中设置 `$env:BOOK_DIR='../docs'` 后运行 `node check-wallbook.mjs --pages`。只构建当前版时可跳过前后对照。
 - `compare` 导出各机位的模型图和对照页。`catalog` 使用 `test:atlas` 和 `test:sites` 的浏览器截图生成图册。全量截图耗时较长，请等待命令运行结束。
 - `test:yan` 核对砚湖红亭、汀步和湖岸路线。`yan:shots` 输出 5 组模型取景。`yan:gallery` 生成导览，`test:yan-gallery` 检查链接、屏幕布局并自动走入亭内。见[砚湖说明](YAN-LAKE.md)。
 - `pages` 把漫游数据按最多 24 MiB 的有效载荷分片到 `docs/assets`，逐段回读并比对摘要，在 `docs/index.html` 引用这些相对路径。已有图册、对照页、图书馆、砚湖、小吃街导览和近景补录会转换成 `docs/catalog.html`、`docs/compare.html`、`docs/library.html`、`docs/lake.html`、`docs/market.html`、`docs/studies.html`。发布时保留整个 `docs` 目录。若模型有修改，应先重新生成各项截图和网页。

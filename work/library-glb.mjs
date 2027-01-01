@@ -82,7 +82,9 @@ for(const i of find('绿化与设施').children){
 }
 assert.equal(furniture,plan.fittings.length);
 for(const i of roots.filter(i=>{
- const n=g.nodes[i];return n.camera!=null&&(n.extras?.room||n.name.includes('图书'))
+ // Match the subject of the shot. The north underpass also has a
+ // lightbox named after the library and is not an exterior view.
+ const n=g.nodes[i];return n.camera!=null&&(n.extras?.room||/(?:^|·\s*)图书(?:馆|信息中心)/.test(n.name))
 }).sort((i,j)=>{
  const score=n=>n.extras?.room==='atrium'?0:n.extras?.room?1:2;
  return score(g.nodes[i])-score(g.nodes[j])

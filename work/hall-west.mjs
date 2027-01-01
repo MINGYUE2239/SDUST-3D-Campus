@@ -119,8 +119,11 @@ export function halfFoot(x,z,a=0,w=.696){
 // Local to the west stair axis.
 export function stairReturn(start){
   const h=clear(1);
-  beam(-68.855,4.132,-59.464,4.132,h,'#e9dfcf',.249,marble);
-  for(let i=0;i<6;i++){
+  // The corridor beside the stair starts between the fire cabinet
+  // and the directory pier (ground-floor stations 44 to 43).
+  beam(-68.855,4.132,-61.846,4.132,h,'#e9dfcf',.249,marble);
+  beam(-61.846,4.132,-60.451,4.132,h-2.747,'#e9dfcf',.249,marble,2.747);
+  for(let i=0;i<5;i++){
     const x=-68.741+1.589*i;
     box(x,h/2,4.004,.009,h,.011,'#b3a38d',marble);
   }
@@ -132,9 +135,9 @@ export function stairReturn(start){
   }
   // The ground-floor plan faces the steps obliquely; a separate panel
   // occupies the rightmost part of the pier.
-  pier(-60.263,4.759,h,1.609,1.483);
+  pier(-59.974,4.759,h,.954,1.483);
   mapBoard(1,-59.909,3.946,PI,false,true);
-  fire(-60.683,3.994,PI);
+  fire(-62.426,3.994,PI);
   beam(start,sv.wall-well.center+4.563,start,-4.731,h,milk,.161);
   flush(start-.092,-9.864,-H,1.456,'#e3c892',true);
   box(start-.213,1.933,-9.854,.015,.095,.229,blue);
@@ -146,7 +149,8 @@ export function stairReturn(start){
 }
 
 function publicDesk(){
-  const end=13.946,mid=-3.539,L=7.946;
+  // Leave the clear north aisle between the blue wall and the machines.
+  const end=13.946,mid=-1.793,L=6.362;
   // Reception is perpendicular to the wall with the two machines.
   frame(end,mid,-H,()=>{
     block(0,0,L,.886);
@@ -159,7 +163,7 @@ function publicDesk(){
       box(k*2.066,1.348,-.517,.556,.379,.046,'#313539',metal);
       box(k*2.066,1.229,-.536,.045,.206,.059,'#43494c',metal);
       box(k*2.066,1.072,-.557,.257,.038,.183,'#47494c');
-      const x=k*2.739;
+      const x=k*2.453;
       box(x,1.268,.19,.364,.207,.048,'#e6e4df');
       quad(x,1.268,.221,.32,.171,'#1c47a0');
       quad(x,1.283,.224,.212,.017,'#f7f8f6');
@@ -183,12 +187,12 @@ function publicDesk(){
     }
     // Low planting and a three-light blue wall. The medallion is a
     // colour and shape marker, with no interpretation of small lettering.
-    for(let k of sides)shrub(k*4.122,.07,1.017);
-    box(0,1.76,-2.496,5.844,3.508,.218,'#133a87');
-    box(0,1.757,-2.372,5.658,3.371,.048,'#1949a2');
+    for(let k of sides)shrub(k*3.333,.07,1.017);
+    box(0,1.76,-2.496,5.132,3.508,.218,'#133a87');
+    box(0,1.757,-2.372,4.986,3.371,.048,'#1949a2');
     for(const k of sides){
-      box(k*3.286,1.757,-2.404,.637,3.406,.172,'#f6f3ed');
-      box(k*3.729,1.757,-2.386,.232,3.406,.14,'#244a93')
+      box(k*2.777,1.757,-2.404,.414,3.406,.172,'#f6f3ed');
+      box(k*3.084,1.757,-2.386,.198,3.406,.14,'#244a93')
     }
     for(let j=-1;j<=1;j++){
       cylinder(1.779*j,3.073,-2.172,.097,.054,'#fffaf1',16,lamp);
@@ -232,9 +236,17 @@ function waitingRoom(){
     }
   });
   for(let j=0;j<3;j++)poster(X-.169,1.88,.117+j*1.305,.816,1.087,'poster'+j,-H);
-  beam(X,-9.933,X,4.127,3.771,milk,.17);
-  box(X-.107,.51,-2.896,.053,.825,14.057,'#21479d');
-  box(X-.107,.055,-2.896,.071,.106,14.049,iron,metal)
+  // The public north passage runs alongside the counter. Interrupt
+  // the low blue wainscot and the skirting as well as the wall itself.
+  const n=-7.338,s=-4.464;
+  for(const [a,b] of [[-9.933,n],[s,4.127]]){
+    beam(X,a,X,b,3.771,milk,.17);
+    box(X-.107,.51,(a+b)/2,.053,.825,b-a,'#21479d');
+    box(X-.107,.055,(a+b)/2,.071,.106,b-a,iron,metal)
+  }
+  beam(X,n,X,s,3.771-2.74,milk,.17,flat,2.74);
+  for(const v of [n,s])box(X-.021,1.387,v,.263,2.774,.082,steel,metal);
+  box(X-.021,2.746,(n+s)/2,.263,.091,s-n,steel,metal)
 }
 export function serviceFoyer(){
   const z=sv.wall-sv.z,h=clear(1);
@@ -263,10 +275,9 @@ export function serviceFoyer(){
   shrub(10.271,z-.83,1.164);
   publicDesk();waitingRoom();
   // A wide public opening beside the machine wall offsets the desk.
-  beam(16.723,-7.597,16.723,-.019,h,milk,.195);
-  block(16.008,-3.533,2.101,7.917);
+  beam(16.723,-5.02,16.723,1.431,h,milk,.195);
+  block(15.616,-1.794,2.667,6.45);
   block(3.69,-2.858,2.389,13.917);
-  block(18.421,-2.807,.089,13.917);
   box(10.495,3.571,-2.943,15.982,.844,14.314,'#efebe9',soffit);
   for(let j=0;j<=23;j++)box(11.519,3.121,-9.906+j*.606,13.292,.016,.006,'#e6e5e3');
   for(let j=0;j<=22;j++)box(4.926+j*.602,3.121,-2.93,.006,.016,14.02,'#e6e5e3');

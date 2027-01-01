@@ -1,6 +1,6 @@
 {
   "name": "sdust-3d-campus",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -13,7 +13,7 @@
     "test:market-gallery": "node check-market-gallery.mjs",
     "library:glb": "node library-glb.mjs",
     "test:glb": "node --max-old-space-size=5120 glb-check.mjs",
-    "test:hall": "node verify-hall.mjs && node hall-clearance.mjs && node hall-room-walks.mjs && node hall-sight.mjs",
+    "test:hall": "node verify-hall.mjs && node hall-clearance.mjs && node hall-room-walks.mjs && node hall-sight.mjs && node hall-boundary-check.mjs",
     "test:rooms": "node hall-room-walks.mjs",
     "test:clearance": "node hall-clearance.mjs",
     "test:yan": "node verify-yan.mjs",
@@ -24,6 +24,9 @@
     "hall:shots": "node capture-hall.mjs && node capture-hall.mjs --plate && node capture-hall.mjs --structure",
     "hall:plates": "node capture-hall.mjs --plate",
     "hall:gallery": "node hall-gallery.mjs",
+    "hall:walls": "node capture-hall.mjs --walls && node hall-slices.mjs",
+    "hall:wallbook": "node hall-wallbook.mjs",
+    "test:wallbook": "node check-wallbook.mjs",
     "test:gallery": "node check-gallery.mjs",
     "pages": "node pages.mjs",
     "test": "node verify.mjs",

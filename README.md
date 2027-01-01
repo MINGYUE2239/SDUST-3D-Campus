@@ -4,6 +4,30 @@
 
 在浏览器里沿中轴步行，从空中俯瞰校园，或走进图书馆的阅览区。手机和慢速网络可先打开导览页，选好出发点再加载 3D 模型。
 
+## v1.9.0 · 图书馆墙体与通道
+
+**[从东厅木阶梯进入 3D](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair&detail=1)**　｜　**[看 31 处前后对照](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html)**　｜　[一至八层导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)　｜　[下载模型和离线版](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.9.0)
+
+| [一层 · 东厅木阶梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair&detail=1) | [二层 · 207 会议室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r207&detail=1) |
+| --- | --- |
+| [![东厅木阶梯与接待室侧墙](media/library-eaststair.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html#eaststair) | [![207 会议室双门与投影幕](media/library-207.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html#r207) |
+
+这次按学校[云浏览](https://yyl.sdust.edu.cn/)和公开照片复核图书馆一至八层的墙线、门洞和通道。从[西厅木阶梯](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html#westgate)旁可直接走进南回廊。在[山科之窗](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html#window)可以沿玻璃两侧走进展廊。点击“楼层总图”选点，拖动分界线比较两个版本，再点“从这里漫游”进入相同位置。对照页两侧均为模型画面。
+
+漫游时按 `M` 选楼层，点房间名可直接到达，选“步行”可沿走廊和楼梯前往。按 `H` 查看实景依据和待实测项。详见[墙体与开口复核](LIBRARY-WALLS.md)。
+
+| [东厅木阶梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair) | [302 新书区](https://mingyue2239.github.io/SDUST-3D-Campus/?room=room302) | [8 号研讨室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=room8) | [外文图书借阅室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=foreign) |
+| --- | --- | --- | --- |
+| [摄影展廊](https://mingyue2239.github.io/SDUST-3D-Campus/?room=photo3) | [西侧展陈回廊](https://mingyue2239.github.io/SDUST-3D-Campus/?room=westshow) | [艺术大厅回廊](https://mingyue2239.github.io/SDUST-3D-Campus/?room=artreturn) | [206 室内](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r206) |
+
+| 一层 | 二层 | 四层 | 八层 |
+| --- | --- | --- | --- |
+| [千人报告厅](https://mingyue2239.github.io/SDUST-3D-Campus/?room=auditorium) | [中庭悬梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=stairs) | [山科书院](https://mingyue2239.github.io/SDUST-3D-Campus/?room=academy) | [冥想空间](https://mingyue2239.github.io/SDUST-3D-Campus/?room=quiet) |
+
+- [馆内导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)提供 1 至 8 层的位置图和 63 个室内视角。44 处参照[美丽科大云浏览](https://yyl.sdust.edu.cn/)同名实景制作，可查看照片标记和模型投影，或叠加自己的照片。参见[楼层说明](LIBRARY.md)和[逐区核对记录](LIBRARY-FIELD.md)。
+- [校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)可筛选 240 个步行视角和 54 个航拍视角。可按地名、楼号检索。
+- [室外实拍对照](https://mingyue2239.github.io/SDUST-3D-Campus/compare.html)包含 21 组取景和 420 个标记。点击载入实拍后可拖动分界线查看差异。外部照片需联网，也可使用本机图片。
+
 ## 北门小吃街 · 街巷实景复核
 
 [v1.8.0 下载与更新说明](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.8.0)　｜　[实走视频预览](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Preview.mp4)　｜　[原 88 处复核](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#recheck)　｜　[22 处待核立面索引](https://mingyue2239.github.io/SDUST-3D-Campus/pending.html)
@@ -32,35 +56,15 @@
 
 [![从公寓 B 座看美食城夜景，点击定位入口](media/north-hall.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?place=236&time=night)
 
-## v1.4.0 · 图书馆室内漫游
-
-[![图书信息中心二层中庭，点击进入三维漫游](media/library-atrium.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)
-
-**[从二层中庭出发](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)**　按 `M` 或点左上角楼层图选择房间。选择“步行”可沿走廊和楼梯前往，点房间名可直接到达。靠近导览点时，按 `H` 查看当前区域的实景依据和待实测项。
-
-图书馆按学校[美丽科大云浏览](https://yyl.sdust.edu.cn/)与校方公开照片重新核对 1 至 8 层公共空间，修订中庭服务台与悬梯、研讨区、书架和阅览座位。新增 7 个参观点，共 63 处。部分尺寸与家具分布仍按照片推估。
-
-| [东厅木阶梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair) | [302 新书区](https://mingyue2239.github.io/SDUST-3D-Campus/?room=room302) | [8 号研讨室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=room8) | [外文图书借阅室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=foreign) |
-| --- | --- | --- | --- |
-| [摄影展廊](https://mingyue2239.github.io/SDUST-3D-Campus/?room=photo3) | [西侧展陈回廊](https://mingyue2239.github.io/SDUST-3D-Campus/?room=westshow) | [艺术大厅回廊](https://mingyue2239.github.io/SDUST-3D-Campus/?room=artreturn) | [206 室内](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r206) |
-
-| 一层 | 二层 | 四层 | 八层 |
-| --- | --- | --- | --- |
-| [千人报告厅](https://mingyue2239.github.io/SDUST-3D-Campus/?room=auditorium) | [中庭悬梯](https://mingyue2239.github.io/SDUST-3D-Campus/?room=stairs) | [山科书院](https://mingyue2239.github.io/SDUST-3D-Campus/?room=academy) | [冥想空间](https://mingyue2239.github.io/SDUST-3D-Campus/?room=quiet) |
-
-- [馆内导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)提供 1 至 8 层的位置图和 63 个室内视角。44 处参照[美丽科大云浏览](https://yyl.sdust.edu.cn/)同名实景制作，可查看照片标记和模型投影，或叠加自己的照片。参见[楼层说明](LIBRARY.md)和[逐区核对记录](LIBRARY-FIELD.md)。
-- [校园图册](https://mingyue2239.github.io/SDUST-3D-Campus/catalog.html)可筛选 240 个步行视角和 54 个航拍视角。可按地名、楼号检索。
-- [室外实拍对照](https://mingyue2239.github.io/SDUST-3D-Campus/compare.html)包含 21 组取景和 420 个标记。点击载入实拍后可拖动分界线查看差异。外部照片需联网，也可使用本机图片。
-
 ## 下载与分享
 
 在线漫游分片加载，首次加载需解压模型并编译材质。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
 
-以下是 v1.8.0 的文件。使用本地源码构建本轮街区，参见[构建说明](NORTH-STREET.md#从源文件构建)。
+以下是 v1.9.0 的文件。可按需下载独立建筑或全校工程。
 
-- [离线漫游包](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Offline.zip)包含校园漫游、小吃街导览、22 处待核立面索引、四组近景、图书馆和砚湖导览。完整解压后打开 `小吃街导览.html` 或 `打开校园漫游.html`。
-- [单文件漫游](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-Campus.html)可下载后双击打开。
-- [全校、图书馆和北门小吃街的 Blender、GLB 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.8.0)附文件校验值。[独立小吃街工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Street.blend)含 229 台相机和 36 张内嵌贴图。另有[四组独立近景](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.8.0/SDUST-North-Studies.blend)。独立图书馆工程在第 13 帧打开，前 63 帧为室内机位，后 10 帧为室外机位。
+- [离线漫游包](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Offline.zip)包含校园漫游、图书馆墙体对照、小吃街导览、22 处待核立面索引、四组近景、图书馆和砚湖导览。完整解压后打开 `图书馆墙体对照.html`、`小吃街导览.html` 或 `打开校园漫游.html`。
+- [单文件漫游](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Campus.html)可下载后双击打开。
+- [全校、图书馆和北门小吃街的 Blender、GLB 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/tag/v1.9.0)附文件校验值。[独立小吃街工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Street.blend)含 229 台相机和 36 张内嵌贴图。另有[四组独立近景](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Studies.blend)。独立图书馆工程在第 13 帧打开，前 63 帧为室内机位，后 10 帧为室外机位。
 
 ## 砚湖红亭
 

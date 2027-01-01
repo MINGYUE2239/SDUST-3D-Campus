@@ -36,10 +36,12 @@ export function walkTests(plan,verbose=false){
   for(const s of [-1,1]){
     const x=hall.x,door=x+s*11.737;
     const entry=s>0?[door,.492]:[40.125,3.608];
-    const start=s>0?[entry]:[entry,[door,3.608]];
+    const start=s>0?[entry,[door,7.328],[x+hall.east,7.328],[x+hall.east,hall.entry+1.533],[door,hall.entry+1.533]]:
+      [entry,[entry[0],hall.west],[door,hall.west]];
+    const lane=hall.apron+.94,step=hall.apron-.499,deck=hall.apron-1.33;
     const paths=[
-      [...start,[door,12.724],[x+s*9.459,12.724],[x+s*9.459,11.151],[x+s*6.32,11.151],[x+s*6.32,10.32],[x,10.32]],
-      [...start,[door,12.726],[x+s*6.362,12.726],[x+s*6.362,35.714],[x+s*12.785,35.714],
+      [...start,[door,lane],[x+s*9.459,lane],[x+s*9.459,step],[x+s*6.32,step],[x+s*6.32,deck],[x,deck]],
+      [...start,[door,lane],[x+s*6.362,lane],[x+s*6.362,35.714],[x+s*12.785,35.714],
        [x+s*12.785,crossover+.28],[x,crossover+.28]]
     ];
     for(const path of paths){

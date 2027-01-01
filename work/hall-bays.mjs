@@ -45,9 +45,11 @@ export function readingField(f,s,h,trolley){
       if(f===4&&north&&side===-1)table(-29.021,-(rear+2.041),H,type,4)
     }
     // Transverse end tables, then short rows against each core.
-    for(let j=0;j<3;j++)table(side*14.381,-.381-2.276*j,0,type,3);
+    // Include the chair backs in the setback from the glass. Keep the
+    // outermost shelving run behind the third pair of chairs.
+    for(let j=0;j<3;j++)table(side*14.381,-1.263-2.262*j,0,type,3);
     for(let j=0;j<(f===7?3:4);j++)stack(side*(6.872+1.458*j),-3.037,4,H,f+j+2);
-    for(let j=0;j<5;j++)stack(side*(8.11+1.422*j),-8.613,5,H,2*f+j)
+    for(let j=0;j<5;j++)stack(side*(8.11+1.422*j),j===4?-9.436:-8.613,5,H,2*f+j)
   }
   // The overhead views show two short crosswise rows at 403 and
   // two longer ones at 603 / 703. The rear units face the portal.

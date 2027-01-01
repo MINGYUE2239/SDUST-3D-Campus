@@ -551,6 +551,13 @@ function meetingDisplays(){
     }
     for(let i=0;i<6;i++)text(g,'山东科技大学'[i],41,86+35*i,21,'#f5f9fc')
   });
+  // The north projection and the west monitor show the same colour
+  // test in the meeting panorama. Reuse just the display rectangle.
+  {
+    const {tex,uv:[[l,b],[r],[,t]]}=artUV('meetingMedia');
+    const pick=(x,y)=>[l+(r-l)*x/960,t+(b-t)*y/400];
+    tiles.set('meetingScreen',{tex,uv:[pick(231,303),pick(652,303),pick(652,59),pick(231,59)]})
+  }
   art('meetingRed',768,270,(g,w,h)=>{
     rect(g,'#f6efeb',0,0,w,h);
     band(g,'#be2c2f',[0,41],[106,8],[234,49],[532,50],[680,9],[768,53],[768,248],[0,241]);

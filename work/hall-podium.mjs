@@ -1,3 +1,4 @@
+import {firstPerimeter,firstWest,secondPerimeter,thirdPerimeter} from './hall-boundary.mjs';
 import {lowerPassages} from './hall-passages.mjs';
 import {vessel,artRoom,lectureWall,archiveDoor,seminarLeaf} from './hall-cultural.mjs';
 import {westWell as well,westService,eastWell} from './hall-section.js';
@@ -59,14 +60,17 @@ function lowerCentre(){
   // The long transverse hall ends at the two stair courts. Scanned private
   // or unobserved rooms are represented only by their public-facing walls.
   for(const s of sides){
-    beam(s*25.666,-13.158,s*25.666,-22.593,h);
+    if(s>0)beam(s*25.666,-13.158,s*25.666,-22.593,h);
     for(const x of [17.971,25.354])pier(s*x,-5.507,h,.929);
-    solid(s*21.523,h/2,7.221,8.027,h,8.32,'#e8e4da');
-    box(s*21.523,.061,7.221,8.062,.122,8.355,grey,metal);
+    if(s<0){
+      solid(-21.523,h/2,7.221,8.027,h,8.32,'#e8e4da');
+      box(-21.523,.061,7.221,8.062,.122,8.355,grey,metal);
+      beam(-17.455,12.875,-25.571,12.875,h);
+      for(let k=0;k<4;k++)box(-25.455,1.982,3.323+k*2.482,.05,1.012,1.612,cream,wood)
+    }
     beam(s*17.461,-5.712,s*17.461,2.723,h);
-    for(let j=0;j<2;j++)beam(s*17.455,2.738+j*10.137,s*25.571,2.738+j*10.137,h);
+    beam(s*17.455,2.738,s*25.571,2.738,h);
     beam(s*25.571,-5.65,s*25.571,2.748,h);
-    for(let k=0;k<4;k++)box(s*25.455,1.982,3.323+k*2.482,.05,1.012,1.612,cream,wood);
     const x=s*30.817;
     for(const z of [-24.34,4.963,15.781])pier(x,z,h,.931);
 
@@ -90,17 +94,11 @@ function lowerCentre(){
   // aisle passes the south face of the stair to the central hall.
   ceiling(-68.94,well.south,-41,36.78,h,'square',3.43);
   ceiling(well.start,westService.wall,-41,well.north,h,'square',3.134);
-  // West return into the central lobby, south of the timber stair.
-  beam(-64.17,well.south,-64.17,31.12,h);
-  beam(-64.17,31.12,-42.9,31.12,h);
-  solid(-51.66,h/2,19.608,17.442,h,16.995,'#eae9e5');
-  for(let j=0;j<4;j++)doorway(-60.496,14.922+j*4.073,-H,h,'',1.31,true);
-  for(const x of [-46.5,-51.15,-55.8])doorway(x,28.196,0,h,'',1.404,true);
-  for(let j=0;j<3;j++)doorway(-42.778,14.844+4.118*j,H,h,'',1.475,true);
+  firstWest();
   ceiling(-69,-36.78,-41,westService.wall,h,'square',3.03);
 }
 export function levelOne(){
-  groundReading();lectureHall();lowerCentre()
+  groundReading();lectureHall();lowerCentre();firstPerimeter(doorway)
 }
 
 function secondShowcase(){
@@ -153,15 +151,20 @@ function northGallery(){
     pier(s*7.984,z,h,.905,1.065);
     shrub(s*7.133,z+.497,1.093);
     shrub(s*8.589,-15.327,1.241);
-    beam(s*8.283,z,s*16.519,z,h,milk);
+    // The frosted middle section is flanked by open galleries. The
+    // picture panels are on the walls beyond, across the lateral aisle.
+    const rear=-30.46,end=s>0?24.852:33.49;
+    beam(s*8.283,z,s*16.519,z,h-3.244,milk,.221,flat,3.244);
+    beam(s*7.719,rear,s*end,rear,h);
+    block(s*(7.719+end)/2,-33.53,end-7.719,6.14);
     for(let i=0;i<6;i++){
       const x=s*(8.988+1.273*i);
-      box(x,1.717,z+.128,1.238,2.593,.101,'#f5f3ec',marble);
-      panelPhoto(x,1.749,z+.21,.961,1.426,'album'+(i+(s>0?4:0)),0,true);
-      box(x,2.967,z+.168,1.205,.034,.133,'#fff5ce',lamp)
+      box(x,1.717,rear+.138,1.238,2.593,.101,'#f5f3ec',marble);
+      panelPhoto(x,1.749,rear+.218,.961,1.426,'album'+(i+(s>0?4:0)),0,true);
+      box(x,2.967,rear+.168,1.205,.034,.133,'#fff5ce',lamp)
     }
     // Keep the narrower aisles to the side of the lift bank passable.
-    for(let i=0;i<4;i++)sofa(s*(10.586+i*1.3),-23.233,PI,['#718792','#587892','#bc8863','#738779'][i],1);
+    for(let i=0;i<4;i++)sofa(s*(17.633+i*1.553),-29.582,0,['#718792','#587892','#bc8863','#738779'][i],1);
     for(const j of [0,1]){
       pier(s*(17.077+j*8.004),-5.612,h,.961);
       pier(s*(17.077+j*8.004),3.323,h,.961)
@@ -172,7 +175,7 @@ function northGallery(){
   beam(-7.712,z,7.712,z,h-3.061,milk,.161,flat,3.061);
   beam(-7.719,z,-7.719,-32.335,h);
   beam(7.719,z,7.719,-32.335,h);
-  for(let i=0;i<3;i++)sofa(-14.629+i*2.523,-31.763,0,'#6c7e89');
+  block(0,-29.519,15.431,14.162);
 }
 function entranceGlass(){
   room(2,'正门风除室');
@@ -213,19 +216,16 @@ function westLanding(){
     // 209 and 210. Duplicating it here covers the exhibit frames.
     for(let z of [-13.938,19.965])if(x> -58||z<0)pier(x,z,h,.926)
   }
+  // The sign wall has a separate west jamb, clear of the short hall
+  // between the 209 and 210 teaching doors and the waiting bay.
+  pier(-58.207,19.965,h,.924,.94);
   // Return behind the pair of media rooms. The mural faces the landing.
   beam(-34.149,-21.684,-34.149,-4.841,h);
   for(let j=0;j<4;j++)panelPhoto(-34.032,1.633,-11.63+j*1.65,1.124,.853,'campus'+(j+1),H);
-  beam(-68.585,-21.745,-42.292,-21.745,h);
-  beam(-42.293,-21.745,-42.293,-29.585,h);
-  for(let i=0;i<4;i++)doorway(-45.969-i*5.916,-21.622,0,h,'',1.454,true);
-  for(let i=0;i<3;i++)panelPhoto(-54.646-1.723*i,1.64,-21.597,1.274,.948,'campus'+(i+3));
   // The gallery to the east ends at an opaque wall and the lecture hall.
   beam(28.318,-5.943,35.156,-5.943,h);beam(28.318,3.863,35.156,3.863,h);
-  for(const x of [28.318,35.156])beam(x,-5.943,x,3.863,h);
+  beam(28.318,-5.943,28.318,3.863,h);
   for(let j=0;j<3;j++)panelPhoto(28.214,1.759,-3.599+j*2.656,1.468,.982,'album'+j,-H);
-  beam(41.104,-13.118,68.84,-13.118,h);
-  for(let i=0;i<4;i++)doorway(45.952+5.99*i,-12.987,0,h,'',1.462,true);
   for(let j=0;j<2;j++)sofa(38.231,4.643+j*2.829,-H,'#53748b');
   for(let i=0;i<3;i++)sofa(-46.217-i*2.519,-1.809,0,'#425a84');
   for(let x of [-50.216,-53.16,-56.132])shrub(x,-20.891);
@@ -239,7 +239,7 @@ export function levelTwo(){
   westLids();
   ceiling(41,-36.78,68.94,eastWell.north,h,'white',3.143);
   mediaRooms();
-  westLanding();northGallery();entranceGlass()
+  westLanding();northGallery();entranceGlass();secondPerimeter()
 }
 
 function gallery(){
@@ -250,8 +250,6 @@ function gallery(){
     spot('art','艺术大厅',.457,.803,0,-.043,'NQXL1gUdF',94);
     spot('artreturn','艺术大厅回廊',-9.391,-10.899,PI+.068,-.075,'',81)
   });
-  beam(58.154,-13.902,58.154,3.474,h,'#e8e5de');
-  beam(34.965,2.486,34.965,22.851,h);
   beam(34.969,-13.819,34.969,-20.205,h);
   beam(34.971,-20.205,42.93,-20.205,h);
   beam(35.026,2.396,35.026,-5.781,h,'#d53247');
@@ -278,7 +276,6 @@ function gallery(){
     box(x,2.558,front+.239,2.26,.019,.736,'#ffe6c6',lamp)
   }
   for(let x of [42.752,50.642])pier(x,front+.578,h,.914,1.131);
-  beam(58.161,2.489,68.7,2.489,h);
   frame(55.876,-26.577,0,()=>{
     lectureWall();
     solid(-10.312,.558,-6.61,1.143,1.116,.736,'#813d2c',wood);
@@ -320,9 +317,9 @@ export function seminarOpening(no){
   const {w,x,s}=seminarBay(no);
   return [x+s*(w/2-.716),seminarZ]
 }
-function doorwayEnd(s){
+function doorwayEnd(s,stop){
   // Light timber double leaves at the two blind ends of the seminar hall.
-  frame(s*30.543,-24.377,-s*H,()=>{
+  frame(s*stop,-24.377,-s*H,()=>{
     box(0,1.179,.096,1.862,2.374,.071,'#76523f',wood);
     for(const k of sides){
       box(.436*k,1.154,.145,.859,2.276,.049,'#c99b6e',wood);
@@ -402,8 +399,10 @@ function discussion(){
     })
   }
   for(let s of sides){
-    beam(s*30.543,z,s*30.543,-22.23,h);
-    doorwayEnd(s);
+    const stop=s>0?33.701:30.543;
+    beam(s*stop,z,s*stop,s>0?-22.846:-22.23,h);
+    if(s>0)beam(30.543,z,stop,z,h);
+    doorwayEnd(s,stop);
     for(let i=0;i<3;i++)panelPhoto(s*(17.721+i*2.991),1.695,-22.442,1.363,.861,'campus'+i,PI);
     if(s>0)pier(0,-22.424,h,.862,.938);
     for(let j=0;j<2;j++)cylinder(s*(7.454+j*.235),.317,-22.916,.087,.603,'#b93534',12,metal);
@@ -565,7 +564,7 @@ function exhibitionGallery(){
       const z=-8.247+j*3.358;
       displayPlinth(18.617*s,z,H,j%3);
       displayPlinth(24.239*s,z,H,(j+2)%3);
-      if(j%2===1)displayPlinth(28.492*s,z+.523,H,j%3)
+      if(j%2===1&&(s<0||z<1.8))displayPlinth(28.492*s,z+.523,H,j%3)
     }
     for(let k of sides){
       const z=k<0?-12.057:9.182;
@@ -581,7 +580,8 @@ function exhibitionGallery(){
     block(-28.433,z,.431,1.226);
     panelPhoto(-28.149,1.327,z,1.066,1.36,'album'+(j+1),H)
   }
-  for(let z of [-7.223,5.094]){
+  {
+    const z=-7.223;
     box(29.575,1.688,z,.153,3.377,5.795,'#f2efec');
     block(29.575,z,.154,5.805);
     for(let i=-1;i<=1;i++)panelPhoto(29.436,1.633,z+1.851*i,1.268,.916,'campus'+(i+6),-H)
@@ -628,8 +628,6 @@ function westernReading(){
     }
   }
   for(const z of [-13.888,-5.21,11.744,19.912,28.421])for(const x of [-64.379,-45.027])pier(x,z,h,.737,.775);
-  beam(-68.69,-13.928,-41.185,-13.928,h);
-  for(let x of [-64.1,-57.39,-50.68])doorway(x,-13.809,0,h,'',1.452,true);
   exhibitionGallery();
   room(3,'西借阅区');
   mark('西借阅区',-51.064,-1.394);zone('西借阅区',-50.217,-1.206,28.582,8.375);
@@ -645,4 +643,4 @@ function levelThreeMain(){
   ceiling(41,eastWell.south,68.94,36.78,h,'white',3.199);
   archiveGallery();reading302();westernReading()
 }
-export function levelThree(){levelThreeMain();discussion();gallery();vessel()}
+export function levelThree(){levelThreeMain();discussion();gallery();vessel();thirdPerimeter()}

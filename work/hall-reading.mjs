@@ -73,8 +73,12 @@ function mainRoom(f,s){
       solid(k*(6.623+ext),h*.5,0,2.342,h,.438,colour);
       box(k*(5.426+ext),h*.47,.069,.114,h*.94,.662,'#292833','黑镜钢');
       pier(k*(8.405+ext),0,h,1.115);
-      glassWall(k*(8.99+ext),0,k*16.48,0,h,5,true);
-      beam(k*16.45,0,k*16.45,inner,h,milk,.112);
+      // Side glazing sits on the line of the lift vestibules. The
+      // black reading-room portal is set back from that line. A short
+      // perpendicular mullioned return joins the pier to the glass.
+      const jamb=k*(8.99+ext);
+      glassWall(jamb,0,jamb,inner,h,1,true);
+      glassWall(jamb,inner,k*16.51,inner,h,5,true);
       if(f===7&&north){
         poster(k*(7.235+ext),1.657,.258,.794,1.176,'yellowIndex');
       }else{

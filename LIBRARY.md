@@ -4,7 +4,11 @@
 
 ![图书馆二层 · 中庭服务台](media/library-atrium.jpg)
 
-本页适用于 v1.4.0 至 v1.8.0。在线可从[二层中庭](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)进入。下载离线包后完整解压，打开 `走进图书馆.html`，或从校园漫游按 `6` 到正门。
+[查看 31 处墙体对照](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html)　｜　[复核记录](LIBRARY-WALLS.md)　｜　[进入 207 会议室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r207&detail=1)
+
+离线包使用 `图书馆墙体对照.html` 查看 31 处前后变化，点“楼层总图”可直接选位置。
+
+在线可从[二层中庭](https://mingyue2239.github.io/SDUST-3D-Campus/?room=atrium)进入。下载离线包后完整解压，打开 `走进图书馆.html`，或从校园漫游按 `6` 到正门。
 
 ## 先走一圈
 

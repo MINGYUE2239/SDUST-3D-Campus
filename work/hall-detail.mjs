@@ -241,9 +241,12 @@ export function leisure(){
    for(let s of sides)box(s*.605,.561,0,.025,1.102,.023,'#8298a6',metal);
    block(0,0,1.25,.066)
  });
- for(let j=0;j<5;j++)for(let i=0;i<4;i++){
+ // Separate the four table runs at the cross aisle. The column takes
+ // one end bay and is not a seat. Keep the two near aisles walkable.
+ const rows=[11.328,13.685,16.797,19.268];
+ for(const [j,z] of rows.entries())for(let i=0;i<4;i++){
     if(i===3&&j===1)continue;
-    const x=cx+1.72*(i-1.5),z=11.517+j*1.867;
+    const x=cx+1.72*(i-1.5);
     instance('foldDesk',x,0,z,PI,()=>foldingTable(w));
     block(x,z+.271,1.657,1.186);
     for(let k of sides)chair(x+k*(.392+.016*((j+3*i+5)%3)),z+.547+.035*k,.048*k,'#3c3838','seminar',false)

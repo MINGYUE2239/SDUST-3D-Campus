@@ -1,4 +1,6 @@
 import {landingFor} from './hall-section.js';
+import {detailStops} from './hall-details.js';
+import {shortWalks,teachingStops} from './hall-crossings.mjs';
 // Optical walkthroughs from each lift landing. A route in a navigation
 // grid is necessary but insufficient: run shoulder and head probes against
 // the actual WebGL triangles with the same hinge motion as in the viewer.
@@ -40,10 +42,12 @@ let rays=0,bodyPoints=0,metres=0;
 const v=(p,h=0)=>new Vector3(p.x,p.y+h,p.z-433);
 const short=p=>p.toArray().map(x=>+x.toFixed(3));
 function probe(p,d,r,o){rays++;return cast(p,d,r,o,true)}
-function check(from,to){
+function check(from,to,limit=Infinity){
   const name=from.id+' → '+to.id;
   const route=nav.connect(from,to);
   assert(route,name);
+  assert(route.length<=limit,`${name} unexpectedly needs ${route.length.toFixed(2)} m, limit ${limit} m`);
+  if(['木阶梯旁门 → 西廊北口','西廊北口 → 木阶梯旁门'].includes(name))assert(route.length<5.5,'Unexpected detour '+name);
   const {points,length}=route;metres+=length;
   let n=0,failed=0;
   function defect(type,at,hit){
@@ -127,11 +131,27 @@ for(let j=1;j<=14;j++)enter('研讨室'+j,3,...seminarOpening(j),1.262);
 if(!requested.size||requested.has('corridor')){
   const pt=(id,x,z)=>({id,x,z,f:1});
   for(const pts of [
-    [find('woodstair'),pt('木阶梯南侧',-62.149,25.315),pt('西侧回廊转角',-41.952,29.863),pt('西连廊南口',-37.88,21.31),pt('一层西支廊',-27.433,19.137),find('allnight')],
-    [find('foyer'),pt('接待室走廊',55.342,-8.529),pt('东北走廊转角',43.923,-31.97),pt('接待室门前',37.991,-8.632),pt('一号报告厅门外',28.27,12.828),find('allnight')],
+    [find('woodstair'),pt('木阶梯旁门',-61.253,9.07),pt('西廊北口',-60.962,13.09),pt('木阶梯南侧',-60.72,25.315),pt('西南折角',-60.83,33.05),pt('南廊中段',-51.79,33.12),pt('西侧回廊转角',-42.277,29.863),pt('西连廊南口',-37.88,22.297),pt('一层西支廊',-27.433,19.137),find('allnight')],
+    [find('foyer'),pt('接待室走廊',55.342,-8.529),pt('东北走廊转角',43.923,-31.97),pt('接待室门前',37.991,-8.632),pt('一号报告厅门外',28.27,12.828),pt('一号报告厅内',29.653,25.941),pt('东侧大厅',21.062,6.45),find('allnight')],
     [find('north'),pt('西北支廊',-27.542,-20.738),pt('西北过道',-48.681,-20.794)]]){
     for(let i=1;i<pts.length;i++){check(pts[i-1],pts[i]);check(pts[i],pts[i-1])}
   }
+}
+// Walk both ways through the new openings. Check access from an
+// established anchor to each comparison view using the rendered scene.
+if(!requested.size||requested.has('walls')){
+  for(const [f,name,x,z,u,v,limit] of shortWalks){
+    const a={id:f+'F '+name+' A',f,x,z},b={id:f+'F '+name+' B',f,x:u,z:v};
+    check(a,b,limit);check(b,a,limit)
+  }
+  for(const q of detailStops){
+    const a=find(q.id),b={...q,id:q.f+'F '+q.name+' 观察点'};
+    check(a,b);check(b,a)
+  }
+}
+if(!requested.size||requested.has('teaching')){
+  const start={id:'206 门前过厅',f:2,x:-45.027,z:23.748};
+  for(const pt of teachingStops){check(start,pt);check(pt,start)}
 }
 const result={count:trips.length,metres:+metres.toFixed(2),bodyPoints,rays,hinges:hinges.size,issues:Object.keys(errors).length};
 console.log(result);

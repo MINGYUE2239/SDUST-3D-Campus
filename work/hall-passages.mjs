@@ -3,6 +3,7 @@
 // is represented. Their interiors and contents are unknown.
 import {H,PI,sides,room,frame,box,solid,mark,zone,metal,marble,soffit,label} from './hall-kit.mjs';
 import {clear} from './hall-shell.mjs';
+import {eastLobby} from './hall-boundary.mjs';
 import {linear,disc,airslot} from './hall-ceilings.mjs';
 import {panelPhoto} from './hall-exhibits.mjs';
 import {shrub} from './hall-furniture.mjs';
@@ -47,19 +48,20 @@ export function lowerPassages(door){
   const h=clear(1);
   room(1,'西侧环廊');
   // The western corner of the tower has an L-shaped through-route.
-  returnWall(-40.86,11.622,-29.387,19.655,h);
+  returnWall(-40.86,11.622,-29.387,20.448,h);
+  returnWall(-40.86,20.448,-34.108,21.452,h);
   returnWall(-40.86,4.937,-34.256,11.622,h);
-  returnWall(-30.982,22.881,-25.753,29.019,h);
+  returnWall(-30.982,25.029,-25.753,29.019,h);
   door(-29.301,15.843,H,h,'',1.441,true);
-  door(-35.393,19.752,0,h,'',1.511,true);
-  door(-31.191,19.752,0,h,'',1.364,true);
-  door(-28.438,22.786,PI,h,'',1.653,true);
+  door(-35.393,21.549,0,h,'',1.511,true);
+  door(-31.191,20.545,0,h,'',1.364,true);
+  door(-28.438,24.934,PI,h,'',1.653,true);
   for(let j=0;j<3;j++)panelPhoto(-25.87,1.722,19.203+1.317*j,.931,.722,'campus'+(j+6),-H);
   passageLights(-27.61,15.734,0,10.712,h,3.385);
-  passageLights(-35.019,21.317,H,11.688,h,2.912);
-  passageLights(-41.927,23.283,0,12.218,h,1.91);
-  passageLights(-62.303,21.137,0,19.69,h,3.475);
-  passageLights(-51.797,29.693,H,18.497,h,2.755);
+  passageLights(-35.019,22.212,H,11.688,h,1.429);
+  passageLights(-42.429,25.644,0,12.608,h,2.743);
+  passageLights(-60.722,21.548,0,20.541,h,2.007);
+  passageLights(-53.607,33.113,H,24.703,h,2.051);
   zone('西侧回廊',-27.54,15.519,3.441,12.044);
   crossSign(-27.312,4.633,0,h,'↑  北侧门厅      24 小时自习室  ↑','↑  西侧门厅      木阶梯  ↑');
   room(1,'一层北侧支廊');
@@ -84,26 +86,15 @@ export function lowerPassages(door){
   returnWall(45.69,-30.228,68.63,-11.042,h);
   returnWall(34.247,-5.612,39.332,3.555,h);
   door(36.961,-5.716,PI,h,'接待室',1.432,true);
-  for(const [x,name] of [[44.723,'接待室 C'],[50.69,'接待室 B'],[56.86,'接待室 A']]){
-    door(x,-5.282,PI,h,name,1.471,true);
-    for(const s of sides)box(x+s*2.871,1.855,-5.204,.018,3.696,.015,'#b9af9f',metal)
-  }
-  for(const [i,u] of [33.482,38.307,48.654,54.11,59.816,64.852].entries()){
+  for(const [i,u] of [33.482,38.307,48.654,54.11].entries()){
     door(u,-10.943,0,h,'',1.511,true);
     panelPhoto(u+1.617,1.611,-10.911,.841,1.176,'campus'+(i+3),0)
   }
   for(let j=0;j<4;j++)door(45.59,-14.236-j*4.877,-H,h,'',1.404,true);
   passageLights(43.429,-20.621,0,19.298,h,4.075);
-  passageLights(54.928,-32.304,H,26.966,h,3.89);
+  passageLights(49.825,-32.304,H,17.063,h,3.89);
   passageLights(47.91,-8.274,H,37.531,h,4.937);
   crossSign(41.136,-8.309,H,h,'↑  24 小时自习室     北侧门厅  ↑','↑  报告厅      东侧门厅  ↑');
   shrub(67.464,-10.072,1.142);
-  // The smaller lecture room is distinct from the tiered auditorium.
-  room(1,'一号报告厅外廊');
-  returnWall(25.742,14.178,30.849,29.019,h);
-  returnWall(30.845,14.176,34.061,23.036,h);
-  door(28.172,14.062,PI,h,'1 号报告厅',1.639,true);
-  for(const z of [16.311,20.906])panelPhoto(34.196,1.636,z,1.754,1.027,'campus'+(z>18?12:14),H);
-  mark('1 号报告厅',28.321,14.571);
-  zone('一号报告厅外廊',30.365,11.262,7.595,5.223)
+  eastLobby();
 }

@@ -5,7 +5,7 @@ import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
  pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards,print} from './hall-kit.mjs';
 
-import {westWell as well,eastWell,sideWell,westCourts,stairLayout,span,wingAxis,wingWidth,stairX} from './hall-section.js';
+import {westWell as well,eastWell,auditorium,sideWell,westCourts,southCourtOpening,stairLayout,span,wingAxis,wingWidth,stairX} from './hall-section.js';
 export const clear=f=>f===1?3.76:f===2?4.32:f===3?3.53:f===4?3.48:f<12?3.56:3.03;
 export function beam(x1,z1,x2,z2,height,colour=milk,w=.17,kind=flat,y=0){
   const x=(x1+x2)/2,z=(z1+z2)/2;
@@ -305,18 +305,86 @@ function between(x1,z1,x2,z2,openings,build){
     if(l<x2)build(l,a,x2,b)
   }
 }
+// The room and the passage below have different depths. Finish the inside
+// of the step between the upper glass and the lower edge of the opening.
+// This is a fitted return within the fixed external walls, not a survey.
+function southReturn(depth){
+  const [l,n,r,s]=westCourts[2],[a,,b,d]=southCourtOpening;
+  const amber='#9e6d4e',trim='#b79770',joint='#5c4337';
+  // Up from the lower ceiling, two closed cheeks. Carry the horizontal
+  // joint across the entire corner so the two ends cannot open into a void.
+  const cap=-1.304;
+  for(const [x,z,w,k] of [[(l+a)/2,(n+s)/2,a-l,s-n],[(a+r)/2,(d+s)/2,r-a,s-d]]){
+    box(x,(cap-depth)/2,z,w,cap+depth,k,amber,wood);
+    box(x,cap+.041,z,w,.082,k,'#946448',wood);
+    box(x,-depth-.006,z,w,.057,k,'#f5f2ed',soffit);
+    for(let i=1;i<Math.round(w/1.284);i++)
+      box(x+(i/Math.round(w/1.284)-.5)*w,cap+.084,z,.006,.007,k,'#633f2d',metal)
+  }
+  for(const [x,z,w,k,angle] of [[a,(n+d)/2,.046,d-n,H],[(a+b)/2,d,b-a,.046,PI]]){
+    box(x,cap+.097,z,w,.054,k,trim,metal);
+    box(x,cap-.051,z,w,.109,k,amber,wood);
+    box(x,-depth+.046,z,w,.075,k,joint,metal);
+    frame(x,z,angle,()=>{
+      const span=Math.max(w,k);
+      for(let j=0;j<3;j++){
+        box((j-1)*span*.277,-depth+.19,.032,.733,.139,.043,'#d1c6b6',metal);
+        for(let t=-2;t<=2;t++)box((j-1)*span*.277,-depth+.19+t*.019,.055,.661,.012,.01,'#57483f',metal)
+      }
+    })
+  }
+}
+// The long recessed lights over the two smaller reading courts are
+// separate from the timber grid over the stairs. The segmented panels
+// and the dark slot along the upper lining are visible from the archive.
+function courtRoof(bounds,h){
+  const [l,n,r,s]=bounds,w=r-l,d=s-n,x=(r+l)/2,z=(n+s)/2;
+  frame(x,z,0,()=>{
+    const edge=h+1.012,angle=.219;
+    for(const k of sides){
+      for(const [a,b,W,turn] of [[0,d*.5*k,w,k>0?PI:0],[w*.5*k,0,d,-H*k]]){
+        frame(a,b,turn,()=>{
+          box(0,h+.279,-.021,W,.812,.212,'#955f42',wood);
+          box(0,h-.113,.088,W,.066,.261,'#f6f0e6',soffit);
+          box(0,h-.099,.222,W,.041,.024,'#c9a674',metal);
+          box(0,edge-.164,.063,W,.342,.127,'#342f2d',metal);
+          const steps=Math.ceil(W/.224);
+          for(let j=0;j<steps;j++)box(((j+.5)/steps-.5)*W,edge-.167,.142,.031,.311,.061,'#514947',metal);
+          box(0,edge-.338,.113,W,.052,.134,'#392c26',metal)
+        })
+      }
+    }
+    const fold=p=>edge+angle*(1-Math.abs(p)/(d/2));
+    // A very shallow folded roof, supported on narrow transverse ribs.
+    box(0,edge+angle+.077,0,w+.158,.119,d+.185,'#4c4640',soffit);
+    const cells=Math.round(w/2.32);
+    for(let i=0;i<=cells;i++){
+      const u=(i/cells-.5)*w,v=u+w/cells;
+      for(let j=-2;j<2;j++){
+        const p=j*d/4,q=p+d/4;
+        if(i<cells)face([[u,fold(p),p],[v,fold(p),p],[v,fold(q),q],[u,fold(q),q]],'#c8c2ba',soffit);
+        pipe([u,fold(p)-.012,p],[u,fold(q)-.012,q],.028,'#48413c',metal,6)
+      }
+    }
+    for(let k=-2;k<=2;k++)box(0,fold(k*d/4)-.009,k*d/4,w,.029,.021,'#665c51',metal)
+  })
+}
 function cutCourts(h){
   const mat=vinyl,depth=levels[3]-levels[2]-clear(2);
   for(const bounds of [[-68.94,-36.78,-41,36.78],[-41,-29.59,-31.04,23.21]]){
     between(...bounds,westCourts,(x,z,u,v)=>slab(x,z,u,v,mat));
     // The middle aperture has its own dark coffer above the broad steps.
-    between(...bounds,[westCourts[1]],(x,z,u,v)=>ceiling(x,z,u,v,h,'strip',3.085,true))
+    between(...bounds,westCourts,(x,z,u,v)=>ceiling(x,z,u,v,h,'strip',3.085,true))
   }
   for(const [l,n,r,s] of westCourts){
     band(l,n,r,n,depth,false,wood);band(r,n,r,s,depth,false,wood);
     band(r,s,l,s,depth,false,wood);band(l,s,l,n,depth,false,wood);
     mark('挑空',(l+r)/2,(n+s)/2,'void')
   }
+  room(3,'西翼南北天井与顶窗');
+  for(const b of [westCourts[0],westCourts[2]])courtRoof(b,h);
+  southReturn(depth);
+  room(3,'西翼阶梯上空');
   const [l,n,r,s]=westCourts[1],wid=r-l,d=s-n,z=(s+n)/2;
   box((l+r)/2,h+.123,z,wid,.245,d,'#302b2b');
   for(let j=0;j<=24;j++){
@@ -335,7 +403,7 @@ export function westLids(){
   const h=clear(2);
   const lid=(x,z,u,v)=>ceiling(x,z,u,v,h,'white',3.143);
   between(-68.94,-36.78,-41,well.north,[westCourts[0]],lid);
-  between(-68.94,well.south,-41,36.78,[westCourts[2]],lid)
+  between(-68.94,well.south,-41,36.78,[southCourtOpening],lid)
 }
 function wings(n){
   const h=clear(n),mat=n===3?vinyl:tile;
@@ -347,30 +415,45 @@ function wings(n){
     if(n===2&&s<0)between(lo,-29.59,hi,23.21,[westCourts[1]],(x,z,u,v)=>ceiling(x,z,u,v,h,'strip',3.08,true));
     else ceiling(lo,-29.59,hi,23.21,h,'strip',3.08,true);
     const a=s===1?41:-68.94,b=s===1?68.94:-41;
-    const offset=s<0?well.center:eastWell.center;
-    slab(a,-36.78,b,offset-4,mat);
-    if(n===2&&s===1){
-      // The two-storey lecture hall fills the south-east podium. The only
-      // open gallery is on the foyer side. A rail closes its three edges.
-      band(41,eastWell.north,68.94,eastWell.north,1.528,false,marble);
-      band(41,23.21,41,eastWell.south,1.484,false,marble);
-      band(41,eastWell.north,41,eastWell.south,1.484,false,marble);
-      mark('报告厅上空',54.9,20,'void')
-    }else slab(a,offset+4,b,36.78,mat);
-    if(s===1){
-      if(n!==2)slab(a,eastWell.north,b,eastWell.south,mat);
-      else{
-        slab(a,eastWell.north,eastWell.end,eastWell.south,mat);
-        rail(a,eastWell.south,eastWell.end,eastWell.south);
-        rail(eastWell.end,eastWell.north,b,eastWell.north);
-        rail(a,eastWell.south,a,23.21);
-        ceiling(41,eastWell.north,59.635,eastWell.south,h,'slats',2.184,true);
-        ceiling(59.635,eastWell.north,68.94,eastWell.south,h,'strip',1.977,true);
-        ceiling(41,eastWell.south,64.458,4.442,h,'strip',2.834);
-        ceiling(64.458,eastWell.south,68.94,7.931,h,'strip',1.955)
+    const offset=well.center;
+    if(s>0){
+      const {north,south,screen,header,end}=eastWell;
+      if(n!==2){
+        slab(a,-36.78,b,36.78,mat);
+        if(n===3)ceiling(a,north,b,south,h,'strip',3.05,true)
+      }else{
+        // The reception suite supports the upper storey, but the space
+        // between it and the two tiers of entry glazing is double height.
+        slab(a,-36.78,b,header,mat);
+        slab(a,header,screen,north,mat);
+        slab(a,north,end,south,mat);
+        band(a,23.21,a,south,1.484,false,marble);
+        // The last tread leads onto the mezzanine, not a fenced opening.
+        band(a,north,a,south,1.484,true,marble);
+        rail(a,south,end,south);
+        rail(a,south,a,23.21);
+        // Deep transverse oak beams and small lamps above the east steps.
+        const span=south-north,zc=(north+south)/2;
+        box((a+screen)/2,h+.079,zc,screen-a,.174,span,'#302629',soffit);
+        for(let i=0;i<8;i++){
+          const m=(screen-a)/8,x=a+m*(i+.5);
+          box(x,h-.041,zc,m-.091,.07,span-.056,'#4a3431',wood);
+          box(x+m/2,h-.201,zc,.197,.425,span,'#49322c',wood);
+          box(x+m/2,h-.414,zc,.196,.018,span,'#85604d',wood);
+          for(const u of [-1,0,1]){
+            const z=zc+u*span*.337;
+            box(x,h-.098,z,.162,.068,.161,'#434142',metal);
+            plane(x,h-.132,z,.122,.122,'#fff3dc',lamp,true)
+          }
+        }
+        ceiling(screen,north,b,south,h,'strip',1.977,true);
+        ceiling(a,south,b,auditorium.entry,h,'strip',2.834);
+        mark('报告厅上空',54.9,(auditorium.back+auditorium.front)/2,'void')
       }
-      if(n===3)ceiling(a,eastWell.north,b,eastWell.south,h,'strip',3.05,true)
     }else frame(0,offset,0,()=>{
+      // This frame is centred on the steps. Only the stair cut moves
+      // with it; the outside edges stay aligned with the facade.
+      slab(a,-36.78-offset,b,-4,mat);slab(a,4,b,36.78-offset,mat);
       if(n===1)slab(a,-4,b,4,mat);
       else{
         slab(a,-4,well.rear,4,mat);slab(well.end,-4,b,4,mat);
@@ -389,8 +472,7 @@ function wings(n){
       }
     });
     if(s>0){
-      for(const z of [-4.79,4.79])for(const x of [43.81,52.78,61.75])
-        if(n===2&&z<0&&x<59)pier(x,z-.569,h,1.04)
+      if(n===2)for(const x of [43.81,52.78])pier(x,eastWell.north-.596,h,1.04);
     }else{
       // Stop the piers short of the galleries' centre lines, leaving a
       // continuous route on the far side of each upright.

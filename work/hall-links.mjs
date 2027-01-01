@@ -4,7 +4,7 @@ import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,
  cream,milk,stone,grey,black,iron,steel,alum,oak,ash,walnut,blue,red,onyx,glass,white,mint,
  pane,lamp,metal,wood,tile,vinyl,textile,flat,windowMat,soffit,marble,boards,label,print,loc} from './hall-kit.mjs';
 import {rail,clear,beam} from './hall-shell.mjs';
-import {westWell,eastWell,sideWell,stairLayout,span,wingAxis,wingFront,wingWidth} from './hall-section.js';
+import {westWell,eastWell,sideSill,sideWell,stairLayout,span,wingAxis,wingFront,wingWidth} from './hall-section.js';
 import {directory} from './hall-prints.mjs';
 import {stairReturn} from './hall-west.mjs';
 import {cores} from './hall-cores.mjs';
@@ -157,43 +157,59 @@ function wingStairs(east=false){
   const {start,end}=westWell,mid=(start+end)*.5;
   room(1,east?'东厅阶梯':'西厅阶梯');
   const length=end-start,id=east?'eastFlight':'west';
+  // Seen from the lower hall the narrow treads are on the RIGHT in the
+  // east bay and on the LEFT in the west. Model the two sets independently.
+  const half=east?eastWell.half:4,flip=east?-1:1,scale=half/4;
+  const aisle=east?eastWell.center-eastWell.axis:-1.97,seat=flip*1.94*scale;
+  const hand=-flip*(half-.22),dz=east?2*(half-aisle-.115):3.86;
   for(const s of sides){
-    box(mid,1.92,s*4.019,length+.08,3.84,.164,'#ebe0cc',marble);
-    block(mid,s*4.019,length+.08,.164)
+    if(!east){
+      box(mid,1.92,s*4.019,length+.08,3.84,.164,'#ebe0cc',marble);
+      block(mid,s*4.019,length+.08,.164)
+    }
   }
-  block(mid+.221,0,length-.442,8);
-  const dz=3.86,runLength=end-start,part=(runLength-2*1.48)/3,dr=5.4/33;
+  block(mid+.221,0,length-.442,half*2);
+  const runLength=end-start,part=(runLength-2*1.48)/3,dr=5.4/33;
   for(let j=0;j<3;j++){
     const x=start+j*(part+1.48),y=1.8*j;
     for(let i=0;i<11;i++){
       const h=y+dr*(i+1),a=x+i*part/11,b=part/11;
-      box(a+b*.5,h*.5,-1.97,b+.001,h,dz,'#a36037',wood);
-      box(a+b*.5,h-.023,-1.97,b+.014,.046,dz,'#c48a57',wood);
-      box(a+.01,h-.011,-1.97,.017,.02,dz,'#f0c184',metal);
+      box(a+b*.5,h*.5,aisle,b+.001,h,dz,'#a36037',wood);
+      box(a+b*.5,h-.023,aisle,b+.014,.046,dz,'#c48a57',wood);
+      box(a+.01,h-.011,aisle,.017,.02,dz,'#f0c184',metal);
     }
-    ramp(id,[x,-1.97],[x+part,-1.97],3.86,1,2,y,y+1.8);
-    guard(x,x+part,y,y+1.8,-3.78,false);
+    ramp(id,[x,aisle],[x+part,aisle],dz,1,2,y,y+1.8);
+    guard(x,x+part,y,y+1.8,hand,false);
+    if(east){
+      // The central handrail continues across both landings.
+      guard(x,x+part,y,y+1.8,.046,false);
+      if(j<2)guard(x+part,x+part+1.48,y+1.8,y+1.8,.046,false);
+      for(let i=0;i<=2;i++){
+        const px=x+part*i/2,base=y+.9*i;
+        pipe([px,base+.021,.046],[px,base+1.061,.046],.022,steel,metal)
+      }
+    }
     for(let i=0;i<4;i++){
       const h=y+.45*(i+1),a=x+i*part/4,b=part/4;
-      box(a+b*.5,h*.5,1.94,b,h,3.96,'#aa693f',wood);
-      box(a+b*.5,h-.024,1.94,b+.014,.048,3.96,'#cc8b53',wood);
-      box(a,h-.011,1.94,.015,.023,3.96,'#f4cb86',metal);
+      box(a+b*.5,h*.5,seat,b,h,3.96*scale,'#aa693f',wood);
+      box(a+b*.5,h-.024,seat,b+.014,.048,3.96*scale,'#cc8b53',wood);
+      box(a,h-.011,seat,.015,.023,3.96*scale,'#f4cb86',metal);
       const pads=j===0?[[2.904],[.695,1.561],[1.518,2.402],[.721,1.795,2.904]][i]:
                      (i%2===0?[.817,2.679]:[1.722]);
-      for(const z of pads){
+      if(!east)for(const z of pads){
         const shade=(i+j)%3===2?'#8b6656':'#525e78';
         cylinder(a+.31,h+.025,z,.223,.049,'#474452',24,textile);
         cylinder(a+.31,h+.054,z,.209,.031,shade,24,textile,.223)
       }
     }
     if(j<2){
-      box(x+part+.74,(y+1.8)/2,0,1.48,y+1.8,7.84,'#c78d59',wood);
-      ramp(id,[x+part,-1.97],[x+part+1.48,-1.97],3.86,1,2,y+1.8,y+1.8);
-      guard(x+part,x+part+1.48,y+1.8,y+1.8,-3.78,false)
+      box(x+part+.74,(y+1.8)/2,0,1.48,y+1.8,7.84*scale,'#c78d59',wood);
+      ramp(id,[x+part,aisle],[x+part+1.48,aisle],dz,1,2,y+1.8,y+1.8);
+      guard(x+part,x+part+1.48,y+1.8,y+1.8,hand,false)
     }
   }
-  for(const z of [.02,3.85])pipe([end,5.4,z],[end,6.31,z],.051,alum);
-  box(end,6.19,1.94,.035,.17,3.82,blue);
+  for(const z of [flip*.02,flip*(half-.15)])pipe([end,5.4,z],[end,6.31,z],.051,alum);
+  box(end,6.19,seat,.035,.17,3.82*scale,east?alum:blue);
   // Two directory plinths, a lateral fire-cabinet panel and a return wall.
   if(!east){
   stairReturn(start);
@@ -213,15 +229,15 @@ function wingStairs(east=false){
   print('poster3',start+.158,1.743,5.745,1.042,.973,-H);
   label('← 西门',start-.155,2.787,-4.457,.468,.124,-H,'#fcfcf5','#283968');
   }
-  for(let i=0;i<5;i++)for(let k of sides){
+  if(!east)for(let i=0;i<5;i++)for(let k of sides){
     const xx=start+1.75+i*3.312;
     box(xx,3.694,k*3.794,1.29,.061,.149,'#f5e3d3');
     plane(xx,3.656,k*3.794,1.132,.097,'#fff9e9',lamp,true)
   }
   const title=east?'东厅阶梯':'西厅阶梯';
-  mark(title,start-.6,-1.97,'up');
-  zone(title,(westWell.rear+end)/2,0,end-westWell.rear,8);
-  room(2,title);block(end,2.06,.12,4.01);mark(title,end+.68,-1.97,'down');
+  mark(title,start-.6,aisle,'up');
+  zone(title,(westWell.rear+end)/2,0,end-westWell.rear,half*2);
+  room(2,title);block(end,flip*2.06*scale,.12,4.01*scale);mark(title,end+.68,aisle,'down');
 }
 function threshold(f,x,z,a,width,delta,length,name){
   room(f,'出入口');
@@ -232,17 +248,18 @@ function threshold(f,x,z,a,width,delta,length,name){
     face([[0,delta+.012,w],[length,.012,w],[length,.012,-w],[0,delta+.012,-w]],'#cec8b9',tile);
     for(const s of sides){
       const k=s*(w+.056);
-      const rise=name==='east'?.082:1;
+      const rise=1;
       face([[0,-.12,k],[length,-.12,k],[length,rise,k],[0,rise+delta,k]],cream,marble);
       box(.489,1.66+delta/2,k,.96,3.32+delta,.171,iron,metal);
-      pipe([0,rise+delta,k],[length,rise,k],name==='east'?.019:.046,alum,metal);
+      pipe([0,rise+delta,k],[length,rise,k],.046,alum,metal);
       block(length*.5,k,length,.162)
     }
   })
 }
 function exits(){
   threshold(1,0,-34.4,-H,3.68,.48,4.67,'north');
-  for(const s of sides)threshold(1,s*70.55,-2.956,s===1?PI:0,3.72,.66,5.26,s===1?'east':'westDoor');
+  const {inside,outside,width,rise,count,z}=sideSill;
+  const tread=(outside-inside)/count;
   room(1,'一层出入口');
   for(const s of sides){
     area(s*70.87,-2.956,4.48,3.72);
@@ -252,9 +269,16 @@ function exits(){
     // The vestibule is flush outside the slope. A level sill spanning
     // the sloped part would project 23 cm above it at its inside edge.
     box(s*71.602,.601,-2.956,2.106,.113,3.724,stone,marble);
-    const v=d=>[s*(65.29+d),.014+.66*d/5.26];
-    const [a,y]=v(3.174),[b,h]=v(5.257);
-    face([[a,y,-4.81],[b,h,-4.81],[b,h,-1.101],[a,y,-1.101]],stone,marble)
+    // A projecting approach used to split both interior floors in two.
+    // Keep its grade behind the glass, between the two side returns.
+    ramp(s===1?'east':'westDoor',[s*outside,z],[s*inside,z],width,1,1,rise,0);
+    for(const k of sides)block(s*(inside+outside)/2,z+k*(width*.5+.06),outside-inside,.165);
+    for(let i=0;i<count;i++){
+      const h=(i+1)*rise/count,x=s*(inside+(i+.5)*tread);
+      box(x,h*.5-.034,z,tread+.001,h+.068,width-.021,stone,marble);
+      box(x,h-.012,z,tread+.007,.027,width-.017,'#d5cbb9',marble);
+      for(let j=0;j<2;j++)box(x-s*(tread*.5-.043-j*.028),h+.002,z,.012,.003,width-.079,'#817b70',metal)
+    }
   }
   area(0,-36.73,3.68,8.91);mark('北门',0,-33.1,'exit');
   box(0,3.619,-33.12,4.02,.54,2.72,iron,metal);
@@ -322,14 +346,38 @@ function sideStair(s){
     if(!j)box(s*r,2.7,(n+b)/2,.126,5.4,b-n,'#e9e1d3',marble);
   }
   box(s*l,4.576,(n+k)/2,.127,1.65,k-n,'#e9e1d3',marble);
-  // A continuous barrier under the top flight prevents walking through
-  // its low underside from the bottom lobby.
+  // The footprint of the three runs is a C, not a solid rectangle.
+  // The lower lobby has a short recess between the first and last
+  // flights. Close only the underside of the steps, including the
+  // sloping cheeks visible from the foot of the stair.
   block(s*(u+r)/2,(n+b)/2,w,b-n);
   block(s*(a+u+.32)/2,z,u-a-.32,w);
-  block(s*(l+u)/2,(v+b)/2,u-l,b-v);
+  block(s*(a+u)/2,g,u-a,w);
   block(s*(r+u)/2,n,w,.13);
   box(s*x,1.887,n,w,3.774,.145,'#e8e1d4',marble);
-  block(s*l,1.192,.1,3.198);
+  const stone='#ded7cc';
+  for(let i=0;i<11;i++){
+    const h=t*(i+1)/11;
+    box(s*(a+(i+.5)*(u-a)/11),h/2,z,(u-a)/11,h-.03,w-.04,stone,marble);
+    box(s*x,(h+t)/2,v+(i+.5)*(k-v)/11,w-.04,h+t-.03,(k-v)/11,stone,marble)
+  }
+  for(const [z,h] of [[n,t],[k,2*t]])box(s*x,h/2,z+w/2,w-.04,h-.04,w,stone,marble);
+  // Face below the upper return. A cap conceals the small joint
+  // against the underside of the stair and does not cross the route.
+  const m=(a+u)*.5;
+  box(s*m,1.598,g,u-a,3.196,w-.034,milk);
+  box(s*a,1.598,g,.082,3.196,w-.034,stone,marble);
+  box(s*m,3.168,k+.009,u-a,.087,.079,'#c4bcae',metal);
+  box(s*m,.061,k+.009,u-a,.122,.071,'#a19c94',metal);
+  for(let i=1;i<6;i++)box(s*m,.516*i,k+.014,u-a,.005,.01,'#d0cbbe');
+  for(let i=0;i<4;i++)box(s*(a+i*(u-a)/3),1.56,k+.014,.004,3.115,.013,'#c7c2be');
+  // Fill between the low dado and the slope, never past the riser.
+  face([[s*a,3.17,k+.017],[s*u,3.17,k+.017],[s*u,2*t-.297,k+.017],
+    [s*a,2*t+t*(u-a)/(u-l)-.297,k+.017]],stone,marble);
+  const top=2*t+t*(u-a)/(u-l)-.299;
+  face([[s*a,3.163,k+.017],[s*a,top,k+.017],[s*a,top,b-.017],[s*a,3.163,b-.017]],stone,marble);
+  box(s*m,2.874,g,u-a,.076,w-.009,stone,marble);
+  block(s*a,g,.082,w);
   room(2,title);
   rail(s*l,n,s*r,n);rail(s*r,n,s*r,b);rail(s*r,b,s*l,b);rail(s*l,n,s*l,k);
   mark(title,s*(l-.52),g,'down');

@@ -2,9 +2,10 @@
 // Core corners, the open return beside each block and reading-room glass
 // are set out from the floor plans, rather than one generic central shaft.
 import {PI,H,sides,room,frame,solid,box,pipe,label,print,mark,zone,instance,block,
-  cream,milk,metal,marble,steel,iron,black,lamp,white,wood,tile,plane} from './hall-kit.mjs';
+  cream,milk,metal,marble,steel,iron,black,lamp,white,wood,tile,plane,tally} from './hall-kit.mjs';
 import {innerCore,outerCore,coreN,coreS} from './hall-section.js';
 import {clear,beam} from './hall-shell.mjs';
+import {upperReturn} from './hall-boundary.mjs';
 import {mapBoard} from './hall-furniture.mjs';
 
 function leafPair(f,x){
@@ -27,8 +28,8 @@ function leafPair(f,x){
   });
   label(f+' F  ▲',x,2.552,.238,.324,.113,0,'#151824','#c4e4ff')
 }
-function serviceDoor(x,a,f){
-  frame(x,-4.58,a,()=>{
+function serviceDoor(x,a,offset){
+  frame(x,offset,a,()=>{
     box(0,1.157,.032,1.312,2.32,.092,'#867774',metal);
     box(0,1.119,.084,1.19,2.229,.023,'#acabaa',metal);
     box(.14,1.119,.1,.016,2.229,.009,iron);
@@ -37,12 +38,75 @@ function serviceDoor(x,a,f){
     label('安全出口',0,2.526,.045,.613,.198,0,'#167d68')
   })
 }
+// Service-lift recesses shown in the separate floor drawings. NW, NE,
+// SW, SE. The first coordinate locates the end wall, the second the
+// cheek facing the stair. Only open the bays visited by a camera.
+const recesses={
+  4:[[20.63,-19.47,1],[20.33,-19.47],[20.63,17.61,1],[21,17.61,1]],
+  5:[[20.69,-19.61],[20.06,-19.61],[20.04,17.38],[20.94,17.40,1]],
+  6:[[19.40,-19.45],[19.95,-19.45],[20.54,17.50],[19.60,17.50]],
+  7:[[20.33,-19.14],[20.89,-19.32],[20.33,17.27],[20.51,17.27]],
+  8:[[20.31,-19.53],[20.43,-19.53],[20.77,17.46],[20.43,17.46]]
+};
+function coreShape(f,s,k,sign,z,depth,mid,side,h){
+  const section=recesses[f]?.[(k>0?2:0)+(s>0?1:0)]||
+    (f===1&&s<0&&k<0?[22.92,-19.392,1]:null);
+  const tint='#e4dfd8';
+  if(!section){solid(0,h*.5,-depth*.5,side,h,depth,tint,marble);return}
+  const [limit,offset,open]=section;
+  const reach=Math.abs(offset-z),back=depth-reach;
+  const width=outerCore-limit,run=sign*(limit-mid),edge=sign*side/2;
+  const v=-(depth+reach)/2,axis=(run+edge)/2;
+  solid(0,h/2,-reach/2,side,h,reach,tint,marble);
+  solid(-sign*width/2,h/2,v,side-width,h,back,tint,marble);
+  beam(run,-depth+.081,edge,-depth+.081,h,tint,.162,marble);
+  // The solid core returns to the lift recess along the blind side.
+  box(axis,.062,-reach-.015,width,.125,.037,'#b7ad9e',metal);
+  box(axis,h-.10,v,width,.087,back,milk);
+  plane(axis,h-.147,v,.593,.594,white,lamp,true);
+  if(f!==1){
+    frame(run,v,sign*H,()=>{
+      // Single inset lift on the rear face. No invented destination text.
+      box(0,1.238,.046,1.978,2.476,.093,'#554a48',metal);
+      for(const a of sides){
+        box(a*.423,1.171,.096,.834,2.332,.058,'#a3a09c','电梯门钢');
+        box(a*.938,1.232,.123,.151,2.465,.143,'#8d7f73',metal)
+      }
+      box(0,2.395,.129,1.997,.161,.148,'#897d72',metal);
+      box(1.119,1.221,.032,.102,.329,.076,steel,metal);
+      box(1.119,1.279,.076,.056,.057,.018,'#62636a',metal);
+      block(0,.104,2.023,.191)
+    })
+  }
+  serviceDoor(axis,PI,-reach);
+  const margin=open?.187:.383,clearance=open?1.754:1.346,height=2.323;
+  const inset=sign*(side/2-.082),mouth=-reach-margin-clearance/2;
+  solid(inset,h/2,-reach-margin/2,.164,h,margin,tint,marble);
+  const other=back-margin-clearance-.155;
+  solid(inset,h/2,-depth+.155+other/2,.164,h,other,tint,marble);
+  box(inset,(height+h)/2,mouth,.164,h-height,clearance,tint,marble);
+  frame(inset,mouth,sign*H,()=>{
+    for(const a of sides)box(a*(clearance/2-.031),height/2,0,.062,height,.207,'#938778',metal);
+    box(0,height,0,clearance,.092,.217,'#938778',metal);
+    if(!open){
+      box(0,1.144,-.093,clearance-.117,2.281,.063,'#c1b6a9',metal);
+      box(.308,1.047,-.022,.172,.026,.072,steel,metal);
+      box(0,1.546,-.053,.273,.561,.023,'#777470',metal);
+      block(0,-.071,clearance,.103)
+    }
+  });
+  if(open){
+    zone('侧廊前室',axis,v,width,back);
+    tally('可进入侧廊前室')
+  }else block(axis,v,width,back);
+  tally('核心筒回折')
+}
 function bank(f,s,k){
   const h=clear(f),z=k<0?coreN:coreS,depth=k<0?9.09:9.33;
   const sign=-s*k,mid=(innerCore+outerCore)*.5,side=outerCore-innerCore;
   frame(s*mid,z,k<0?0:PI,()=>{
     // Stone facing across both openings and a paler utility return.
-    solid(0,h/2,-depth/2,side,h,depth,'#e4dfd8',marble);
+    coreShape(f,s,k,sign,z,depth,mid,side,h);
     const u=sign*(19.47-mid);
     box(u,1.61,.008,5.961,3.213,.061,'#756663','深啡洞石');
     for(let j=1;j<8;j++)box(u,j*.411,.039,5.956,.006,.004,'#594f4f',metal);
@@ -59,26 +123,10 @@ function bank(f,s,k){
     box(x,1.096,.019,1.017,2.192,.059,'#d1cec8',metal);
     box(x,1.115,.056,.956,2.116,.027,'#dedbd6',metal);
     box(x+sign*.321,1.069,.092,.031,.239,.049,steel,metal);
-    // The service-side return through to the rear reading rows.
-    if(f>=4){
-      serviceDoor(sign*side*.5,sign*H,f);
-      beam(sign*7.255,-depth,sign*7.255,.012,h,'#e6e3dc',.136);
-      for(let i=0;i<3;i++){
-        const v=-depth*(i+.5)/3;
-        box(sign*7.157,1.16,v,.091,2.32,1.019,'#897361',wood);
-        box(sign*7.1,1.146,v,.031,2.207,.917,'#ac907a',wood);
-        box(sign*7.067,1.024,v+.36,.072,.195,.027,steel,metal)
-      }
-      block(sign*8.491,-depth/2,2.66,depth);
-      plane(sign*5.906,.029,-depth/2,2.493,depth,'#e9dfce',tile);
-      const id=(s>0)!==(k>0)?'洗手间':'安全出口';
-      label(id,sign*5.891,2.743,.026,1.07,.264,0,'#274569',white);
-      for(let a of sides)box(sign*5.891+a*.39,(h+2.859)/2,0,.013,h-2.859,.013,steel,metal);
-      beam(sign*4.533,-depth,sign*4.533,-depth+.209,h,milk,.127)
-    }
     mark('电梯',u,1.131,'lift');
     zone((k<0?'北':'南')+'电梯厅',u,1.33,5.97,2.658);
-  })
+  });
+  if(f>=4)upperReturn(f,s,k,z,depth,outerCore)
 }
 export function cores(){
   for(let f=1;f<=8;f++){

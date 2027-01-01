@@ -15,7 +15,6 @@ export function pathfinder(walker){
     let y=walker.elevation(f,x,z);
     if(f===1){
       if(x>=-2&&x<=2&&z< -29.73&&z>=-34.4)y=.6+.48*(-29.73-z)/4.67;
-      if(abs(x)>65.29&&abs(x)<70.55&&abs(z+2.956)<1.866)y=.6+.66*(abs(x)-65.29)/5.26
     }
     return y
   }

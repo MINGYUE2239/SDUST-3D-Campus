@@ -19,7 +19,7 @@ export function rounded(x,y,z,w,h,d,r,c,mat=flat,n=3){
 }
 // Leaves face inward (-z) and swing against the stationary jamb.
 export function vestibuleDoors(x,z,hinge,high){
-  const t='#232128',base=.441;
+  const t='#232128',base=.028;
   for(const s of sides){
     const name='swing:'+s+':'+hinge+':foyer'+high;
     instance(name,x+s*hinge,0,z,0,()=>{

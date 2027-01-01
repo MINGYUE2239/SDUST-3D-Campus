@@ -160,7 +160,7 @@ for(const [key,y] of [['lower',b5.patio-b5.drop+.612],['upper',b5.patio+.105]]){
 }
 // Test every row from four aisles plus the stage, checking for old slabs or
 // a platform with a different pitch than the walker's height model.
-const places=[[T.x,9.618],[T.x,crossover+.283],[T.x-3.189,9.289]];
+const places=[[T.x,T.apron-2.032],[T.x,crossover+.283],[T.x-3.189,T.apron-2.361]];
 for(let j=0;j<T.rows;j++)for(let u of [-12.87,-6.364,6.364,12.87])places.push([T.x+u,rowZ(j)]);
 for(let [x,z] of places){
   const y=plan.levels[1]+auditoriumFloor(x,z),p=new Vector3(x,y+1.77,z-433);

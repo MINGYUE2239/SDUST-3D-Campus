@@ -6,14 +6,16 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {studyViews} from './hall-study-views.js';
+import {detailFor,detailFrame} from './hall-details.js';
 const plan=JSON.parse(gunzipSync(read('.cache/plan.gz')));
 const exe=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f=>f&&existsSync(f));
-const study=process.argv.includes('--structure'),plate=process.argv.includes('--plate')&&!study;
-const out=process.env.HALL_DIR||(study?'../outputs/hall-structure':plate?'../outputs/hall-aligned':'../outputs/hall-shots');
-const width=+(process.env.HALL_WIDTH||(plate?1440:1920)),height=Math.round(width*(plate?.75:.625));
+const walls=process.argv.includes('--walls'),study=process.argv.includes('--structure')&&!walls,
+  plate=process.argv.includes('--plate')&&!study&&!walls;
+const out=process.env.HALL_DIR||(walls?'../outputs/hall-walls':study?'../outputs/hall-structure':plate?'../outputs/hall-aligned':'../outputs/hall-shots');
+const width=+(process.env.HALL_WIDTH||(walls?1536:plate?1440:1920)),height=Math.round(width*(plate?.75:.625));
 const plates=plate?JSON.parse(read('.cache/plates.json')):null;
 const want=process.argv.slice(2).filter(id=>!id.startsWith('--'));
-const stops=want.length?want.map(id=>plan.spots.find(q=>q.id===id)):plan.spots.filter(q=>study?studyViews[q.id]:!plate||q.plate);
+const stops=want.length?want.map(id=>plan.spots.find(q=>q.id===id)):plan.spots.filter(q=>walls?detailFor(q.id):study?studyViews[q.id]:!plate||q.plate);
 assert(stops.every(Boolean));
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-first-run','--disable-background-networking','--enable-webgl','--enable-unsafe-swiftshader']});
@@ -25,7 +27,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'){const error=m.text().slice(0,1700);if(errors.length<2)console.error(error);errors.push(error)}});
  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected network request '+r.url())});
  const key=k=>p.keyboard.press(k),click=s=>p.locator(s).click({timeout:9000});
- await p.goto(url+'?room='+stops[0].id+(study?'&libraryPlate=1&structure':plate?'&libraryPlate=1':'')+'#profile',{timeout:110000});
+ await p.goto(url+'?room='+stops[0].id+(walls?'&libraryPlate=1&walls':study?'&libraryPlate=1&structure':plate?'&libraryPlate=1':'')+'#profile',{timeout:110000});
  await p.waitForFunction(()=>window.campusStats?.frames>0||!document.getElementById('userError').hidden,null,{timeout:88000});
  assert(await p.locator('#userError').isHidden(),errors.join('\n'));
  await key('t');await click('[data-control="quality"][data-value="3"]');await key('t');await key('u');
@@ -42,13 +44,14 @@ try{
    await p.waitForFunction(({x,z,f})=>{
      const s=window.campusStats;
      return s.hall?.f===f&&Math.hypot(s.position[0]-x,s.position[2]-z+433)<.009
-   },q,{timeout:10500});
+   },walls?detailFor(q.id):q,{timeout:10500});
    await p.waitForTimeout(i?392:1440);
    const info=await p.evaluate(()=>{const {position,size,hall,quality}=window.campusStats;return {position,size,f:hall.f,quality}});
    assert.equal(info.quality,3);
-   if(study){
+   if(study||walls){
      assert.equal(await p.evaluate(()=>window.campusStats.libraryPlate),q.id);
-     info.pose=studyViews[q.id]
+     info.pose=walls?detailFrame(q.id,plan.levels):studyViews[q.id];
+     if(walls)assert(info.pose&&q.f===info.pose.f,'Invalid detail floor '+q.id)
    }
    if(plate){
      const {matrix,id}=await p.evaluate(()=>({matrix:window.campusStats.worldToClip,id:window.campusStats.libraryPlate}));

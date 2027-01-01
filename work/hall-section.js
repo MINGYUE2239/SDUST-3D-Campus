@@ -1,8 +1,10 @@
 // Section through the lecture hall in the east podium. These fitted values
 // are estimates from the foyer, stage and seating photographs, not survey
 // coordinates. The mesh, camera ground and walking controller share them.
-export const auditorium={x:54.93,w:27.213,back:36.276,front:5.362,apron:11.65,
-  rows:24,start:14.064,pitch:.857,cross:1.184,rise:.15,seat:.519,stage:.992,
+// Hold the rear wall and the gallery doors fixed. Fit the unmeasured
+// stage and seating between them without scaling a seat or the risers.
+export const auditorium={x:54.93,w:27.213,back:36.276,entry:11.183,east:8.829,west:13.358,front:11.484,apron:15.488,
+  rows:24,start:17.58,pitch:.705,cross:1.18,rise:.15,seat:.519,stage:.992,
   stairEnd:9.12,stairStart:7.513,stepDepth:1.247};
 const t=auditorium;
 export const rowZ=j=>t.start+t.pitch*j+(j>=t.rows/2?t.cross:0);
@@ -11,7 +13,7 @@ export const crossover=(rowZ(11)+rowZ(12))/2;
 export const edgeAt=j=>j===0?rowZ(0)-t.pitch*.5:j===t.rows?t.back:(rowZ(j)+rowZ(j-1))*.5;
 const clamp=n=>Math.max(0,Math.min(1,n));
 export function onStage(u,z){
-  return z>=t.front&&z<=t.apron&&Math.abs(u)<t.stairEnd+.032
+  return z>=t.front&&z<=t.apron&&(Math.abs(u)<t.stairStart||z>=t.apron-t.stepDepth&&Math.abs(u)<t.stairEnd+.032)
 }
 export function auditoriumFloor(x,z){
   const u=Math.abs(x-t.x);
@@ -19,14 +21,20 @@ export function auditoriumFloor(x,z){
   if(z<t.apron+.015){
     if(u>=t.stairEnd)return 0;
     if(u<t.stairStart)return t.stage;
-    return t.stage*clamp((t.stairEnd-u)/(t.stairEnd-t.stairStart));
+    // The stair is only as deep as the downstage landing. Behind it
+    // the east entrance passage must remain at the level of the foyer.
+    if(z<t.apron-t.stepDepth)return 0;
+    // A tread rises at its leading edge. Centre the walking plane on
+    // the six tread tops, feathering the first nosing into the apron.
+    const q=(t.stairEnd-u)/(t.stairEnd-t.stairStart);
+    return t.stage*clamp(q+clamp(6*q)/12);
   }
   if(z<rowZ(0))return 0;
   // A gently smoothed foot path follows the actual stair nosings. An
   // interpolated cross aisle stays at one height across its clear width.
   if(z>=rowZ(t.rows-1))return rowBase(t.rows-1);
-  if(z<crossover-1.003)return (z-t.start)/t.pitch*t.rise;
-  if(z>crossover+1.003)return (z-t.start-t.cross)/t.pitch*t.rise;
+  if(z<crossover-(t.pitch+t.cross)/2)return (z-t.start)/t.pitch*t.rise;
+  if(z>crossover+(t.pitch+t.cross)/2)return (z-t.start-t.cross)/t.pitch*t.rise;
   return rowBase(11)+t.rise*clamp((z-crossover+.235)/.47);
 }
 
@@ -40,10 +48,17 @@ export const westWell=Object.freeze({start:-59.54,end:-42.36,rear:-68.32,
   center,axis:center-1.97,north:center-4,south:center+4});
 export const westService=Object.freeze({x:-72.619,z:-15.018,door:-60.395,wall:-10.861});
 
-// The east flight is fitted between the existing east door and the retained
-// lecture auditorium. This bay is a local adjustment to the tour footprint.
-export const eastWell={start:59.54,end:42.36,center:-1.105,axis:.865,north:-5.105,south:2.895};
-export const eastPath=()=>[[eastWell.start+.87,eastWell.axis],[eastWell.end-.79,eastWell.axis]];
+// Both glazed side entrances open on level hall floors. Resolve the
+// existing exterior height difference within the vestibules. The hidden
+// steps are an estimate, not measured from the public photos.
+export const sideSill=Object.freeze({inside:68.758,outside:70.55,z:-2.956,width:3.72,rise:.66,count:4});
+
+// East stair between the three reception rooms and the auditorium.
+// Photos 138–143 and the view looking west put the pedestrian side north.
+const en=3.618,es=10.945;
+export const eastWell=Object.freeze({start:59.54,end:42.36,center:(en+es)/2,axis:5.479,
+  north:en,south:es,half:(es-en)/2,screen:59.568,reception:-5.716,header:-11.042});
+export const eastPath=()=>[[eastWell.start+.87,eastWell.axis],[eastWell.end-.79,eastWell.axis],[39.426,eastWell.axis]];
 
 // The atrium flights alternate about a central landing on the north side.
 // Lower side runs and the over-bridge return are registered separately.
@@ -78,9 +93,16 @@ export function sidePath(s){
     [s*(outer-width/2),north+width/2],[s*(outer-width/2),south-width/2],
     [s*(inner-.97),south-width/2]]
 }
+// Keep the 209 / 210 front, the south passage and the end window on
+// one line after fitting the two classrooms to the existing west facade.
+export const westTeaching=Object.freeze({front:-61.416,door:23.665,depth:7.125,
+  south:30.378,wall:-58.751,end:36.425});
 export const westCourts=[
   [-63.796,-13.454,-45.254,-5.687],[-63.796,3.305,-34.259,11.063],[-63.796,20.45,-45.567,27.784]
 ];
+// Lower opening inside the measured rail axes. The local returns provide
+// a ceiling above both classroom fronts without altering the upper aisle.
+export const southCourtOpening=Object.freeze([westTeaching.front+1.288,westCourts[2][1],westCourts[2][2],26.067]);
 export const span=2.456;
 export const stairX=.997,wingAxis=15.206,wingWidth=2.036,wingFront=-3.467;
 export function stairLayout(f){

@@ -1,5 +1,32 @@
 # 山东科技大学青岛校区 3D 漫游
 
+## v1.9.0 · 图书馆墙体与通道
+
+**[从一层东厅开始漫游](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair&detail=1)**　｜　**[查看 31 处墙体对照](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html)**　｜　[楼层导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)　｜　[校园首页](https://mingyue2239.github.io/SDUST-3D-Campus/)
+
+[![图书馆东厅木阶梯，点击进入漫游](https://raw.githubusercontent.com/MINGYUE2239/SDUST-3D-Campus/v1.9.0/media/library-eaststair.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair&detail=1)
+
+- 一层补齐东厅木阶梯侧墙，分开报告厅与候场区，打通西厅和服务厅旁的通道。
+- 二层调整[山科之窗](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html#window)两侧展廊、演播厅侧廊和西南教室门洞。[207 会议室](https://mingyue2239.github.io/SDUST-3D-Campus/?room=r207&detail=1)的两扇门分列投影幕两侧。
+- 三层复核天井、借阅区与展区的转角。四至八层补齐电梯厅和侧廊的端墙，调整玻璃隔断。
+- 在[前后对照页](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html#r207)拖动分界线，切到“平面”可比较同一高度的剖切图。“楼层总图”包含 8 个楼层。选好位置后点击“从这里漫游”，即可在同一机位继续行走。
+
+本次在模型中检查了 424 条步行路线及 86 处墙面和通行边界。照片无法确定的尺寸仍为推估。详见[墙体复核记录](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.9.0/LIBRARY-WALLS.md)和[逐区依据](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.9.0/LIBRARY-FIELD.md)。
+
+### 下载
+
+| 文件 | 用途 |
+| --- | --- |
+| [SDUST-Offline.zip](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Offline.zip) | 完整解压后打开 `图书馆墙体对照.html` 或 `走进图书馆.html`。含校园、北门小吃街和砚湖导览。 |
+| [SDUST-Campus.html](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Campus.html) | 可离线打开的单文件 3D 漫游，约 150.6 MiB |
+| [图书馆 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Library.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Library.glb) | 独立建筑。Blender 工程含 63 个室内机位与 10 个室外机位，第 5 帧为东厅，第 26 帧为 207 会议室。 |
+| [全校 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Campus.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-Campus.glb) | 含更新后的图书馆 |
+| [北门小吃街 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Street.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Street.glb) | 沿用 v1.8.0 独立街区 |
+| [街区近景 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Studies.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Studies.glb) · [实走视频](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SDUST-North-Preview.mp4) | 保留北门四组近景和无声视频 |
+| [SHA256SUMS.txt](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.9.0/SHA256SUMS.txt) | 11 个下载文件的 SHA-256 校验值 |
+
+本项目为非官方三维重建，不能用于现实导航或测量。
+
 ## v1.8.0 · 北门商铺与过街路线复核
 
 **[从北门步行到小吃街](https://mingyue2239.github.io/SDUST-3D-Campus/?walk=20)**　｜　[小吃街昼夜导览](https://mingyue2239.github.io/SDUST-3D-Campus/market.html)　｜　[原 88 处复核](https://mingyue2239.github.io/SDUST-3D-Campus/market.html#recheck)　｜　[待核立面索引](https://mingyue2239.github.io/SDUST-3D-Campus/pending.html)　｜　[校园首页](https://mingyue2239.github.io/SDUST-3D-Campus/)

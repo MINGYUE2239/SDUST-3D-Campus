@@ -1,7 +1,7 @@
 // Each still must be taken at the actual named indoor pose in the offline
 // viewer. Only include the model; the photo overlay accepts a local File.
 import {createCanvas,loadImage} from '@napi-rs/canvas';
-import {readFileSync as read,writeFileSync as write} from 'node:fs';
+import {existsSync,readFileSync as read,writeFileSync as write} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
@@ -53,6 +53,7 @@ const layouts=Array.from({length:8},(_,i)=>{
   const {rects,blocks}=floors[i+1];
   return {rects,blocks,stairs:ramps.filter(r=>r.to!==r.from&&(r.from===i+1||r.to===i+1)).map(({a,b,w})=>[a[0],a[1],b[0],b[1],w])}
 });
-const html=read('hall-gallery.html','utf8').replace('__SPOTCOUNT__',String(spots.length)).replace('__ROOM_INDEX__',()=>read('hall-index.js','utf8')).replace('__HALL__',()=>JSON.stringify({data,features,levels,layouts}).replaceAll('<','\\u003c'));
+const wallLink=existsSync('../outputs/图书馆墙体对照.html')?'<a href="图书馆墙体对照.html" style="font-weight:600;color:#005953">墙体前后对照 ↗</a>':'';
+const html=read('hall-gallery.html','utf8').replace('<!--WALLBOOK-->',wallLink).replace('__SPOTCOUNT__',String(spots.length)).replace('__ROOM_INDEX__',()=>read('hall-index.js','utf8')).replace('__HALL__',()=>JSON.stringify({data,features,levels,layouts}).replaceAll('<','\\u003c'));
 write('../outputs/图书馆导览.html',html);
 console.log(data.length,'stops,',data.filter(q=>q.ref).length,'cloud references,',Math.round(Buffer.byteLength(html)/1024),'KiB');
