@@ -1,3 +1,4 @@
+import {seatPoint} from './hall-kit.mjs';
 // 西侧门厅 / 西侧门厅阶梯 / 视频监控中心. The three panos show the same
 // door from different bearings. Only the publicly visible outer room is
 // modelled. Lengths behind the foreground objects are estimates.
@@ -183,6 +184,7 @@ function publicDesk(){
         cylinder(0,.729,0,.199,.104,'#202127',24,textile,.218);
         cylinder(0,.784,0,.173,.018,'#292a2d',24,textile,.199)
       });
+      seatPoint('高脚凳',x,1.016,0,1.512);
       block(x,1.016,.477,.477);tally('座椅')
     }
     // Low planting and a three-light blue wall. The medallion is a
@@ -207,12 +209,12 @@ function waitingRoom(){
   // Two small tables by the glass partition, as seen facing back from
   // the machines. White moulded seats have four inclined wooden legs.
   for(let j=0;j<2;j++){
-    const x=6.656,z=.206+2.389*j;
+    const x=6.656,z=.034+2.761*j;
     cylinder(x,.744,z,.419,.044,'#fffdfa',32);
     cylinder(x,.378,z,.047,.728,'#f3f2ed',14,metal);
     cylinder(x,.051,z,.296,.067,'#e5e6e6',24,metal);
     block(x,z,.833,.833);
-    for(let a of [H,PI+.41,PI*2-.41])chair(x-.754*sin(a),z+.754*cos(a),a,'#f3f1e7','wood')
+    for(let a of [H,PI+.41,PI*2-.41])chair(x-(a===H?.691:.754)*sin(a),z+.754*cos(a),-a,'#f3f1e7','wood')
   }
   const X=18.334;
   // Joined dark waiting seats below the three wall frames.

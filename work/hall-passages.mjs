@@ -3,6 +3,7 @@
 // is represented. Their interiors and contents are unknown.
 import {H,PI,sides,room,frame,box,solid,mark,zone,metal,marble,soffit,label} from './hall-kit.mjs';
 import {clear} from './hall-shell.mjs';
+import {washroomBlock} from './hall-sanitary.mjs';
 import {eastLobby} from './hall-boundary.mjs';
 import {linear,disc,airslot} from './hall-ceilings.mjs';
 import {panelPhoto} from './hall-exhibits.mjs';
@@ -48,11 +49,13 @@ export function lowerPassages(door){
   const h=clear(1);
   room(1,'西侧环廊');
   // The western corner of the tower has an L-shaped through-route.
-  returnWall(-40.86,11.622,-29.387,20.448,h);
+  returnWall(-40.86,11.622,-35.307,20.448,h);
+  returnWall(-35.307,11.622,-29.387,11.779,h);
+  returnWall(-35.307,20.292,-29.387,20.448,h);
+  washroomBlock(1,-1,29.387,11.779,20.292,35.214,[3.006,5.235],h);
   returnWall(-40.86,20.448,-34.108,21.452,h);
   returnWall(-40.86,4.937,-34.256,11.622,h);
   returnWall(-30.982,25.029,-25.753,29.019,h);
-  door(-29.301,15.843,H,h,'',1.441,true);
   door(-35.393,21.549,0,h,'',1.511,true);
   door(-31.191,20.545,0,h,'',1.364,true);
   door(-28.438,24.934,PI,h,'',1.653,true);
@@ -82,7 +85,10 @@ export function lowerPassages(door){
   }
   room(1,'一层东侧接待走廊');
   // Closed A–C doors follow the north side of the lecture foyer.
-  returnWall(29.263,-29.387,40.848,-11.046,h);
+  returnWall(29.263,-29.387,40.848,-22.455,h);
+  returnWall(29.263,-13.256,40.848,-11.046,h);
+  returnWall(35.195,-22.455,40.848,-13.256,h);
+  washroomBlock(1,1,29.263,-22.455,-13.256,35.077,[2.98,5.303],h);
   returnWall(45.69,-30.228,68.63,-11.042,h);
   returnWall(34.247,-5.612,39.332,3.555,h);
   door(36.961,-5.716,PI,h,'接待室',1.432,true);

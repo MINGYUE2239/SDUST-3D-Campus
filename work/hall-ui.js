@@ -1,7 +1,7 @@
 // Plan is projected from finished-floor surfaces and collision rectangles.
 // No schematic is presented as an emergency map or as a measured floor plan.
-function paint(canvas,plan,pose,here,f,mini){
-  const floor=plan.floors[f],points=plan.spots.filter(q=>q.f===f);
+function paint(canvas,plan,pose,here,f,mini,equipment=false){
+  const floor=plan.floors[f],points=(equipment?plan.amenities:plan.spots).filter(q=>q.f===f);
   const cx=pose.x,cz=pose.z+433;
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(w<2||h<2)return;
@@ -36,6 +36,9 @@ function paint(canvas,plan,pose,here,f,mini){
     if(Math.abs(v[2]-u[2])>.09)for(let i=0;i<l;i+=.49){ctx.fillStyle='#af8b68';ctx.fillRect(i*k,-t.w*k/2,.81,t.w*k)}
     ctx.restore()
   }
+  if(!equipment)for(const q of plan.amenities){
+    if(q.f===f&&q.id.startsWith('wc-'))label('WC',x(q.x),z(q.z),'#fff',mini?9:10,'#6c8188')
+  }
   if(!mini)for(const [id,u,v,kind] of floor.marks){
     if(['void','exit','up','down','lift'].includes(kind)){
       const exit=kind==='exit',s=kind==='up'?'↑':kind==='down'?'↓':'';
@@ -46,12 +49,22 @@ function paint(canvas,plan,pose,here,f,mini){
   const markers=[];
   points.forEach((q,j)=>{
     let a=x(q.x),b=z(q.z),r=mini?3.66:w<410?9:10.6;
-    if(!mini)for(let m=0;m<7;m++){
-      const near=markers.find(p=>Math.hypot(p.x-a,p.z-b)<2*r+3);if(!near)break;
-      const dir=a>=near.x?1:-1;a=near.x+dir*(r*2+3)
+    if(!mini){
+      // Closely spaced cubicles and adjacent lift cars must keep separate
+      // clickable targets in the compressed floor plan.
+      const free=(u,v)=>u>r&&v>r&&u<w-r&&v<h-r&&!markers.some(p=>Math.hypot(p.x-u,p.z-v)<r*2+2);
+      const u=a,v=b;
+      if(!free(a,b)){
+        search:for(let ring=1;ring<=6;ring++)for(let m=0;m<8*ring;m++){
+          const angle=(m/(8*ring))*Math.PI*2;
+          const i=u+Math.cos(angle)*(r*2+3)*ring,j=v+Math.sin(angle)*(r*2+3)*ring;
+          if(free(i,j)){a=i;b=j;break search}
+        }
+        ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(a,b);ctx.lineWidth=1.1;ctx.strokeStyle='#644f3a8c';ctx.stroke()
+      }
     }
     if(a<0||a>w||b<0||b>h)return;
-    disc(a,b,r,'#275b49','#fff');
+    disc(a,b,r,equipment?'#865728':'#275b49','#fff');
     if(!mini)label(String(j+1).padStart(2,'0'),a,b,'#fff',10);
     markers.push({x:a,z:b,id:q.id})
   });
@@ -78,8 +91,9 @@ export function hallInterface({library,p,status,visit,exit,map,icon,walk,lift}){
   const $=id=>document.getElementById(id);
   const button=document.querySelector('[data-idx="505"]'),plan=library.plan;
   const mini=()=>{if(status())paint($('mini'),plan,p,status(),status().f,true)};
-  let f=2,targets=[],last=-1;
-  const redraw=()=>{if(status())targets=paint($('hallMap'),plan,p,status(),f,false)||[]};
+  let f=2,targets=[],last=-1,equipment=false;
+  const entries=()=>equipment?plan.amenities:plan.spots;
+  const redraw=()=>{if(status())targets=paint($('hallMap'),plan,p,status(),f,false,equipment)||[]};
   function show(n){
     f=n;
     const here=status();
@@ -90,12 +104,19 @@ export function hallInterface({library,p,status,visit,exit,map,icon,walk,lift}){
       b.classList.toggle('current',+b.dataset.floor===here.f)
     }
     $('toLift').textContent='电梯到 '+n+'F';
+    $('hallAreas').setAttribute('aria-pressed',!equipment);
+    $('hallAmenities').setAttribute('aria-pressed',equipment);
+    $('hallList').classList.toggle('equipment',equipment);
+    $('hallHint').textContent=equipment?'估位表示该处位置待核实。隔断、洁具与轿厢按空间估配。':'也可点地图上的编号前往';
     $('hallList').replaceChildren();
-    for(const [i,q] of plan.spots.filter(q=>q.f===n).entries()){
+    for(const [i,q] of entries().filter(q=>q.f===n).entries()){
       const row=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');
-      a.dataset.stop=q.id;a.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+q.name;
-      a.title='直接前往 '+q.name;a.onclick=()=>visit(q.id);
-      b.dataset.to=q.id;b.className='toStop';b.innerHTML=icon('walk')+'步行';b.title='步行前往 '+q.name;b.setAttribute('aria-label',b.title);b.onclick=()=>walk(q);
+      a.dataset[equipment?'amenity':'stop']=q.id;a.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+q.name;
+      a.title=q.note||'直接前往 '+q.name;a.onclick=()=>visit(q);
+      if(q.note?.includes('推测')){
+        const mark=document.createElement('small');mark.textContent='估位';a.append(mark)
+      }
+      b.dataset[equipment?'toAmenity':'to']=q.id;b.className='toStop';b.innerHTML=icon('walk')+'步行';b.title='步行前往 '+q.name;b.setAttribute('aria-label',b.title);b.onclick=()=>walk(q);
       row.append(a,b);$('hallList').append(row)
     }
     $('hallList').scrollTop=0;redraw();
@@ -103,11 +124,13 @@ export function hallInterface({library,p,status,visit,exit,map,icon,walk,lift}){
   $('hallMap').onclick=e=>{
     const r=$('hallMap').getBoundingClientRect();
     const q=targets.find(m=>Math.hypot(e.clientX-r.left-m.x,e.clientY-r.top-m.z)<14);
-    if(q)visit(q.id)
+    if(q)visit(entries().find(item=>item.id===q.id))
   };
   for(let j=1;j<=8;j++){
     const b=document.createElement('button');b.dataset.floor=j;b.textContent=j+'F';b.onclick=()=>show(j);$('hallFloor').append(b)
   }
+  $('hallAreas').onclick=()=>{equipment=false;show(f)};
+  $('hallAmenities').onclick=()=>{equipment=true;show(f)};
   $('toLift').onclick=()=>lift(f);$('leaveHall').onclick=exit;$('backToCampus').onclick=map;
   function sync(s){
     const n=s?.f??0;if(n===last)return;

@@ -29,7 +29,10 @@ const fs=`
 varying vec3 P,N,C;
 varying vec2 st;
 uniform sampler2D image,ground,mirror,irradiance;
-uniform float day,level,mirrorY,kind,reflecting,strength;
+uniform float day,level,mirrorY,kind,reflecting,strength,wallReflection;
+uniform vec4 reader;
+uniform vec2 taskLamp;
+uniform vec4 wallPlane;
 uniform mat4 reflectMatrix;
 float hash(vec2 v){return fract(52.982*fract(dot(v,vec2(.06711056,.00583715))));}
 float grain(vec2 q){
@@ -49,7 +52,11 @@ float glint(vec3 r){
 }
 void main(){
   #include <logdepthbuf_fragment>
-  if(reflecting>.5&&P.y<=mirrorY+.045)discard;
+  if(reflecting>.5){
+    if(wallReflection>.5){
+      if(dot(wallPlane,vec4(P,1.))<.021)discard;
+    }else if(P.y<=mirrorY+.045)discard;
+  }
   vec3 n=gl_FrontFacing?N:-N;
   vec3 v=normalize(cameraPosition-P);
   vec3 q=P+vec3(0.,0.,433.);
@@ -103,7 +110,7 @@ void main(){
   // Material IDs are shared across all instanced fittings and static floors.
   if(kind==16.){ // sand-etched dividers on the desks
     alpha=.827+.108*edge;
-    shade=1.01+.138*above+.076*grain(coord*481.);
+    shade=.873+.108*above+.069*grain(coord*481.);
     spec+=.089*glint(r);
   }else if(kind==17.){ // bronze-tinted panes in the public corridors
     alpha=(q.y<10.24&&abs(q.x)>66.?.603:.445)+.326*edge;
@@ -207,8 +214,10 @@ void main(){
       }
     }
   }else if(kind==7.){ // woven upholstery
-    shade+=.078*(grain(coord*361.)-.43);
-    spec+=.037*edge;
+    float nap=1.-smoothstep(.0016,.005,length(fwidth(coord)));
+    float weft=sin(1267.*coord.y+.127*sin(209.*coord.x))*cos(1493.*coord.x+.079*cos(337.*coord.y));
+    shade+=.047*(grain(coord*361.)-.43)+nap*(.041*weft+.028*(grain(coord*611.)-.5));
+    spec+=edge*(.035+.105*sqrt(max(col,vec3(0.))));
   }else if(kind==8.){ // roller shade over window
     float fall=smoothstep(-.27,1.,v.y+.223);
     col=mix(vec3(.158,.211,.232),vec3(.874,.926,.968),day)*(.81+.22*above);
@@ -325,6 +334,18 @@ void main(){
     float horizon=pow(.5+.5*sheen,10.)*smoothstep(-.2,.6,r.y);
     shade*=.57+.53*gradient+.132*brushed+.049*cos(47.*r.x);
     spec+=vec3(1.,.91,.85)*(.031+gradient*.128+.109*horizon+.055*brushed+.219*glint(r));
+  }
+  if(kind==23.){
+    shade+=.072+.041*max(n.y,0.);
+    spec+=vec3(.854,.925,1.)*(.073*edge+.114*glint(r)+.264*pow(max(0.,dot(r,normalize(vec3(.4,.78,.64)))),32.));
+  }else if(kind==24.){
+    vec2 joint=vec2(coord.x,y)/vec2(.601,.303);
+    float grainy=grain(coord*vec2(18.,46.))-.5;
+    shade+=.045+.048*grainy+.034*grain(coord*4.)-.245*seam(joint,.0031);
+    spec+=.027*edge+.059*glint(r);
+  }else if(kind==25.){
+    shade=.624+.173*max(0.,r.y);
+    spec+=.108*glint(r)+.091*edge;
   }
   float occlusion=1.;
   float base=level;
@@ -448,7 +469,35 @@ void main(){
     }
     rgb*=lum;
   }
+  // One strip per reader, carried by an instanced desk. Work in that side's
+  // local frame, so the opposite seat and the next bank do not light up.
+  if(kind==26.)rgb=vec3(.462,.459,.436);
+  if(taskLamp.x>.0&&abs(q.y-level-1.)<.48&&all(lessThan(abs(q.xz-reader.xy),vec2(.94)))){
+    vec2 relative=q.xz-reader.xy;
+    float lateral=dot(relative,vec2(reader.w,-reader.z));
+    float depth=dot(relative,reader.zw);
+    float halfwidth=taskLamp.y;
+    if(kind==26.&&depth>0.&&abs(lateral)<halfwidth){
+      rgb=vec3(.60,.59,.56)+taskLamp.x*vec3(1.31,1.22,1.05);
+    }else if(depth>-.012&&depth<.793&&q.y-level<1.327&&kind!=2.){
+      float crossFade=1.-smoothstep(halfwidth*.27,halfwidth*1.29,abs(lateral));
+      float cone=exp(-pow(abs((depth-.276)*2.74),2.))*smoothstep(-.012,.067,depth);
+      vec3 aim=normalize(vec3(-relative.x*.36,1.33-y,-relative.y*.36));
+      float incidence=.29+.71*max(dot(n,aim),.0);
+      float localPool=taskLamp.x*crossFade*cone*incidence*smoothstep(.554,.751,y);
+      vec3 lightGain=localPool*(.493*col+.054)*vec3(1.,.897,.793);
+      rgb+=lightGain*max(vec3(.11),1.-rgb*.711);
+    }
+  }
   rgb=mix(rgb,vec3(.89,.896,.893),smoothstep(20.,138.,dist)*.083);
+  if(kind==25.&&reflecting<.5&&wallReflection>.5&&abs(dot(wallPlane,vec4(P,1.)))<.025){
+    vec4 t=reflectMatrix*vec4(P,1.);
+    vec2 a=t.xy/t.w*.5+.5;
+    if(t.w>.0&&min(a.x,a.y)>.0&&max(a.x,a.y)<1.){
+      vec3 mirrorLight=texture2D(mirror,a).rgb;
+      rgb=mix(rgb,mirrorLight*vec3(.928,.962,.978),.90)+vec3(.008,.016,.016);
+    }
+  }
   // A gentle shoulder on pale floors preserves the ceiling lights.
   if(kind!=2.){
     rgb=max(vec3(.002),rgb-.014);
@@ -534,13 +583,14 @@ function occlusion(plan,f){
   const tex=new T.DataTexture(red,c.width,c.height,T.RedFormat);
   tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex
 }
-const kinds=['内装','清玻璃','照明','拉丝钢','木皮','抛光砖','地胶','织物','窗景','吊顶','米黄石材','书脊','导视','素色','木地板','百叶','磨砂隔板','茶色玻璃','黑镜钢','红木漆','栗木端板','深啡洞石','电梯门钢'];
+const kinds=['内装','清玻璃','照明','拉丝钢','木皮','抛光砖','地胶','织物','窗景','吊顶','米黄石材','书脊','导视','素色','木地板','百叶','磨砂隔板','茶色玻璃','黑镜钢','红木漆','栗木端板','深啡洞石','电梯门钢','卫生陶瓷','墙面瓷砖','银镜玻璃','阅读灯'];
 const U=value=>({value});
+import {slideOffset} from './hall-actions.js';
 import {leafAngle} from './hall-hinges.js';
 export function buildHallScene(scene,renderer,camera,gltf,plan){
   const root=new T.Group(),outside=[...scene.children];
   root.name='图书馆室内';scene.add(root);
-  const shared={day:U(1),level:U(6),mirrorY:U(6),reflecting:U(0),ground:U(null),irradiance:U(null),strength:U(0),mirror:U(null),reflectMatrix:U(new T.Matrix4())};
+  const shared={reader:U(new T.Vector4()),taskLamp:U(new T.Vector2()),day:U(1),level:U(6),mirrorY:U(6),wallPlane:U(new T.Vector4()),wallReflection:U(0),reflecting:U(0),ground:U(null),irradiance:U(null),strength:U(0),mirror:U(null),reflectMatrix:U(new T.Matrix4())};
   const materials=new Map(),protos=new Map(),parts=[],meshes=[];
   gltf.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
   for(const o of meshes){
@@ -566,7 +616,7 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
     parts.push({floor,o,gallery,title});
     root.add(o)
   }
-  const cells=new Map(),m=new T.Object3D(),leaves=[];
+  const cells=new Map(),m=new T.Object3D(),leaves=[],sliders=[];
   for(const r of plan.fittings){
     const [n,id,x,y,z]=r,desc=plan.components[id][1];
     const detail=/case|seat|table|pushCart|reading|plant|sofa|blueGate|foldDesk/.test(desc);
@@ -576,6 +626,16 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
   }
   for(const rows of cells.values()){
     const [floor,id]=rows[0],src=protos.get(id),title=plan.components[id][1];
+    if(title.startsWith('slide:')){
+      const [,type,sign]=title.split(':');
+      for(const [,,x,y,z,s,a,sy] of rows){
+        const o=new T.Mesh(src.geometry,src.material);
+        o.position.set(x,y,z);o.rotation.y=a;o.scale.set(s,sy,s);o.name=title;
+        sliders.push({o,floor,x,z,dx:Math.cos(a),dz:-Math.sin(a),type,dir:+sign});
+        parts.push({o,floor,title});root.add(o)
+      }
+      continue
+    }
     if(title.startsWith('swing:')){
       for(const [, ,x,y,z,s,a,sy] of rows){
         const o=new T.Mesh(src.geometry,src.material);
@@ -612,7 +672,59 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
   const east=gate(71,-2.956,6.2,5.2,.1,5.4);
   const west=gate(-71,-2.956,6.2,5.2,.1,5.4);
   const view=new T.Frustum(),clip=new T.Matrix4();
-  function prepare(state,p,quality,day){
+  const pos=new T.Vector3(),facing=new T.Vector3(),normal=new T.Vector3(),gaze=new T.Vector3();
+  const testSphere=new T.Sphere();
+  function closestMirror(f){
+    // A bathroom or cab can reuse the floor reflection target. Neighbouring
+    // panes on a shared wall sample the same world-space projection.
+    let best=null,score=3.37;
+    camera.getWorldDirection(facing);
+    for(const q of plan.mirrors){
+      if(q.f!==f||Math.abs(q.x-camera.position.x)>3.44||Math.abs(q.z-433-camera.position.z)>3.44)continue;
+      pos.set(q.x,plan.levels[f]+q.y,q.z-433);
+      normal.set(Math.sin(q.a),0,Math.cos(q.a));
+      testSphere.center.copy(pos);testSphere.radius=.53*Math.hypot(q.w,q.h);
+      if(!view.intersectsSphere(testSphere))continue;
+      const h=gaze.subVectors(camera.position,pos).dot(normal),d=gaze.length();
+      if(h<.075||d>3.29||gaze.dot(facing)>-.057)continue;
+      const k=d+.39*gaze.dot(facing)/d;
+      if(k<score){score=k;best=q}
+    }
+    if(!best)return false;
+    pos.set(best.x,plan.levels[f]+best.y,best.z-433);
+    normal.set(Math.sin(best.a),0,Math.cos(best.a));
+    shared.wallPlane.value.set(normal.x,0,normal.z,-normal.dot(pos));
+    reflector.position.addScaledVector(normal,-2*gaze.subVectors(camera.position,pos).dot(normal));
+    reflector.lookAt(facing.reflect(normal).add(reflector.position));
+    return true
+  }
+  // One pair of inset readouts follows the occupied car. The GLB keeps
+  // the per-floor printed indicators for non-interactive viewers.
+  const display=new T.Group(),canvas=document.createElement('canvas');
+  canvas.width=256;canvas.height=136;
+  const g=canvas.getContext('2d'),led=new T.CanvasTexture(canvas);
+  led.colorSpace=T.SRGBColorSpace;
+  const displayPaint=new T.MeshBasicMaterial({map:led,toneMapped:false});
+  for(const [x,y,z,w,h] of [[0,2.414,-.462,.369,.157],[-.804,1.92,-.519,.184,.165]]){
+    const readout=new T.Mesh(new T.PlaneGeometry(w,h),displayPaint);
+    readout.position.set(x,y,z);readout.rotation.y=Math.PI;
+    display.add(readout)
+  }
+  const bulb=new T.Mesh(new T.RingGeometry(.032,.037,20),new T.MeshBasicMaterial({color:'#8df3ff',side:T.DoubleSide,toneMapped:false}));
+  display.add(bulb);root.add(display);
+  let digits='';
+  function showFloor(ride,base){
+    display.visible=!!ride;if(!ride)return;
+    display.position.set(ride.x,base,ride.z-433);display.rotation.y=ride.a;
+    const key=(ride.arrived?'':ride.to>ride.from?'▲':'▼')+' '+ride.level+'F';
+    bulb.position.set(-.804-((ride.to-1)%2-.5)*.104,.884+.138*Math.ceil(ride.to/2),-.524);
+    if(key===digits)return;
+    digits=key;
+    g.fillStyle='#17212f';g.fillRect(0,0,256,136);
+    g.fillStyle='#bbf3ff';g.font='bold 84px Arial';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(key,128,69,239);led.needsUpdate=true
+  }
+  function prepare(state,p,quality,day,ride,desk,setting){
     const z=p.z+433,x=Math.abs(p.x),f=state?.f??(z>29&&x<16?2:1);
     const near=(z>27.8&&z<65&&x<16.3)||(z< -29.1&&z> -62&&x<10.74)||(z<3.653&&z> -10.652&&x>64.8&&x<96);
     const used=!!state||(near&&p.y<16);
@@ -628,10 +740,16 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
     root.visible=used;exterior(outsideView);
     if(!used)return;
     if(!ground.has(f))ground.set(f,occlusion(plan,f));
+    showFloor(ride,plan.levels[f]);
     shared.ground.value=ground.get(f);
     if(!fields.has(f))fields.set(f,pools(plan,f));
     shared.irradiance.value=fields.get(f);
     shared.day.value=day;shared.level.value=plan.levels[f];
+    if(desk){
+      const [x,z,a,half]=desk;
+      shared.reader.value.set(x,z,Math.sin(a),Math.cos(a));
+      shared.taskLamp.value.set([.93-.36*day,1.19,.377,0][setting],half)
+    }else shared.taskLamp.value.set(0,0);
     for(const q of parts){
       const {floor,o,gallery,detail,title}=q;
       const adjacent=Math.abs(floor-f);
@@ -648,7 +766,15 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
     for(const {o,title,floor,x,z,a} of leaves){
       if(o.visible)o.rotation.y=f===floor?leafAngle(title,x,z,a,p.x,p.z):a
     }
-    shared.strength.value=0;
+    for(const {o,floor,x,z,dx,dz,type,dir} of sliders){
+      if(!o.visible)continue;
+      const u=p.x-x,v=p.z-z,side=Math.abs(u*dx+v*dz),depth=-u*dz+v*dx;
+      const car=type==='lift';
+      const riding=car&&ride&&Math.hypot(ride.x-x,ride.z-433-z)<.03;
+      const shift=slideOffset(type,dir,side,depth,floor===f,riding?ride.open:null);
+      o.position.x=x+dx*shift;o.position.z=z+dz*shift;
+    }
+    shared.strength.value=0;shared.wallReflection.value=0;
     if(state&&quality>=1&&Math.abs(state.y-plan.levels[f])<.064&&camera.rotation.x<.843){
       if(!target){
         target=new T.WebGLRenderTarget(480,270,{depthBuffer:true,colorSpace:T.SRGBColorSpace});
@@ -656,8 +782,12 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
       const w=quality>=3?896:quality===2?576:352;
       target.setSize(w,Math.min(1080,Math.round(w/camera.aspect)));
       shared.mirrorY.value=(f===3&&Math.hypot(p.x+32.112,z+1.03)<7.8)?12.345:plan.levels[f];
-      reflector.copy(camera);reflector.position.y=2*shared.mirrorY.value-camera.position.y;
-      reflector.rotation.set(-camera.rotation.x,camera.rotation.y,0,'YXZ');
+      reflector.copy(camera);
+      const wall=closestMirror(f);
+      if(!wall){
+        reflector.position.y=2*shared.mirrorY.value-camera.position.y;
+        reflector.rotation.set(-camera.rotation.x,camera.rotation.y,0,'YXZ')
+      }else shared.wallReflection.value=1;
       reflector.updateMatrixWorld(true);
       shared.reflectMatrix.value.multiplyMatrices(reflector.projectionMatrix,reflector.matrixWorldInverse);
       const hide=[];
@@ -666,7 +796,7 @@ export function buildHallScene(scene,renderer,camera,gltf,plan){
       exterior(false);renderer.shadowMap.enabled=false;
       shared.reflecting.value=1;shared.mirror.value=null;
       renderer.setRenderTarget(target);renderer.render(scene,reflector);renderer.setRenderTarget(prev);
-      shared.reflecting.value=0;shared.mirror.value=target.texture;shared.strength.value=1;
+      shared.reflecting.value=0;shared.mirror.value=target.texture;shared.strength.value=wall?0:1;
       renderer.shadowMap.enabled=shadow;for(const o of hide)o.visible=true;exterior(outsideView)
     }
   }

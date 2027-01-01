@@ -1,3 +1,5 @@
+import {pad as padSeat,backPad} from './hall-soft.mjs';
+import {seatPoint} from './hall-kit.mjs';
 // The foyer uses the cloud-tour view rptSETQTc. Material and sightline
 // references for the interior are the university's convocation, choir and
 // study-visit photographs. There is no published seat-by-seat survey here.
@@ -248,13 +250,16 @@ function chair(){
     box(k*.23,.53,.056,.032,.332,.352,felt,textile);
     rounded(k*.229,.66,.013,.049,.044,.422,.022,'#7c3921',wood,2);
   }
-  rounded(0,.419,.003,.433,.143,.393,.061,'#be263b',textile,2);
-  rounded(0,.689,.204,.472,.581,.114,.049,'#c82a41',textile,3);
-  rounded(0,.959,.218,.459,.086,.091,.045,'#c02c42',textile,3);
-  for(let s of sides)pipe([s*.215,.567,.144],[s*.217,.921,.146],.005,'#bd334a',textile,5);
-  rounded(0,.698,.264,.462,.537,.036,.014,'#a4643d',wood,2);
-  box(0,.937,.285,.091,.028,.009,'#252525',metal);
-  box(0,.938,.293,.046,.008,.002,brass,metal)
+  padSeat(0,.411,-.01,.428,.127,.403,'#b61e32',{r:.062,edge:.031,n:2,welt:false,mode:1});
+  backPad(0,.395,.191,.457,.612,.113,.083,'#c72539',textile,.029,7);
+  backPad(0,.44,.267,.458,.534,.031,.07,'#995839',wood,.03,7);
+  for(const s of sides){
+    pipe([s*.218,.467,.136],[s*.211,.952,.191],.0031,'#8e1927',textile,5);
+    pipe([s*.213,.396,.041],[s*.236,.396,.041],.039,'#747476',metal,9);
+    box(s*.233,.062,.193,.039,.019,.046,'#4e5055',metal)
+  }
+  box(0,.929,.317,.103,.035,.007,'#28242b',metal);
+  for(const s of sides)box(s*.009,.929,.321,.007,.017,.002,brass,metal)
 }
 function auditorium(){
   const floorColor='#e3e5e7';
@@ -270,6 +275,7 @@ function auditorium(){
         if(cut&&i>=9&&i<13)continue;
         const x=a+(i+.5-n*.5)*T.seat;
         instance('seatHall',x,y+.009,z,0,chair);
+        seatPoint('报告厅座椅',x,z,0,y+1.199);
         tally('报告厅座席')
       }
       if(cut){
@@ -284,14 +290,14 @@ function auditorium(){
   }
   // Low cheek walls and rails stop short of the clear cross aisle.
   for(let s of sides){
-    const rise=rowBase(12),z=crossover+1.482;
+    const rise=rowBase(12),z=crossover+1.262;
     for(let t of sides){
       const x=s*(6.353+t*.637);
-      box(x,rise+.491,z,.106,.976,1.297,'#c89160',wood);
-      box(x,rise+.97,z,.131,.065,1.306,'#efc692',wood);
-      for(let d of sides)pipe([x,rise+.984,z+d*.5],[x,rise+1.394+d*.101,z+d*.5],.017,steel,metal);
-      pipe([x,rise+1.274,z-.641],[x,rise+1.527,z+.666],.043,'#85401f',wood);
-      block(x,z,.114,1.302)
+      box(x,rise+.491,z,.106,.976,.839,'#c89160',wood);
+      box(x,rise+.97,z,.131,.065,.848,'#efc692',wood);
+      for(let d of sides)pipe([x,rise+.984,z+d*.349],[x,rise+1.338+d*.074,z+d*.349],.017,steel,metal);
+      pipe([x,rise+1.248,z-.413],[x,rise+1.428,z+.428],.043,'#85401f',wood);
+      block(x,z,.114,.846)
     }
   }
   // The back row includes a small control desk. Its shape is an estimate.

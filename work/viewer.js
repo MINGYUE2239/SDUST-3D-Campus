@@ -41,7 +41,8 @@ let walkFov=67,knownDoors=[],bayViews=[],doorViews=bayViews,activeShop=-1;
 let keys=new Set(),stick=[0,0],lift=0,drag=null,touchDist=0,pinch=new Map(),counter=0,modal=null,unmap=null,active=true,need=true;
 let lastMap=0,lastInput=0,taglist=[],cacheShadow=[1e4,1e4,0],shadowCasts=true;
 const cast=new T.Raycaster(),clock=new T.Clock();
-let indoors=null,library,interior,guide,navigatorIn;
+import {hallActions} from './hall-actions.js';
+let indoors=null,library,interior,guide,navigatorIn,actions;
 const topDeck=(x,z)=>upperWalk(x,z,p.y-jump);
 const height=(x,z)=>indoors?indoors.y:levelAt(data,x,z,topDeck(x,z));
 function hallCamera(id){
@@ -50,16 +51,18 @@ function hallCamera(id){
  // level visibility and detailed stills. Keep ordinary tour stops intact.
  const q=compareWalls?detailFor(anchor.id)||anchor:anchor;
  const next=library.spotAt(q);if(!next)return false;
+ actions.cancel();
  closeSheet();closeSettings();stopTour();clearInput();
  indoors=next;mode='walk';selected=-1;flightIndex=-1;walkFov=q.fov;
  if(matchLibrary)indoorPlate=compareWalls?detailFrame(q.id,library.plan.levels):studyFrame?studyViews[q.id]||null:q.plate?{...q.plate,id:q.id}:null;
  walkingEase=jump=vy=overviewLens=airLens=0;
  Object.assign(p,{x:q.x,y:next.y+1.77,z:q.z-433,yaw:q.yaw,pitch:q.pitch});
  updateUI();lastMap=-1e5;need=true;
- msg('<span>'+q.f+'F</span>'+q.name+'　·　WASD 行走　·　M 馆内导览',3350);return true
+ msg('<span>'+q.f+'F</span>'+q.name+'　·　'+(q.note||'WASD 行走　·　M 馆内导览'),3350);return true
 }
 function indoorTravel(q){
  if(!indoors)return;
+ actions.cancel(true);
  closeSheet();closeSettings();stopTour();clearInput();
  if(indoors.ramp&&Math.abs(indoors.y-library.plan.levels[indoors.f])>.09){
    msg('先走到楼梯尽头的平台，再选择步行路线。');return
@@ -164,7 +167,7 @@ function updateUI(){
 function stopTour(){if(tour){tour=false;updateUI()}}
 function reset(){closeSettings();landing()}
 function teleport(x,z,yaw=0,pitch=.045,id=-1){
- activeShop=-1;indoors=null;
+ actions?.cancel();activeShop=-1;indoors=null;
  walkFov=67;
  overviewLens=airLens=0;stopTour();flightIndex=-1;jump=vy=walkingEase=0;mode='walk';[p.x,p.z]=safe(x,z);p.y=levelAt(data,p.x,p.z)+1.77;p.yaw=yaw;p.pitch=pitch;selected=id;
  updateUI();lastMap=-1e5;
@@ -375,7 +378,7 @@ function overviewPose(){
  Object.assign(p,v);overviewLens=lens
 }
 function viewAt(i){
- indoors=null;
+ actions?.cancel();indoors=null;
  stopTour();closeSheet();closeSettings();mode='fly';flightIndex=i;airLens=views[i].fov??0;
  const {x,y,z,yaw,pitch,name}=views[i];Object.assign(p,{x,y,z,yaw,pitch});
  if(i===1)overviewPose();else overviewLens=0;
@@ -415,7 +418,8 @@ function drawScene(now){
    const angle=(h.hour?env.minutes/720:env.minutes/60)*PI*2;
    h.obj.quaternion.setFromAxisAngle(h.axis,h.zero-angle);
  }
- interior.prepare(indoors,p,env.quality,U.daylight.value);
+ if(track)track.facility=actions.info;
+ interior.prepare(indoors,p,env.quality,U.daylight.value,actions.ride,actions.desk,actions.lighting);
  particles.visible=!indoors&&(env.weather===2||env.weather===4);
  if(!indoors||sky.visible)updateShadow();
  if(!indoors&&probeDirty&&env.quality>0&&now>nextProbe&&Math.abs(p.x)<165&&p.z>-405&&p.z<-222){
@@ -733,7 +737,7 @@ function bind(){
  window.addEventListener('keydown',e=>{
    if(e.ctrlKey||e.metaKey||e.altKey)return;
    const k=e.code;
-   if(k==='Escape'){closeSettings();closeSheet();stopTour();document.body.classList.remove('hideHUD');return}
+   if(k==='Escape'){if(!modal&&settings.hidden)actions?.key(k);closeSettings();closeSheet();stopTour();document.body.classList.remove('hideHUD');return}
    if(e.target.id==='refPick'&&k!=='KeyH'||e.target.id==='search'||e.target.id==='pace'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(k)||e.target.id==='clock'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(k))return;
    if(!e.repeat&&k==='KeyT'){toggleSettings();return}
    if(modal&&e.target.tagName==='INPUT')return;
@@ -743,6 +747,7 @@ function bind(){
    if(modal)return;
    if(k.startsWith('Arrow')||k==='Home')e.preventDefault();
    if(!e.repeat){
+     if(indoors&&!tour&&settings.hidden&&actions.key(k)){e.preventDefault();return}
      if(k==='Space'&&mode==='walk'&&!indoors&&settings.hidden&&e.target.tagName!=='INPUT'&&!tour&&!jump&&!vy){e.preventDefault();vy=4.1}
      if((k==='BracketLeft'||k==='BracketRight')&&mode==='walk'&&!indoors&&!tour&&inMarket(p.x,p.z)){
        nextStore(k==='BracketLeft'?-1:1);return
@@ -763,11 +768,12 @@ function bind(){
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0&&e.button!==2)return;
    canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});pinch.set(e.pointerId,[e.clientX,e.clientY]);
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY};touchDist=0;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,tap:pinch.size===1};touchDist=0;
  });
  canvas.addEventListener('pointermove',e=>{
    if(!drag||!pinch.has(e.pointerId))return;
    pinch.set(e.pointerId,[e.clientX,e.clientY]);stopTour();
+   if(hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.tap=false;
    if(pinch.size===2){
      const [a,b]=[...pinch.values()],v=hypot(a[0]-b[0],a[1]-b[1]);
      if(touchDist)zoom((v-touchDist)/38);touchDist=v;return
@@ -777,7 +783,14 @@ function bind(){
    p.yaw+=(e.clientX-drag.x)*speed;p.pitch=clamp(p.pitch-(e.clientY-drag.y)*speed,mode==='fly'?-Math.PI/2:-1.48,1.36);
    drag.x=e.clientX;drag.y=e.clientY;need=true
  });
- function up(e){pinch.delete(e.pointerId);if(!pinch.size||drag?.id===e.pointerId)drag=null}
+ function up(e){
+   if(indoors&&drag?.tap&&drag.id===e.pointerId&&e.type==='pointerup'&&e.button===0&&pinch.size===1&&
+       hypot(e.clientX-drag.startX,e.clientY-drag.startY)<6){
+     cast.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
+     actions.pointButton(cast.ray)
+   }
+   pinch.delete(e.pointerId);if(!pinch.size||drag?.id===e.pointerId)drag=null
+ }
  for(let k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,up);
  canvas.oncontextmenu=e=>e.preventDefault();
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(-clamp(e.deltaY*.009,-1.45,1.45))},{passive:false});
@@ -803,6 +816,14 @@ function bind(){
 function advance(dt){
  const key=k=>Number(keys.has(k)),shift=keys.has('ShiftLeft')||keys.has('ShiftRight');
  let f=key('KeyW')-key('KeyS')+stick[1],r=key('KeyD')-key('KeyA')+stick[0],turn=key('ArrowRight')-key('ArrowLeft'),look=key('ArrowUp')-key('ArrowDown'),u=key('KeyE')-key('KeyQ')+lift;
+ if(actions.locked)return;
+ if(actions.seated){
+    if(f||r)actions.cancel(true);
+    else{
+      if(turn||look){p.yaw+=turn*dt*1.65;p.pitch=clamp(p.pitch+look*dt*1.24,-1.48,1.36);need=true}
+      return
+    }
+ }
  if(!f&&!r&&!turn&&!look&&!u){
    if(mode==='walk'&&walkingEase>0&&!jump){
      const ground=height(p.x,p.z)+1.77;
@@ -843,11 +864,22 @@ function advance(dt){
 function frame(now){
  requestAnimationFrame(frame);let dt=Math.min(.09,clock.getDelta());
  if(!active||modal)return;
- if(tour){runTour(dt);need=true}else advance(dt);
+ if(tour){runTour(dt);need=true}else{
+   advance(dt);
+   if(actions.tick(dt)){walkingEase=0;need=true;localStatus()}
+ }
+ if(need&&indoors&&!tour)actions.nearby();
  sim(dt,now);
  if(!need){if(now-lastMap>110&&lastMap>0&&lastMap<lastInput){drawMini();lastMap=now}return}need=false;lastInput=now;
  if(mode==='fly'){p.x=clamp(p.x,-1810,1190);p.z=clamp(p.z,-1082,370);p.y=Math.max(flight.clearance(p.x,p.z),p.y)}
  camera.fov=mode==='walk'?Math.max(walkFov,selected===3&&camera.aspect<.85&&walkFov>=58?78:0):lerp(Math.max(airLens,camera.aspect<1?67:48),overviewLens||60,clamp((p.y-470)/1030,0,1));camera.near=mode==='fly'?clamp((p.y-hill(p.x,p.z))*.006,.21,3.9):indoors?.041:.12;camera.updateProjectionMatrix();
+ // Keep both the reader's display and socket visible on narrower
+ // phones. Blend the lens adjustment with the change in seated height.
+ if(indoors&&camera.aspect<.75&&actions.deskFraming>0){
+   const fit=360/Math.PI*Math.atan(.611/camera.aspect);
+   camera.fov=lerp(camera.fov,clamp(walkFov*Math.max(1,fit/78),24,110),actions.deskFraming);
+   camera.updateProjectionMatrix()
+ }
  // Hold a minimum horizontal angle for close signs in portrait. Apply
  // scroll/pinch zoom relative to the fitted view, never changing position.
  if(activeShop>=0&&camera.aspect<1){
@@ -898,6 +930,9 @@ async function startScene(){
  window.__campus=null;window.__mapdata=null;window.__hall=null;window.__hallplan=null;
  library=walkHall(JSON.parse(new TextDecoder().decode(hallPlan)));
  navigatorIn=pathfinder(library);
+ actions=hallActions({library,p,state:()=>indoors,
+   setFloor:next=>{indoors=next;lastMap=-1e5;updateUI()},
+   changed:()=>{walkingEase=0;need=true},clearInput});
  if(track)track.rooms=Object.fromEntries(library.plan.spots.map(q=>[q.id,q.f]));
  data=JSON.parse(new TextDecoder().decode(raw));
  ({blocked,safe,test}=createCollision(data));
@@ -934,7 +969,9 @@ async function startScene(){
  if(params.get('time')==='evening'){env.minutes=1080;lighting()}
  if(params.get('time')==='night'){env.minutes=1190;lighting()}
  const detail=params.get('detail')==='1'&&detailFor(params.get('room'));
- if(params.has('room')&&hallCamera(detail||params.get('room'))){}
+ const facility=library.plan.amenities.find(q=>q.id===params.get('facility'));
+ if(facility&&hallCamera(facility)){}
+ else if(params.has('room')&&hallCamera(detail||params.get('room'))){}
  else if(shopId>=0)jumpStore(shopId,knownDoors);
  else if(bayId>=0)jumpStore(bayId,bayViews);
  else if(placeId>=0)go(placeId);

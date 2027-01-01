@@ -98,7 +98,13 @@ export function walkHall(plan){
   function spotAt(q){
     return test(q.f,q.x,q.z,elevation(q.f,q.x,q.z))
   }
+  // Give enclosed facilities and the meditation island their own
+  // location labels, even where the older gallery envelope overlaps.
+  const focusAreas=F.map(q=>q?.zones.filter(([name])=>/^(冥想空间|无障碍卫生间|[男女]卫生间|[东西][南北]电梯)$/.test(name)));
+  const nearby=(plan.amenities||[]).filter(q=>/^(wc-|lift-|bench-west|waiting)/.test(q.id));
   function current(f,x,z){
+    for(const [name,l,n,r,s] of focusAreas[f]||[])
+      if(x>=l&&x<=r&&z>=n&&z<=s)return name;
     // The east stair and foyer, and two atrium viewpoints, share a landing.
     // Pick the closest stop inside the label radius regardless of list order.
     let near,limit=1.349**2;
@@ -108,6 +114,12 @@ export function walkHall(plan){
       if(d<limit){near=q;limit=d}
     }
     if(near)return near.name;
+    for(const q of nearby){
+      if(q.f!==f)continue;
+      const bay=q.id==='bench-west'||q.id==='waiting';
+      if((q.x-x)**2+(q.z-z)**2<(bay?1.78:1.07)**2)
+        return bay?q.name.split(' · ')[0]+'候座区':q.name
+    }
     const zones=F[f].zones;
     for(let i=zones.length-1;i>=0;i--){
       const [name,l,n,r,s]=zones[i];if(x>=l&&x<=r&&z>=n&&z<=s)return name

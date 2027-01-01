@@ -59,9 +59,13 @@ export function encode(viewer,cameras,hall=null,finalize=null){
         if(p.baseColorTexture)mat.emissiveTexture={index:p.baseColorTexture.index};
         p.roughnessFactor=p.baseColorTexture?.84:.34
       }
+      if(inside==='阅读灯'){mat.emissiveFactor=[.079,.077,.074];p.roughnessFactor=.54}
       if(inside==='窗景'){mat.emissiveFactor=[.28,.36,.42]}
       if(inside==='木皮'||inside==='木地板')p.roughnessFactor=.48;
       if(inside==='抛光砖'||inside==='米黄石材')p.roughnessFactor=.247;
+      if(inside==='卫生陶瓷')Object.assign(p,{roughnessFactor:.169,metallicFactor:.038});
+      if(inside==='墙面瓷砖')p.roughnessFactor=.267;
+      if(inside==='银镜玻璃')Object.assign(p,{metallicFactor:.927,roughnessFactor:.068});
       if(inside==='黑镜钢')Object.assign(p,{metallicFactor:.69,roughnessFactor:.135});
       if(inside==='深啡洞石')p.roughnessFactor=.264;
       if(inside==='电梯门钢')Object.assign(p,{metallicFactor:.732,roughnessFactor:.217});

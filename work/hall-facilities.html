@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>图书馆家具与设施 · 山东科技大学青岛校区</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#123e38;--bg:#f7f6f0;--green:#123e38;--muted:#566862;--edge:#d6ded6;--wash:#e4ebe5;--gold:#ac633a}
+body{margin:0;background:var(--bg);color:#182b28;font:15px/1.6 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+a,button{font:inherit;cursor:pointer;color:inherit;text-decoration:none;touch-action:manipulation}
+button{border:0;padding:0;background:transparent}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c78048;outline-offset:3px}
+svg{display:block;width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1324px,92%);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:82px}
+.brand,.headLinks,.chip,.go,.move,.view,.headLinks a,.counter,.heroFoot,.indexTop,.toolbar,.floor,.cardFoot,.caption,.viewerLink{display:flex;align-items:center}
+.brand{font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--green);gap:12px;line-height:1.3}
+.brand small{display:block;letter-spacing:.16em;font-size:11px;margin-top:4px;color:var(--muted);font-weight:500}
+.brand>svg{width:42px;height:42px}
+.headLinks{gap:28px;font-size:14px;font-weight:600;color:var(--green)}
+.headLinks a,.viewerLink{gap:7px}.headLinks a:hover,.viewerLink:hover,.read:hover{color:#a45b32}
+.hero{display:grid;grid-template-columns:39.4% 60.6%;background:var(--green);color:white;border-radius:18px;overflow:hidden}
+.heroText{display:flex;flex-direction:column;padding:clamp(28px,3.7vw,56px);align-items:flex-start;justify-content:center}
+h1,h2,h3,p{margin:0}
+.kicker{font-size:13px;letter-spacing:.09em;display:flex;align-items:center;gap:12px;font-weight:500;color:#d3e3d4}
+.kicker:before{content:'';width:27px;height:2px;background:#e2ae74}
+h1{font-size:clamp(21px,3.55vw,51px);letter-spacing:.02em;line-height:1.22;font-weight:700;margin:22px 0 16px}
+.intro{font-size:clamp(14px,1.14vw,17px);letter-spacing:.02em;line-height:1.85;color:#d5e2dc;max-width:24em;min-height:5.55em}
+.go{background:#f2e8cf;color:var(--green);font-weight:700;padding:12px 21px;gap:15px;border-radius:7px;margin-top:18px}
+.go:hover{background:white}
+.heroFoot{gap:12px;margin-top:clamp(26px,3.6vw,57px);width:100%;font-variant-numeric:tabular-nums}
+.move{justify-content:center;border:1px solid #fafaf870;width:39px;height:39px;border-radius:50%;color:#f5f5f0}
+.move:hover{background:#ffffff28}
+.counter{gap:12px;font-size:13px;letter-spacing:.1em;margin-left:auto}
+.progress{width:65px;height:2px;background:#ffffff49}
+#bar{display:block;background:#f0d7b1;width:20%;height:100%;transition:width .25s ease}
+.heroImg{position:relative;display:block;background:#c7c2b8;width:100%;aspect-ratio:1.6;min-height:100%;overflow:hidden}
+.heroImg img,.view img{display:block;object-fit:cover;width:100%;height:100%;position:absolute;inset:0}
+.heroImg img{transition:transform .35s}.heroImg:hover img{transform:scale(1.023)}
+.zoom{position:absolute;right:20px;bottom:20px;color:white;background:#172a27c9;border-radius:50%;padding:10px}
+.notice{font-size:13px;color:var(--muted);margin:14px 0 39px}
+.notice summary{cursor:pointer;display:flex;gap:9px;align-items:center;width:fit-content;list-style:none}
+summary::-webkit-details-marker{display:none}
+.notice svg{width:16px;height:16px}.notice summary:after{content:"＋";font-weight:700}.notice[open] summary:after{content:"－"}
+.notice p{max-width:75em;padding:10px 0 0 25px;line-height:1.85}
+.notice a{text-decoration:underline;text-underline-offset:3px}
+.indexTop{gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px}
+h2{font-size:27px;letter-spacing:.05em;color:var(--green)}
+.types{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{justify-content:center;border-radius:100px;font-weight:600;padding:8px 17px;font-size:14px;gap:7px;color:#39534f}
+.chip:hover,.floor button:hover{background:var(--wash)}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.chip svg{width:17px;height:17px}
+.toolbar{gap:8px;justify-content:space-between;border-top:1px solid var(--edge);padding:16px 0}
+.floor{gap:5px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.floor button{padding:6px 14px;border-radius:6px}
+.floor button[aria-pressed=true]{color:var(--green);font-weight:700;background:#dce8e0}
+.floor button[disabled]{opacity:.34;cursor:default}
+#found{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 21px}
+article{display:flex;flex-direction:column}
+.view{display:block;position:relative;aspect-ratio:1.6;overflow:hidden;cursor:zoom-in;width:100%;background:var(--wash);border-radius:10px}
+.view img{transition:transform .32s}.view:hover img{transform:scale(1.047)}
+.tag{position:absolute;left:11px;top:11px;background:#fcfbf5ef;color:var(--green);font-weight:700;border-radius:4px;font-size:12px;padding:3px 10px}
+.cardFoot{padding:12px 1px 6px;justify-content:space-between;gap:8px}
+.cardFoot a{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--green);font-weight:600;flex-shrink:0}
+.cardFoot a:hover{text-decoration:underline}
+.cardFoot a svg{width:16px;height:16px}
+h3{font-size:16px;line-height:1.6;font-weight:700}
+.meta{color:var(--muted);font-size:12px}
+.meta span{font-family:Consolas,monospace;color:var(--gold);margin-right:6px;letter-spacing:.02em}
+footer{margin:40px 0;padding:24px 0 18px;border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;color:var(--muted);font-size:13px}
+footer a{color:var(--green);font-weight:700}
+dialog{background:#112e2b;max-width:min(1140px,95vw);color:white;padding:0;border:none;border-radius:15px;overflow-y:auto;max-height:94dvh}
+dialog::backdrop{background:rgba(9,24,22,.83)}
+dialog img{width:100%;height:auto;max-height:72dvh;object-fit:contain;display:block;background:#10201e}
+#close{position:absolute;right:12px;top:12px;background:rgba(10,30,25,.85)}
+.caption{flex-wrap:wrap;justify-content:space-between;padding:18px 24px;gap:14px}
+.caption .go{margin:0}.caption p{color:#d8e4de;font-size:13px;margin-top:4px}.caption h3{font-size:18px}
+.paging{display:flex;gap:10px}
+@media(max-width:1080px){
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.heroText{padding:26px}.heroFoot{margin-top:22px}.heroImg{aspect-ratio:auto}.hero{grid-template-columns:41% 59%}
+.chip{padding:7px 13px}
+}
+@media(max-width:775px){
+header{min-height:70px}.headLinks{gap:16px}.headLinks a:first-child{display:none}
+.brand{font-size:15px;gap:8px}.brand>svg{width:35px;height:35px}.brand small{font-size:10px}
+.hero{display:flex;flex-direction:column-reverse;border-radius:13px}
+.heroImg{aspect-ratio:1.6;min-height:auto}.heroText{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:22px 24px}
+h1,.intro,.kicker{grid-column:1/-1}
+h1{font-size:30px;margin:10px 0 8px}.intro{min-height:0;max-width:none;font-size:14px;line-height:1.7}
+.go{padding:10px 15px;justify-self:start;font-size:14px}.heroFoot{margin-top:18px;gap:8px}
+.progress{display:none}.counter{order:-1;gap:4px;font-size:11px;margin-right:4px}.counter #page:after{content:' / ';opacity:.6}.move{width:36px;height:36px}
+.zoom{right:12px;bottom:12px;padding:8px}.notice{margin:12px 0 26px;font-size:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}
+h2{font-size:23px}.indexTop{gap:12px;margin-bottom:12px}.toolbar{align-items:flex-start;flex-direction:column;padding:10px 0;gap:6px}
+.types{gap:5px}.chip{font-size:13px;padding:7px 12px}.chip svg{display:none}
+.floor{gap:4px;width:100%;justify-content:space-between}.floor button{font-size:13px;flex:1;padding:6px}.floor button:first-child{flex:1.9}
+#found{font-size:12px;margin:3px 0 2px}
+h3{font-size:14px}.cardFoot{flex-wrap:wrap;gap:5px;padding:8px 0 4px}.cardFoot a{font-size:13px}.tag{padding:1px 6px;top:6px;left:6px;font-size:11px}
+.meta{font-size:11px}.caption{padding:16px}.caption>div:first-child{width:100%}.caption h3{font-size:16px}
+}
+@media(max-width:480px){
+.wrap{width:92.6%}.heroText{padding:18px}.go{gap:7px;padding:10px 14px}
+.kicker{font-size:12px}.kicker:before{width:18px}
+.types{width:100%;justify-content:space-between;gap:1px}.chip{padding:7px 10px}
+.floor button{padding:6px 1px}.cardFoot h3{width:100%}.meta{font-size:11px}
+.cardFoot{display:contents}.cardFoot h3{margin:8px 0 4px}.cardFoot a{order:3;min-height:34px;align-self:flex-start}.meta{margin-top:auto}
+}
+@media(max-width:364px){.wrap{width:94%}.chip{padding:7px 8px}.counter{display:none}.brand{font-size:14px}.headLinks{font-size:13px}.heroText{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+ <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="diag" viewBox="0 0 24 24"><path d="M5 19 19 5m-12 0h12v12"/></symbol>
+ <symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="chair" viewBox="0 0 24 24"><path d="M6 13V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7M4 19V9m16 0v10M4 13h16v3H4z"/></symbol>
+ <symbol id="lift" viewBox="0 0 24 24"><path d="M3 21V7h18v14zM12 7v14M7 4l2-2 2 2m2-2 2 2 2-2"/></symbol>
+ <symbol id="basin" viewBox="0 0 24 24"><path d="M2 13h20l-3 4H5zM9 13V6q0-2 3-2t3 2v2m0 2v.5M7 17v4m10-4v4"/></symbol>
+ <symbol id="terminal" viewBox="0 0 24 24"><path d="M5 21h14V3H5zM8 6h8v6H8zm0 10h4"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+</svg>
+<div class="wrap">
+<header>
+ <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true" style="stroke-width:1.7"><path d="M3 37h38M6 34V18l7-2V6l9-2 9 2v10l7 2v16M13 16v15m18-15v15M17 8v21m10-21v21M20 9v16m4-16v16M3 21l7-2v15m31-13-7-2v15M17 35v-5h10v5M12 34h2m16 0h2"/></svg>
+ <div>山东科技大学<small>青岛校区 · 图书馆</small></div></div>
+ <nav class="headLinks"><a href="图书馆导览.html">楼层导览</a><a href="打开校园漫游.html?room=main">进入图书馆 <svg><use href="#diag"/></svg></a></nav>
+</header>
+<main>
+<section class="hero" aria-label="推荐体验">
+ <div class="heroText">
+  <div class="kicker" id="where"></div>
+  <h1 id="title" aria-live="polite"></h1>
+  <p class="intro" id="copy"></p>
+  <a class="go" id="go"><span></span><svg><use href="#next"/></svg></a>
+  <div class="heroFoot">
+   <button class="move" id="back" aria-label="上一处"><svg><use href="#prev"/></svg></button>
+   <button class="move" id="forward" aria-label="下一处"><svg><use href="#next"/></svg></button>
+   <div class="counter"><span id="page"></span><span class="progress"><span id="bar"></span></span><span id="total"></span></div>
+  </div>
+ </div>
+ <button id="big" class="heroImg" aria-label="放大推荐视角"><img id="hero" alt=""><span class="zoom"><svg><use href="#zoom"/></svg></span></button>
+</section>
+<details class="notice"><summary><svg><use href="#info"/></svg>图片来自漫游模型，部分位置和尺寸为估算</summary>
+<p>本页依据<a href="https://yyl.sdust.edu.cn/" target="_blank" rel="noopener">校方云浏览</a>可见的家具、门厅和分区建模。座椅数量、轿厢内饰、洁具与隔断为模型配置，一二层和三层东北侧的卫生间位置也待核实。图示仅供参观模型。配图下方的 A 编号可在图书馆独立工程中找到同一机位。</p>
+<p>进入模型后用 W、A、S、D 移动，拖动鼠标环顾，按 M 打开馆内地图。按 R 坐下，带灯的阅览桌可按 G 调光。触屏可用摇杆和屏幕按钮。导览和漫游文件放在同一文件夹即可离线打开。</p></details>
+<section aria-label="设施索引">
+<div class="indexTop"><h2>家具与设施</h2><nav class="types" id="types" aria-label="设施分类"></nav></div>
+<div class="toolbar"><nav class="floor" id="floor" aria-label="楼层筛选"></nav><span id="found" aria-live="polite"></span></div>
+<div class="grid" id="grid"></div>
+</section>
+</main>
+<footer><span>山东科技大学青岛校区 · 三维校园漫游</span><a href="#top">返回顶部 ↑</a></footer>
+</div>
+<dialog id="photo" aria-labelledby="photoName">
+<button id="close" aria-label="关闭近景" class="move"><svg><use href="#closeIcon"/></svg></button>
+<img id="detail" alt="">
+<div class="caption"><div><h3 id="photoName"></h3><p id="note"></p></div>
+<div class="paging"><button class="move" id="left" aria-label="上一张"><svg><use href="#prev"/></svg></button><button class="move" id="right" aria-label="下一张"><svg><use href="#next"/></svg></button></div>
+<a class="go" id="visit">进入这里 <svg><use href="#next"/></svg></a></div></dialog>
+<script>
+'use strict';
+const items=__ENTRIES__;
+const $=id=>document.getElementById(id),pick=id=>items.find(q=>q.id===id),pad=i=>String(i).padStart(2,'0');
+const heroViews=[
+ ['crescent','冥想区','蓝色弧形沙发','坐进半弧形的蓝色沙发，转身看看身后的高背隔断和对面的中庭。按 R 坐下或起身，按 [ 和 ] 可以换座。','去试坐'],
+ ['cab-6','东北电梯厅','从六楼出发','走进不锈钢轿厢，点击实体楼层键或屏幕上的楼层。看门扇合拢、楼层变化，再走出电梯。','去乘梯'],
+ ['desk-7','阅览区','靠窗的阅读椅','坐上绿色弯背椅，按 G 或点阅读灯试试不同亮度。起身后灯光熄灭，换一个座位仍记得你上次的选择。','去阅览区'],
+ ['wash-sw-4-a','西南侧廊','无障碍卫生间','从走廊进入独立间，查看洗手台、扶手和呼叫绳。楼层图可见这处分区，室内设备的样式和间距为估算。','查看独立间'],
+ ['aud-seat','千人报告厅','阶梯上的一排红椅','从过道走进红色座席，观察木扶手和排与排之间的高度差。按 R 坐下，视角会转向舞台。','进入报告厅'],
+ ['kiosk-101','24 小时书屋','门边的自助设备','从回收箱一路看到蓝色读卡设备和白色终端，绕到侧面可以看见脚轮和台面的高度变化。屏幕内容为示意。','走到设备旁']
+];
+const featured=['crescent','desk-7','cab-6','wash-sw-4-a','aud-seat','cinema-seat','kiosk-101','lift-ne-6','desk-24','swivel','wash-sw-3-w','bench-west','timber','reading-302','pod','wash-ne-5-m','bench','blue','desk-5','wc-sw-4','desk-6','wash-ne-5-w','ottoman','waiting'].map(pick);
+const filters=[['推荐',''],['座椅','chair'],['电梯','lift'],['卫生间','basin'],['设备','terminal'],['全部','']];
+const href=q=>'打开校园漫游.html?facility='+encodeURIComponent(q.id);
+const icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>';
+const pagingLabel=q=>q.f+'F　'+q.name;
+let slide=0,chosen='推荐',level=0,options=[],display=[],at=0;
+function feature(i){
+ slide=(i+heroViews.length)%heroViews.length;
+ const [id,place,title,copy,cta]=heroViews[slide],q=pick(id);
+ $('where').textContent='图书馆　/　'+q.f+'F　'+place;
+ $('title').textContent=title;$('copy').textContent=copy;
+ $('hero').alt=pagingLabel(q);$('hero').src=q.img;
+ $('go').href=href(q);$('go').firstElementChild.textContent=cta;
+ $('bar').style.width=100*(slide+1)/heroViews.length+'%';
+ $('page').textContent=pad(slide+1);$('total').textContent=pad(heroViews.length)
+}
+$('back').onclick=()=>feature(slide-1);$('forward').onclick=()=>feature(slide+1);
+$('big').onclick=()=>{display=heroViews.map(v=>pick(v[0]));show(slide)};
+function show(i){
+ at=(i+display.length)%display.length;
+ const q=display[at];
+ $('photoName').textContent=pagingLabel(q);$('detail').src=q.img;$('detail').alt=pagingLabel(q);
+ $('note').textContent=q.cam+'　·　'+q.note;$('visit').href=href(q);
+ for(const k of ['left','right'])$(k).hidden=display.length===1;
+ if(!$('photo').open)$('photo').showModal()
+}
+$('close').onclick=()=>$('photo').close();
+$('left').onclick=()=>show(at-1);$('right').onclick=()=>show(at+1);
+$('photo').onkeydown=e=>{if(e.key==='ArrowRight')show(at+1);else if(e.key==='ArrowLeft')show(at-1)};
+$('photo').onclick=e=>{if(e.target===$('photo'))$('photo').close()};
+function filter(t){return t==='推荐'?featured:t==='全部'?items:items.filter(q=>q.type===t)}
+function render(){
+ const pool=filter(chosen);
+ if(level&&!pool.some(q=>q.f===level))level=0;
+ options=pool.filter(q=>!level||q.f===level);
+ for(const el of $('types').children)el.setAttribute('aria-pressed',String(el.dataset.type===chosen));
+ for(const el of $('floor').children){
+   const n=Number(el.dataset.n);
+   el.setAttribute('aria-pressed',String(n===level));
+   el.disabled=n!==0&&!pool.some(q=>q.f===n)
+ }
+ $('found').textContent=options.length+' 个视角';
+ const nodes=document.createDocumentFragment();
+ options.forEach((q,i)=>{
+  const article=document.createElement('article');
+  article.innerHTML='<button class="view" aria-label="放大 '+pagingLabel(q)+'"><img alt="" loading="lazy" decoding="async"><span class="tag">'+q.f+'F</span></button>'+
+    '<div class="cardFoot"><h3>'+q.name+'</h3><a href="'+href(q)+'" aria-label="进入 '+pagingLabel(q)+'">进入 '+icon('diag')+'</a></div>'+
+    '<div class="meta"><span>'+q.cam+'</span> '+(q.type==='座椅'?'可试坐':q.type==='电梯'?'可乘梯':q.type==='卫生间'?(q.note.includes('位置')?'位置待核':'内装估配'):'可近看')+'</div>';
+  article.querySelector('img').src=q.img;
+  article.querySelector('button').onclick=()=>{display=options;show(i)};
+  nodes.append(article)
+ });
+ $('grid').replaceChildren(nodes)
+}
+for(const [key,glyph] of filters){
+ const b=document.createElement('button');b.className='chip';b.dataset.type=key;
+ b.innerHTML=(glyph?icon(glyph):'')+key;
+ b.onclick=()=>{chosen=key;render()};$('types').append(b)
+}
+for(let n=0;n<=8;n++){
+ const b=document.createElement('button');b.dataset.n=n;
+ b.textContent=n?n+'F':'全馆';
+ b.onclick=()=>{level=n;render()};$('floor').append(b)
+}
+feature(0);render()
+</script>
+</body>
+</html>

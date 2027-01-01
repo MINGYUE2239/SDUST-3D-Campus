@@ -1,3 +1,5 @@
+import {seatPoint} from './hall-kit.mjs';
+import {pad as timberSeat} from './hall-soft.mjs';
 // Public reading areas, as seen from the north, east, south and west stops
 // of the SDUST virtual tour. Numbers 01/02/03/04 follow the visible rollups.
 import {periodicalRoom} from './hall-periodicals.mjs';
@@ -234,8 +236,10 @@ function inscriptionBarrier(name,x,z,a=0){
 function timberBench(x,z,a,book=false){
   frame(x,z,a,()=>{
     block(0,0,1.537,.527);
+    seatPoint('木长椅',.32,0);
+    if(!book)seatPoint('木长椅',-.32,0);
     instance('bench:gallery',0,0,0,0,()=>{
-      box(0,.423,0,1.52,.06,.456,'#73382d',rose);
+      timberSeat(0,.423,0,1.52,.06,.456,'#73382d',{r:.023,edge:.008,n:2,mat:rose,loft:0,welt:false});
       box(0,.384,0,1.496,.028,.433,'#53261b',rose);
       for(let s of sides){
         for(let k of sides)box(.711*s,.339,k*.188,.036,.68,.036,'#693026',rose);
@@ -344,8 +348,8 @@ function classical(f,s){
       chineseCase(k*7.944,.428,5.105,k<0?H:-H,true);
       if(!painted){
         for(let j=0;j<3;j++){
-          timberBench(k*6.74,-1.053+j*1.985,k*H);
-          tea(k*6.059,-1.047+j*1.985,.466,1.593,.516);
+          timberBench(k*6.534,-1.053+j*1.985,k*H);
+          tea(k*5.853,-1.047+j*1.985,.466,1.593,.516);
         }
         poster(k*1.431,1.684,-3.401,1.076,1.891,'scroll'+(k+1),PI,true)
       }else{

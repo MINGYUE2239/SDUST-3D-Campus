@@ -1,3 +1,5 @@
+import {swivel,settee} from './hall-soft.mjs';
+import {seatPoint as chairPoint,tally as countFurniture} from './hall-kit.mjs';
 // Two photographs of a shared door must describe the same piece of
 // geometry. The brass ovals on the tour identify the pairs 203/204,
 // 206/207 and 209/210. Distances between the groups are still estimates.
@@ -305,22 +307,8 @@ function mobileTable(x,z,a,w=1.498){
 }
 function rolling(x,z,a,c){
   block(x,z,.547,.583,a);
-  instance('seatRoll'+c,x,0,z,a,()=>{
-    const dark=c==='#292226';
-    for(let i=0;i<5;i++){
-      const dx=.285*Math.sin(i*tau/5),dz=.285*Math.cos(i*tau/5);
-      pipe([0,.169,0],[dx,.085,dz],.019,steel,metal);
-      cylinder(dx,.05,dz,.04,.073,black,9)
-    }
-    cylinder(0,.243,0,.046,.337,steel,9,metal);
-    rounded(0,.44,0,.479,.111,.461,.06,c,textile,3);
-    rounded(0,.737,.194,.456,dark?.584:.439,.078,.032,c,textile,4);
-    for(let i of sides){
-      pipe([i*.222,.44,.188],[i*.236,.676,-.129],.017,steel,metal);
-      box(.24*i,.673,.041,.049,.041,.339,c,textile)
-    }
-    if(!dark)for(let j=-12;j<=12;j++)box(j*.016,.745,.236,.006,.376,.007,'#bdbcb7')
-  })
+  instance('seatRoll'+c,x,0,z,a,()=>swivel(c,c==='#292226'));
+  chairPoint('带轮会议椅',x,z,a,1.217);countFurniture('会议转椅')
 }
 // Seen from both the 206 and 210 entries. The solid sign wall ends in
 // fins at the two columns. The wing continues past both ends of the bay.
@@ -376,7 +364,12 @@ function makerBay(){
     sofa(3.877,.741,-.057,'#223864',2);
     cylinder(4.106,.565,1.391,.292,.034,'#efece6',24,flat);
     cylinder(4.106,.293,1.391,.032,.526,'#afa893',10,metal);
-    cylinder(4.106,.029,1.391,.217,.048,'#9b9589',16,metal);
+    for(let j=0;j<3;j++){
+      const a=j*2*PI/3,x=4.106,z=1.391;
+      pipe([x,.067,z],[x+.247*Math.cos(a),.033,z+.247*Math.sin(a)],.022,'#e1dfd8',metal,8)
+    }
+    box(4.106,.639,1.394,.177,.119,.082,'#dab33f');
+    label('请勿占座',4.106,.644,1.438,.169,.069,0,'#dfbc46','#56452c');
     block(4.106,1.391,.49,.49);
     desk(2.271,.531,1.168,.689);
     screen(2.332,1.147,.547,.731,-.097,'monitor');
@@ -504,8 +497,12 @@ function activity(l,r,d){
     }
   });
   sofa(-4.804,-5.481,H,'#e1d2ae',2);
-  cylinder(-3.959,.293,-5.673,.414,.547,'#dfd5c4',24);
-  block(-3.959,-5.673,.837,.836);
+  // Keep the low side table clear of the adjacent swivel path.
+  cylinder(-3.959,.031,-5.673,.303,.048,'#595451',28,metal);
+  cylinder(-3.959,.269,-5.673,.326,.444,'#d5c6ac',32,wood,.303);
+  cylinder(-3.959,.492,-5.673,.328,.012,'#ac9175',32,metal);
+  cylinder(-3.959,.514,-5.673,.341,.034,'#f0e4d0',32,marble);
+  block(-3.959,-5.673,.684,.684);
   shrub(-4.787,-1.193,.947);
   spot('r209','209 手作长桌',-2.514,-.843,.113,-.207,'',79)
 }
@@ -651,17 +648,13 @@ function theatre(w,d){
   plane(0,.014,0,2*w-.188,2*d-.173,'#aaa8a3',textile);
   const colors=['#a7b1b5','#27658d','#b42239'];
   for(let i=0;i<4;i++)for(let j=0;j<3;j++){
-    const x=(j-1)*1.877+.102,z=-.822+1.234*i;
+    const x=(j-1)*1.877+.102,z=-1.006+1.401*i;
     if(i===3&&j===0)continue;
     const c=colors[(i+j)%3];
     block(x,z,1.735,.761);
-    instance('sofaCinema'+c,x,0,z,0,()=>{
-      for(let k of sides)for(let s of sides)box(k*.799,.078,s*.314,.041,.15,.042,alum,metal);
-      for(let s of sides){
-        rounded(s*.429,.287,.021,.856,.329,.673,.031,c,textile);
-        rounded(s*.429,.643,.327,.856,.647,.174,.049,c,textile)
-      }
-    })
+    instance('sofaCinema'+c,x,0,z,0,()=>settee(c,2,true));
+    for(const s of sides)chairPoint('放映室双人沙发',x+s*.429,z-.067,0,1.143);
+    countFurniture('放映室双人沙发');countFurniture('沙发座位',2)
   }
   spot('r204','204 放映室',-1.872,3.754,.224,-.07,'',59);
   zone('204 放映室',0,0,w*2,d*2)

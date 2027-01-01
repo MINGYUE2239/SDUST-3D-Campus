@@ -13,4 +13,6 @@
 /docs/library.html -text -diff linguist-generated=true
 /docs/library-walls.html -text -diff linguist-generated=true
 /docs/walls/* binary linguist-generated=true
+/docs/library-facilities.html -text -diff linguist-generated=true
+/docs/facilities/* binary linguist-generated=true
 /work/geo/*.json -text -diff linguist-vendored=true

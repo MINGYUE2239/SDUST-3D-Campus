@@ -176,24 +176,7 @@ function desk101(){
   deskScreen(-4.341,1.094,.043,PI);
   deskScreen(-2.539,1.094,.026,PI);
 }
-function terminal(x,z,blue){
-  frame(x,z,PI,()=>{
-    const colour=blue?'#184693':'#f3f3f2';
-    block(0,0,.64,.45);
-    instance('study:self:'+blue,0,0,0,0,()=>{
-      box(0,.046,0,.672,.092,.509,blue?'#182955':'#254380',metal);
-      box(0,.562,0,.582,1.033,.404,colour,metal);
-      box(0,1.364,-.086,.615,.629,.219,colour,metal);
-      box(0,1.361,.036,.567,.437,.047,'#27303f',metal);
-      print('monitor',0,1.373,.061,.532,.377);
-      box(0,1.038,.128,.613,.048,.328,'#bbc4c8',metal);
-      box(0,1.071,.18,.281,.027,.114,'#59646f',metal);
-      box(0,.829,.211,.313,.071,.022,'#252a2d',metal);
-      box(0,.515,.211,.295,.112,.018,white);
-      box(.222,.907,.211,.042,.032,.024,'#80eabb',lamp);
-    });
-  })
-}
+import {bookhouseMachines} from './hall-equipment.mjs';
 function bookWing(s){
   const h=3.76,isWest=s<0,num=isWest?'101':'102';
   room(1,isWest?'101 24小时书屋':'102 阅览空间');
@@ -223,11 +206,13 @@ function bookWing(s){
       curtain(4.522,-3.281,6.269,-H,5);
       portal(4.522,.901,H,'101',1.833);
       for(let i=0;i<2;i++)box(-3.202-.221*i,.299,-6.027,.147,.58,.137,'#c03531',metal);
-      terminal(2.461,1.609,true);terminal(1.648,1.609,false);
+      bookhouseMachines();
       desk101();
       table(2.729,-2.053,H,'study',3);
       table(2.741,-4.862,H,'study',3);
-      for(const v of [-3.267,-5.538])table(-5.522,v,0,'study',3);
+      // The two transverse desks sit south of the north arm's last
+      // reading row. Leave the backs and the east partition separated.
+      for(const v of [-2.552,-4.874])table(-4.756,v,0,'study',3);
       for(const u of [-4.172,-8.571])box(u,1.861,1.93,1.489,1.661,.131,'#d7b890',wood);
       spot('bookhouse','24小时书屋',0,0,-.157,-.022,'L3ItAEz1g',89)
     });

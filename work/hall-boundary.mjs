@@ -9,6 +9,7 @@ import {panelPhoto} from './hall-exhibits.mjs';
 import {linear,disc} from './hall-ceilings.mjs';
 import {shrub,sofa} from './hall-furniture.mjs';
 
+import {washroomBlock} from './hall-sanitary.mjs';
 const tile='#e6ddcb',alloy='#8a8781',offwhite='#efece4';
 function fill(l,n,r,s){
   if(!(l<r&&n<s))throw Error('Invalid bay '+[l,n,r,s]);
@@ -147,14 +148,14 @@ function vestibule(){
     for(let i=0;i<3;i++)panelPhoto(q,1.636,24.477+1.646*i,1.274,.974,'campus'+(i+1),-s*H);
   }
   room(2,'正门西侧连廊');
-  wall(2,-27.819,20.316,-27.819,10.994,{stone:true,doors:[[3.76,1.416]]});
+  washroomBlock(2,-1,27.819,10.994,20.316,33.237,[3.139,5.616],h);
   wall(2,-27.819,10.994,-34.323,10.994,{stone:true});
   wall(2,-34.323,10.994,-34.323,19.712,{doors:[[3.884,1.314]]});
   wall(2,-33.454,20.316,-27.819,20.316,{stone:true});
   wall(2,-33.454,23.213,-33.454,20.316,{stone:true});
   wall(2,-34.323,19.712,-42.299,19.712,{doors:[[3.944,1.407,'wood']]});
   wall(2,-42.299,19.712,-42.299,27.099,{stone:true});
-  fill(-34.323,10.994,-27.819,20.316);fill(-40.995,19.712,-33.454,23.209);fill(-42.299,19.712,-40.995,36.554);
+  fill(-34.323,10.994,-33.334,20.316);fill(-40.995,19.712,-33.454,23.209);fill(-42.299,19.712,-40.995,36.554);
   head(2,-26.723,11.003,PI,2.226);
   trimEnd(-26.729,15.632,0,2.099,9.046,h);
   zone('西侧连廊',-26.73,15.639,2.17,9.317);
@@ -238,13 +239,13 @@ function northReturns(){
   artwork(-64.061,-9.402,H,3,2);
   // Two clear longitudinal passages around the lifts, not mirrored ends.
   room(2,'东翼北端与折返廊');
-  wall(2,28.24,-13.234,28.24,-24.102,{doors:[[3.548,1.236],[8.654,1.362]]});
+  washroomBlock(2,1,28.24,-24.102,-13.234,33.652,[3.76,6.892],h);
   wall(2,28.24,-24.102,24.852,-24.102);
   wall(2,24.852,-24.102,24.852,-32.406,{stone:true});
   wall(2,28.24,-13.234,34.745,-13.234,{stone:true});
   wall(2,34.745,-28.788,34.745,-13.234,{stone:true,doors:[[3.419,1.231],[9.552,1.43,'wood']]});
   fill(24.852,-32.406,30.995,-24.102);
-  fill(28.24,-29.546,34.745,-13.234);
+  fill(28.24,-29.546,34.745,-24.102);fill(33.74,-24.102,34.745,-13.234);
   wall(2,34.745,-28.788,41.062,-28.788);
   wall(2,41.062,-28.788,41.062,-30.484);
   wall(2,41.062,-30.484,42.224,-30.484);
@@ -294,7 +295,7 @@ function thirdSouth(){
   wall(3,29.868,20.057,29.868,22.149);
   wall(3,29.868,22.149,21.367,22.149,{doors:[[2.06,1.806,'wood']]});
   wall(3,21.367,22.149,21.367,20.53);
-  wall(3,-28.093,17.365,-28.093,11.063,{doors:[[1.604,1.094],[4.668,1.134]]});
+  washroomBlock(3,-1,28.093,11.063,17.365,34.039,[3.151],h);
   wall(3,-28.093,11.063,-34.259,11.063);
   wall(3,-34.259,11.063,-34.259,17.365,{doors:[[4.413,1.035]]});
   wall(3,-34.259,17.365,-28.093,17.365);
@@ -312,7 +313,6 @@ function thirdSouth(){
   }
   trimEnd(-27.362,21.51,H,1.89,12.271,h);
   trimEnd(25.616,21.317,H,1.459,8.423,h);
-  fill(-34.259,11.063,-28.093,17.365);
   fill(-34.259,19.23,-33.037,20.448);
   fill(-41,19.619,-33.65,23.208);
   fill(-33.65,22.498,-21.094,23.208);
@@ -354,11 +354,12 @@ function thirdEast(){
   // The photograph bay is a cul-de-sac. Walk out below it to reach
   // the two red walls of the gallery, not the hollow east podium.
   const h=clear(3);
-  wall(3,28.041,-22.846,28.041,-13.104,{doors:[[2.028,1.17],[6.594,1.21]]});
+  washroomBlock(3,1,28.041,-22.846,-13.104,33.511,[3.192,5.784],h);
   wall(3,28.041,-22.846,33.701,-22.846);
   wall(3,28.041,-13.104,34.974,-13.104,{stone:true});
   wall(3,34.974,-13.104,34.974,-13.856);
-  fill(28.041,-22.846,34.974,-13.104);
+  wall(3,33.655,-22.846,33.655,-13.104);
+  fill(33.655,-22.846,34.974,-13.104);
   fill(30.543,-29.41,41.28,-26.452);
   fill(33.701,-26.452,41.28,-22.846);
   trimEnd(26.838,-17.704,0,2.193,8.932,h);
@@ -398,7 +399,7 @@ export function upperReturn(f,s,k,z,depth,coreFace){
   const h=clear(f),service=s===k;
   const [face,...cuts]=upperBays[f][(k>0?2:0)+(s>0?1:0)];
   const x=s*face,a=Math.min(z,z+k*depth),b=a+depth;
-  const end=s*30.903,bays=[0,...cuts,depth],doors=[];
+  const end=s*(service?30.903:31.326),bays=[0,...cuts,depth],doors=[];
   for(let i=0;i+1<bays.length;i++){
     const at=(bays[i]+bays[i+1])/2;
     doors.push([s===k?at:depth-at,service?1.475:i===1?1.065:1.193])
@@ -406,10 +407,11 @@ export function upperReturn(f,s,k,z,depth,coreFace){
   doors.sort((a,b)=>a[0]-b[0]);
   // Both ends previously stopped at the aisle wall. The collision
   // volume now has solid, full-height end faces to the perimeter lining.
-  wall(f,x,s>0?a:b,x,s>0?b:a,{doors,d:.151});
+  if(service)wall(f,x,s>0?a:b,x,s>0?b:a,{doors,d:.151});
+  else washroomBlock(f,s,face,a,b,31.231,cuts,h);
   wall(f,Math.max(x,end),a,Math.min(x,end),a);
   wall(f,Math.min(x,end),b,Math.max(x,end),b);
-  fill(Math.min(x,end),a,Math.max(x,end),b);
+  if(service)fill(Math.min(x,end),a,Math.max(x,end),b);
   const width=face-coreFace,center=s*(coreFace+width/2),mid=(a+b)/2;
   plane(center,.029,mid,width-.129,depth,'#e9dfce',floorTile);
   trimEnd(center,mid,0,width-.161,depth-.162,h);

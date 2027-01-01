@@ -54,6 +54,7 @@ const layouts=Array.from({length:8},(_,i)=>{
   return {rects,blocks,stairs:ramps.filter(r=>r.to!==r.from&&(r.from===i+1||r.to===i+1)).map(({a,b,w})=>[a[0],a[1],b[0],b[1],w])}
 });
 const wallLink=existsSync('../outputs/图书馆墙体对照.html')?'<a href="图书馆墙体对照.html" style="font-weight:600;color:#005953">墙体前后对照 ↗</a>':'';
-const html=read('hall-gallery.html','utf8').replace('<!--WALLBOOK-->',wallLink).replace('__SPOTCOUNT__',String(spots.length)).replace('__ROOM_INDEX__',()=>read('hall-index.js','utf8')).replace('__HALL__',()=>JSON.stringify({data,features,levels,layouts}).replaceAll('<','\\u003c'));
+const facilities=existsSync('../outputs/图书馆设施导览.html')?'<a href="图书馆设施导览.html" style="font-weight:600;color:#005953">家具与设施 ↗</a>':'';
+const html=read('hall-gallery.html','utf8').replace('<!--WALLBOOK-->',facilities+wallLink).replace('__SPOTCOUNT__',String(spots.length)).replace('__ROOM_INDEX__',()=>read('hall-index.js','utf8')).replace('__HALL__',()=>JSON.stringify({data,features,levels,layouts}).replaceAll('<','\\u003c'));
 write('../outputs/图书馆导览.html',html);
 console.log(data.length,'stops,',data.filter(q=>q.ref).length,'cloud references,',Math.round(Buffer.byteLength(html)/1024),'KiB');

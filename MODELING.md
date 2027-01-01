@@ -31,8 +31,11 @@ npm.cmd run market:gallery
 npm.cmd run test:market
 npm.cmd run test:market-gallery
 npm.cmd run test:hall-web
+npm.cmd run test:facilities
 npm.cmd run hall:shots
+npm.cmd run hall:facilities
 npm.cmd run hall:gallery
+npm.cmd run test:facility-page
 npm.cmd run test:gallery
 npm.cmd run compare
 npm.cmd run test:atlas
@@ -55,6 +58,10 @@ npm.cmd run pages
 - `test:yan` 核对砚湖红亭、汀步和湖岸路线。`yan:shots` 输出 5 组模型取景。`yan:gallery` 生成导览，`test:yan-gallery` 检查链接、屏幕布局并自动走入亭内。见[砚湖说明](YAN-LAKE.md)。
 - `pages` 把漫游数据按最多 24 MiB 的有效载荷分片到 `docs/assets`，逐段回读并比对摘要，在 `docs/index.html` 引用这些相对路径。已有图册、对照页、图书馆、砚湖、小吃街导览和近景补录会转换成 `docs/catalog.html`、`docs/compare.html`、`docs/library.html`、`docs/lake.html`、`docs/market.html`、`docs/studies.html`。发布时保留整个 `docs` 目录。若模型有修改，应先重新生成各项截图和网页。
 - 发布前还可运行 `npm.cmd run test:browser`、`npm.cmd run test:compare` 和 `npm.cmd run test:catalog`，分别检查漫游、实拍对照和校园图册。可选命令 `node check-compare.mjs --online` 会联网检查实拍链接。
+
+## 图书馆设施
+
+`hall:facilities` 使用实际漫游拍摄近景并生成 `图书馆设施导览.html`。有需要时可在运行前设定 `$env:HALL_WIDTH=1344`，仅对本次导出设置。离线版内嵌图片。站点构建时，`pages` 会把这份导览写为 `docs/library-facilities.html` 并将图片分别保存到 `docs/facilities`。独立模型保留 187 个相机，校园总模型仍保留原来的 360 个相机。更多操作见[室内设施说明](LIBRARY-FACILITIES.md)。
 
 ## 浏览器画质
 
@@ -85,7 +92,7 @@ $blender = 'C:/Program Files/Blender Foundation/Blender 4.4/blender.exe'
 & $blender --background --factory-startup --python-exit-code 1 --python check-library-glb.py
 ~~~
 
-校园工程有 54 台航拍、240 台步行与楼号、63 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 63 个室内和 10 个外景取景，启动在时间轴第 13 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
+校园工程有 54 台航拍、240 台步行与楼号、63 台馆内相机和 3 台图书馆外景相机。图书馆独立工程保留 63 个室内和 10 个外景取景，另有 114 个设施近景，共 187 个机位，启动在时间轴第 13 帧。按小键盘 0 查看当前相机，选中其他相机后按 Ctrl + 小键盘 0 切换。复查脚本核对机位、视野、内嵌图片与重复构件。
 
 ## 整理可分发文件
 

@@ -127,7 +127,9 @@ export function periodicalRoom(){
   frame(7.68,-23.89,-H,()=>{
     display(0,-5.011,0,0);
     for(let i=0;i<8;i++)display(0,-6.842-i*1.832,0,i%4+1);
-    for(let j=0;j<9;j++)table(-4.79,-2.481-j*2.315,H,'green',4);
+    // This room is already rotated. The table long axis runs towards the
+    // window, keeping adjacent 3.33 m desks out of each other's footprints.
+    for(let j=0;j<9;j++)table(-4.718,-2.481-j*2.315,0,'green',4);
     // Six-place desks turn along the return window. Keep the chairs clear
     // of the blinds and leave a full cross aisle in front of the lift core.
     for(let i=0;i<2;i++)table(2.348,-4.821-i*2.179,H,'green',2);

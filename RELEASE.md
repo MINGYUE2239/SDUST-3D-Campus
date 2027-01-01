@@ -1,5 +1,33 @@
 # 山东科技大学青岛校区 3D 漫游
 
+## v1.10.0 · 图书馆室内家具与设施
+
+**[查看 114 处设施近景](https://mingyue2239.github.io/SDUST-3D-Campus/library-facilities.html)**　｜　[试坐蓝沙发](https://mingyue2239.github.io/SDUST-3D-Campus/?facility=crescent)　｜　[体验阅读灯](https://mingyue2239.github.io/SDUST-3D-Campus/?facility=desk-24)　｜　[乘坐电梯](https://mingyue2239.github.io/SDUST-3D-Campus/?facility=cab-6)　｜　[参观无障碍卫生间](https://mingyue2239.github.io/SDUST-3D-Campus/?facility=wash-sw-4-a)
+
+[![八层冥想区弧形沙发，点击进入漫游](https://raw.githubusercontent.com/MINGYUE2239/SDUST-3D-Campus/v1.10.0/media/library-sofa.jpg)](https://mingyue2239.github.io/SDUST-3D-Campus/?facility=crescent)
+
+在[图书馆导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)按楼层选位置，或在[校园漫游](https://mingyue2239.github.io/SDUST-3D-Campus/)里按 `M` 打开“家具与设施”。浏览器中可以直接体验以下交互。
+
+- 面向座椅按 `R` 坐下或起身。出现箭头时按 `[` 或 `]` 同排换座。坐在带灯的阅览桌前，按 `G` 切换自动、明亮、柔和和关闭。
+- 走进电梯后，在轿厢面板选择楼层，或按 `1` 至 `8`。到站后可以自己走出。
+- 从四层西南侧独立卫生间近看扶手、呼叫绳和洗手台。四、五、八层各有两处无障碍间。
+
+独立模型新增 114 个静态机位。漫游版已检查 874 条步行路线。部分家具尺寸、轿厢内饰和卫生间布局为推估，详见[建模依据及检查记录](https://github.com/MINGYUE2239/SDUST-3D-Campus/blob/v1.10.0/LIBRARY-FACILITIES.md)。
+
+### 下载
+
+| 文件 | 用途 |
+| --- | --- |
+| [SDUST-Offline.zip](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-Offline.zip) | 完整解压后打开 `图书馆设施导览.html`，也可直接打开 `试坐蓝沙发.html` 或 `体验电梯.html`。含校园、北门小吃街和砚湖导览。 |
+| [SDUST-Campus.html](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-Campus.html) | 可离线打开的单文件 3D 漫游，约 153.7 MiB |
+| [图书馆 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-Library.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-Library.glb) | 独立建筑共 187 个机位。Blender 第 126 帧看四层无障碍间，第 150 帧看轿厢，第 170 帧看弧形沙发。 |
+| [全校 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-Campus.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-Campus.glb) | 含更新后的图书馆 |
+| [北门小吃街 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-North-Street.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-North-Street.glb) | 沿用 v1.8.0 独立街区 |
+| [街区近景 Blender 工程](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-North-Studies.blend) · [GLB](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-North-Studies.glb) · [实走视频](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SDUST-North-Preview.mp4) | 保留北门四组近景和无声视频 |
+| [SHA256SUMS.txt](https://github.com/MINGYUE2239/SDUST-3D-Campus/releases/download/v1.10.0/SHA256SUMS.txt) | 11 个下载文件的 SHA-256 校验值 |
+
+本项目为非官方三维重建，不能用于现实导航或测量。
+
 ## v1.9.0 · 图书馆墙体与通道
 
 **[从一层东厅开始漫游](https://mingyue2239.github.io/SDUST-3D-Campus/?room=eaststair&detail=1)**　｜　**[查看 31 处墙体对照](https://mingyue2239.github.io/SDUST-3D-Campus/library-walls.html)**　｜　[楼层导览](https://mingyue2239.github.io/SDUST-3D-Campus/library.html)　｜　[校园首页](https://mingyue2239.github.io/SDUST-3D-Campus/)

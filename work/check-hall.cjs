@@ -25,11 +25,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  async function enter(n,id,walk=false){
    await key('m');await click('[data-floor="'+n+'"]');
    await click(walk?'[data-to="'+id+'"]':'[data-stop="'+id+'"]');
+   // A short 4× trip can end before a fixed post-click delay. Observe
+   // the running trip on a frame, before continuing to the arrival test.
+   if(walk)return page.waitForFunction(()=>!!window.campusStats.trip,null,{timeout:7000});
    await delay(199)
  }
  async function travel(n,id){
-   await enter(n,id,true);
-   check('能发起步行 '+id,!!(await stats()).trip);
+   const running=await enter(n,id,true);
+   check('能发起步行 '+id,await running.jsonValue());
    await page.locator('#pace').selectOption('4');
    await page.waitForFunction(()=>window.campusStats.trip===null,null,{timeout:120000});
    const end=await stats();

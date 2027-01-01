@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {encode} from './glb.mjs';
+import {facilityCameras} from './hall-cameras.mjs';
 import {matchCameras} from './hall-lens.mjs';
 import {makeHall} from './hall.mjs';
 import {walkTests} from './hall-check.mjs';
@@ -9,6 +10,8 @@ const p=makeHall();
 assert.deepEqual(walkTests(p,true),[]);
 assert.equal(new Set(p.spots.filter(v=>v.ref).map(v=>v.ref)).size,44);
 fs.mkdirSync('.cache',{recursive:true});
+fs.mkdirSync('../outputs',{recursive:true});
+fs.writeFileSync('../outputs/设施视角.json',JSON.stringify(facilityCameras(p),null,2));
 const fit=matchCameras(p);
 fs.writeFileSync('.cache/plates.json',JSON.stringify(fit));
 const bin=encode(true,null,p);

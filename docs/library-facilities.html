@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>图书馆家具与设施 · 山东科技大学青岛校区</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#123e38;--bg:#f7f6f0;--green:#123e38;--muted:#566862;--edge:#d6ded6;--wash:#e4ebe5;--gold:#ac633a}
+body{margin:0;background:var(--bg);color:#182b28;font:15px/1.6 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+a,button{font:inherit;cursor:pointer;color:inherit;text-decoration:none;touch-action:manipulation}
+button{border:0;padding:0;background:transparent}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c78048;outline-offset:3px}
+svg{display:block;width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1324px,92%);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:82px}
+.brand,.headLinks,.chip,.go,.move,.view,.headLinks a,.counter,.heroFoot,.indexTop,.toolbar,.floor,.cardFoot,.caption,.viewerLink{display:flex;align-items:center}
+.brand{font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--green);gap:12px;line-height:1.3}
+.brand small{display:block;letter-spacing:.16em;font-size:11px;margin-top:4px;color:var(--muted);font-weight:500}
+.brand>svg{width:42px;height:42px}
+.headLinks{gap:28px;font-size:14px;font-weight:600;color:var(--green)}
+.headLinks a,.viewerLink{gap:7px}.headLinks a:hover,.viewerLink:hover,.read:hover{color:#a45b32}
+.hero{display:grid;grid-template-columns:39.4% 60.6%;background:var(--green);color:white;border-radius:18px;overflow:hidden}
+.heroText{display:flex;flex-direction:column;padding:clamp(28px,3.7vw,56px);align-items:flex-start;justify-content:center}
+h1,h2,h3,p{margin:0}
+.kicker{font-size:13px;letter-spacing:.09em;display:flex;align-items:center;gap:12px;font-weight:500;color:#d3e3d4}
+.kicker:before{content:'';width:27px;height:2px;background:#e2ae74}
+h1{font-size:clamp(21px,3.55vw,51px);letter-spacing:.02em;line-height:1.22;font-weight:700;margin:22px 0 16px}
+.intro{font-size:clamp(14px,1.14vw,17px);letter-spacing:.02em;line-height:1.85;color:#d5e2dc;max-width:24em;min-height:5.55em}
+.go{background:#f2e8cf;color:var(--green);font-weight:700;padding:12px 21px;gap:15px;border-radius:7px;margin-top:18px}
+.go:hover{background:white}
+.heroFoot{gap:12px;margin-top:clamp(26px,3.6vw,57px);width:100%;font-variant-numeric:tabular-nums}
+.move{justify-content:center;border:1px solid #fafaf870;width:39px;height:39px;border-radius:50%;color:#f5f5f0}
+.move:hover{background:#ffffff28}
+.counter{gap:12px;font-size:13px;letter-spacing:.1em;margin-left:auto}
+.progress{width:65px;height:2px;background:#ffffff49}
+#bar{display:block;background:#f0d7b1;width:20%;height:100%;transition:width .25s ease}
+.heroImg{position:relative;display:block;background:#c7c2b8;width:100%;aspect-ratio:1.6;min-height:100%;overflow:hidden}
+.heroImg img,.view img{display:block;object-fit:cover;width:100%;height:100%;position:absolute;inset:0}
+.heroImg img{transition:transform .35s}.heroImg:hover img{transform:scale(1.023)}
+.zoom{position:absolute;right:20px;bottom:20px;color:white;background:#172a27c9;border-radius:50%;padding:10px}
+.notice{font-size:13px;color:var(--muted);margin:14px 0 39px}
+.notice summary{cursor:pointer;display:flex;gap:9px;align-items:center;width:fit-content;list-style:none}
+summary::-webkit-details-marker{display:none}
+.notice svg{width:16px;height:16px}.notice summary:after{content:"＋";font-weight:700}.notice[open] summary:after{content:"－"}
+.notice p{max-width:75em;padding:10px 0 0 25px;line-height:1.85}
+.notice a{text-decoration:underline;text-underline-offset:3px}
+.indexTop{gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px}
+h2{font-size:27px;letter-spacing:.05em;color:var(--green)}
+.types{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{justify-content:center;border-radius:100px;font-weight:600;padding:8px 17px;font-size:14px;gap:7px;color:#39534f}
+.chip:hover,.floor button:hover{background:var(--wash)}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.chip svg{width:17px;height:17px}
+.toolbar{gap:8px;justify-content:space-between;border-top:1px solid var(--edge);padding:16px 0}
+.floor{gap:5px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.floor button{padding:6px 14px;border-radius:6px}
+.floor button[aria-pressed=true]{color:var(--green);font-weight:700;background:#dce8e0}
+.floor button[disabled]{opacity:.34;cursor:default}
+#found{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 21px}
+article{display:flex;flex-direction:column}
+.view{display:block;position:relative;aspect-ratio:1.6;overflow:hidden;cursor:zoom-in;width:100%;background:var(--wash);border-radius:10px}
+.view img{transition:transform .32s}.view:hover img{transform:scale(1.047)}
+.tag{position:absolute;left:11px;top:11px;background:#fcfbf5ef;color:var(--green);font-weight:700;border-radius:4px;font-size:12px;padding:3px 10px}
+.cardFoot{padding:12px 1px 6px;justify-content:space-between;gap:8px}
+.cardFoot a{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--green);font-weight:600;flex-shrink:0}
+.cardFoot a:hover{text-decoration:underline}
+.cardFoot a svg{width:16px;height:16px}
+h3{font-size:16px;line-height:1.6;font-weight:700}
+.meta{color:var(--muted);font-size:12px}
+.meta span{font-family:Consolas,monospace;color:var(--gold);margin-right:6px;letter-spacing:.02em}
+footer{margin:40px 0;padding:24px 0 18px;border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;color:var(--muted);font-size:13px}
+footer a{color:var(--green);font-weight:700}
+dialog{background:#112e2b;max-width:min(1140px,95vw);color:white;padding:0;border:none;border-radius:15px;overflow-y:auto;max-height:94dvh}
+dialog::backdrop{background:rgba(9,24,22,.83)}
+dialog img{width:100%;height:auto;max-height:72dvh;object-fit:contain;display:block;background:#10201e}
+#close{position:absolute;right:12px;top:12px;background:rgba(10,30,25,.85)}
+.caption{flex-wrap:wrap;justify-content:space-between;padding:18px 24px;gap:14px}
+.caption .go{margin:0}.caption p{color:#d8e4de;font-size:13px;margin-top:4px}.caption h3{font-size:18px}
+.paging{display:flex;gap:10px}
+@media(max-width:1080px){
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.heroText{padding:26px}.heroFoot{margin-top:22px}.heroImg{aspect-ratio:auto}.hero{grid-template-columns:41% 59%}
+.chip{padding:7px 13px}
+}
+@media(max-width:775px){
+header{min-height:70px}.headLinks{gap:16px}.headLinks a:first-child{display:none}
+.brand{font-size:15px;gap:8px}.brand>svg{width:35px;height:35px}.brand small{font-size:10px}
+.hero{display:flex;flex-direction:column-reverse;border-radius:13px}
+.heroImg{aspect-ratio:1.6;min-height:auto}.heroText{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:22px 24px}
+h1,.intro,.kicker{grid-column:1/-1}
+h1{font-size:30px;margin:10px 0 8px}.intro{min-height:0;max-width:none;font-size:14px;line-height:1.7}
+.go{padding:10px 15px;justify-self:start;font-size:14px}.heroFoot{margin-top:18px;gap:8px}
+.progress{display:none}.counter{order:-1;gap:4px;font-size:11px;margin-right:4px}.counter #page:after{content:' / ';opacity:.6}.move{width:36px;height:36px}
+.zoom{right:12px;bottom:12px;padding:8px}.notice{margin:12px 0 26px;font-size:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}
+h2{font-size:23px}.indexTop{gap:12px;margin-bottom:12px}.toolbar{align-items:flex-start;flex-direction:column;padding:10px 0;gap:6px}
+.types{gap:5px}.chip{font-size:13px;padding:7px 12px}.chip svg{display:none}
+.floor{gap:4px;width:100%;justify-content:space-between}.floor button{font-size:13px;flex:1;padding:6px}.floor button:first-child{flex:1.9}
+#found{font-size:12px;margin:3px 0 2px}
+h3{font-size:14px}.cardFoot{flex-wrap:wrap;gap:5px;padding:8px 0 4px}.cardFoot a{font-size:13px}.tag{padding:1px 6px;top:6px;left:6px;font-size:11px}
+.meta{font-size:11px}.caption{padding:16px}.caption>div:first-child{width:100%}.caption h3{font-size:16px}
+}
+@media(max-width:480px){
+.wrap{width:92.6%}.heroText{padding:18px}.go{gap:7px;padding:10px 14px}
+.kicker{font-size:12px}.kicker:before{width:18px}
+.types{width:100%;justify-content:space-between;gap:1px}.chip{padding:7px 10px}
+.floor button{padding:6px 1px}.cardFoot h3{width:100%}.meta{font-size:11px}
+.cardFoot{display:contents}.cardFoot h3{margin:8px 0 4px}.cardFoot a{order:3;min-height:34px;align-self:flex-start}.meta{margin-top:auto}
+}
+@media(max-width:364px){.wrap{width:94%}.chip{padding:7px 8px}.counter{display:none}.brand{font-size:14px}.headLinks{font-size:13px}.heroText{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+ <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="diag" viewBox="0 0 24 24"><path d="M5 19 19 5m-12 0h12v12"/></symbol>
+ <symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="chair" viewBox="0 0 24 24"><path d="M6 13V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7M4 19V9m16 0v10M4 13h16v3H4z"/></symbol>
+ <symbol id="lift" viewBox="0 0 24 24"><path d="M3 21V7h18v14zM12 7v14M7 4l2-2 2 2m2-2 2 2 2-2"/></symbol>
+ <symbol id="basin" viewBox="0 0 24 24"><path d="M2 13h20l-3 4H5zM9 13V6q0-2 3-2t3 2v2m0 2v.5M7 17v4m10-4v4"/></symbol>
+ <symbol id="terminal" viewBox="0 0 24 24"><path d="M5 21h14V3H5zM8 6h8v6H8zm0 10h4"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+</svg>
+<div class="wrap">
+<header>
+ <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true" style="stroke-width:1.7"><path d="M3 37h38M6 34V18l7-2V6l9-2 9 2v10l7 2v16M13 16v15m18-15v15M17 8v21m10-21v21M20 9v16m4-16v16M3 21l7-2v15m31-13-7-2v15M17 35v-5h10v5M12 34h2m16 0h2"/></svg>
+ <div>山东科技大学<small>青岛校区 · 图书馆</small></div></div>
+ <nav class="headLinks"><a href="library.html">楼层导览</a><a href="index.html?room=main">进入图书馆 <svg><use href="#diag"/></svg></a></nav>
+</header>
+<main>
+<section class="hero" aria-label="推荐体验">
+ <div class="heroText">
+  <div class="kicker" id="where"></div>
+  <h1 id="title" aria-live="polite"></h1>
+  <p class="intro" id="copy"></p>
+  <a class="go" id="go"><span></span><svg><use href="#next"/></svg></a>
+  <div class="heroFoot">
+   <button class="move" id="back" aria-label="上一处"><svg><use href="#prev"/></svg></button>
+   <button class="move" id="forward" aria-label="下一处"><svg><use href="#next"/></svg></button>
+   <div class="counter"><span id="page"></span><span class="progress"><span id="bar"></span></span><span id="total"></span></div>
+  </div>
+ </div>
+ <button id="big" class="heroImg" aria-label="放大推荐视角"><img id="hero" alt=""><span class="zoom"><svg><use href="#zoom"/></svg></span></button>
+</section>
+<details class="notice"><summary><svg><use href="#info"/></svg>图片来自漫游模型，部分位置和尺寸为估算</summary>
+<p>本页依据<a href="https://yyl.sdust.edu.cn/" target="_blank" rel="noopener">校方云浏览</a>可见的家具、门厅和分区建模。座椅数量、轿厢内饰、洁具与隔断为模型配置，一二层和三层东北侧的卫生间位置也待核实。图示仅供参观模型。配图下方的 A 编号可在图书馆独立工程中找到同一机位。</p>
+<p>进入模型后用 W、A、S、D 移动，拖动鼠标环顾，按 M 打开馆内地图。按 R 坐下，带灯的阅览桌可按 G 调光。触屏可用摇杆和屏幕按钮。导览和漫游文件放在同一文件夹即可离线打开。</p></details>
+<section aria-label="设施索引">
+<div class="indexTop"><h2>家具与设施</h2><nav class="types" id="types" aria-label="设施分类"></nav></div>
+<div class="toolbar"><nav class="floor" id="floor" aria-label="楼层筛选"></nav><span id="found" aria-live="polite"></span></div>
+<div class="grid" id="grid"></div>
+</section>
+</main>
+<footer><span>山东科技大学青岛校区 · 三维校园漫游</span><a href="#top">返回顶部 ↑</a></footer>
+</div>
+<dialog id="photo" aria-labelledby="photoName">
+<button id="close" aria-label="关闭近景" class="move"><svg><use href="#closeIcon"/></svg></button>
+<img id="detail" alt="">
+<div class="caption"><div><h3 id="photoName"></h3><p id="note"></p></div>
+<div class="paging"><button class="move" id="left" aria-label="上一张"><svg><use href="#prev"/></svg></button><button class="move" id="right" aria-label="下一张"><svg><use href="#next"/></svg></button></div>
+<a class="go" id="visit">进入这里 <svg><use href="#next"/></svg></a></div></dialog>
+<script>
+'use strict';
+const items=[{"id":"desk-24","f":1,"name":"24 小时自习室 · 阅读椅","type":"座椅","note":"按 R 坐下，按 G 或点阅读灯调光，离座熄灯","cam":"A001","img":"facilities/001.jpg?v=ad097f62e11b33e1"},{"id":"red-101","f":1,"name":"书屋 · 研讨椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A002","img":"facilities/002.jpg?v=5bcf394fb586ca3c"},{"id":"aud-seat","f":1,"name":"报告厅 · 阶梯座席","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A003","img":"facilities/003.jpg?v=0a3195530a506c79"},{"id":"stool","f":1,"name":"自助区 · 高脚凳","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A004","img":"facilities/004.jpg?v=45bc32b2fa725ac0"},{"id":"kiosk-101","f":1,"name":"书屋 · 自助机与回收箱","type":"设备","note":"设备外形参考云浏览，屏幕为示意","cam":"A005","img":"facilities/005.jpg?v=ffe7d1d247f59fba"},{"id":"lift-nw-1","f":1,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A006","img":"facilities/006.jpg?v=571e2ac715c661da"},{"id":"lift-ne-1","f":1,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A007","img":"facilities/007.jpg?v=84e249506b24eb52"},{"id":"cab-1","f":1,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A008","img":"facilities/008.jpg?v=d42896257e1a8710"},{"id":"wash-sw-1-w","f":1,"name":"西南 · 女卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A009","img":"facilities/009.jpg?v=4d1e0ce3a31b2511"},{"id":"wc-sw-1","f":1,"name":"西南洗手间入口","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A010","img":"facilities/010.jpg?v=86531f8253c73877"},{"id":"wash-sw-1-m","f":1,"name":"西南 · 男卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A011","img":"facilities/011.jpg?v=20a4455505e774a6"},{"id":"wash-ne-1-w","f":1,"name":"东北 · 女卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A012","img":"facilities/012.jpg?v=dcdffdc88a813787"},{"id":"wc-ne-1","f":1,"name":"东北洗手间入口","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A013","img":"facilities/013.jpg?v=194db601dfff5667"},{"id":"wash-ne-1-m","f":1,"name":"东北 · 男卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A014","img":"facilities/014.jpg?v=b52f2a17e456b619"},{"id":"bench-west","f":2,"name":"西厅 · 三人沙发","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A015","img":"facilities/015.jpg?v=3f940112ad16f920"},{"id":"waiting","f":2,"name":"西廊 · 候座区","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A016","img":"facilities/016.jpg?v=0210b5b1521e079d"},{"id":"lounge","f":2,"name":"中庭 · 软垫椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A017","img":"facilities/017.jpg?v=f379f0046b021e64"},{"id":"cinema-seat","f":2,"name":"放映室 · 双人沙发","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A018","img":"facilities/018.jpg?v=fb23ca884c2593ab"},{"id":"swivel","f":2,"name":"207 · 会议转椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A019","img":"facilities/019.jpg?v=53d22fc1f8a20aa0"},{"id":"lift-nw-2","f":2,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A020","img":"facilities/020.jpg?v=5c7dfc8e519d6918"},{"id":"lift-sw-2","f":2,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A021","img":"facilities/021.jpg?v=887c9f1eb18b0d84"},{"id":"lift-ne-2","f":2,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A022","img":"facilities/022.jpg?v=1f1f7d87c4a5592e"},{"id":"cab-2","f":2,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A023","img":"facilities/023.jpg?v=d03885dc370ef2ab"},{"id":"wash-sw-2-w","f":2,"name":"西南 · 女卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A024","img":"facilities/024.jpg?v=adce4933d1b9a79c"},{"id":"wc-sw-2","f":2,"name":"西南洗手间入口","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A025","img":"facilities/025.jpg?v=645d0d6eee29f81e"},{"id":"wash-sw-2-m","f":2,"name":"西南 · 男卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A026","img":"facilities/026.jpg?v=e17f0c53a27b3b82"},{"id":"wash-ne-2-w","f":2,"name":"东北 · 女卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A027","img":"facilities/027.jpg?v=156ca6078a84ed1c"},{"id":"wc-ne-2","f":2,"name":"东北洗手间入口","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A028","img":"facilities/028.jpg?v=1314b5961898db1d"},{"id":"wash-ne-2-m","f":2,"name":"东北 · 男卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A029","img":"facilities/029.jpg?v=d5d7306c350ee729"},{"id":"rose","f":3,"name":"展区 · 木腿椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A030","img":"facilities/030.jpg?v=077f219b46a93621"},{"id":"reading-302","f":3,"name":"南侧 · 木腿阅读椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A031","img":"facilities/031.jpg?v=f343fbbbdd061cee"},{"id":"discussion","f":3,"name":"研讨区 · 软包椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A032","img":"facilities/032.jpg?v=dcc3c9f35d633bd3"},{"id":"lift-nw-3","f":3,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A033","img":"facilities/033.jpg?v=b35b3935206a8cdc"},{"id":"lift-sw-3","f":3,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A034","img":"facilities/034.jpg?v=8806881265d1074c"},{"id":"lift-ne-3","f":3,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A035","img":"facilities/035.jpg?v=f87eff212ca6ad74"},{"id":"cab-3","f":3,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A036","img":"facilities/036.jpg?v=779dff38fea62802"},{"id":"lift-se-3","f":3,"name":"东南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A037","img":"facilities/037.jpg?v=73e06f0e2f827def"},{"id":"wash-sw-3-w","f":3,"name":"西南 · 女卫生间","type":"卫生间","note":"校方楼层图标有卫生间，内部分隔为估配","cam":"A038","img":"facilities/038.jpg?v=5b73b43d8ba0733b"},{"id":"wc-sw-3","f":3,"name":"西南洗手间入口","type":"卫生间","note":"校方楼层图标有卫生间，内部分隔为估配","cam":"A039","img":"facilities/039.jpg?v=2dc932e661f7f3f7"},{"id":"wash-sw-3-m","f":3,"name":"西南 · 男卫生间","type":"卫生间","note":"校方楼层图标有卫生间，内部分隔为估配","cam":"A040","img":"facilities/040.jpg?v=b355e9782ffdcdd2"},{"id":"wash-ne-3-w","f":3,"name":"东北 · 女卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A041","img":"facilities/041.jpg?v=200caee06629e04f"},{"id":"wc-ne-3","f":3,"name":"东北洗手间入口","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A042","img":"facilities/042.jpg?v=567eca01092683c5"},{"id":"wash-ne-3-m","f":3,"name":"东北 · 男卫生间","type":"卫生间","note":"此处卫生间位置与设备为推测，还需实拍核实","cam":"A043","img":"facilities/043.jpg?v=4f8de8d46b135893"},{"id":"timber","f":4,"name":"书院 · 木扶手椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A044","img":"facilities/044.jpg?v=f9f486465f220760"},{"id":"bench","f":4,"name":"书院 · 木长椅","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A045","img":"facilities/045.jpg?v=d633e0196e786b15"},{"id":"lift-nw-4","f":4,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A046","img":"facilities/046.jpg?v=8eba9afdc24a8819"},{"id":"lift-sw-4","f":4,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A047","img":"facilities/047.jpg?v=e33e978b99c53dc6"},{"id":"lift-ne-4","f":4,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A048","img":"facilities/048.jpg?v=fd8a1a391e3dd3ee"},{"id":"cab-4","f":4,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A049","img":"facilities/049.jpg?v=d4a88f732cb13e8d"},{"id":"lift-se-4","f":4,"name":"东南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A050","img":"facilities/050.jpg?v=dcb9a81ed1174202"},{"id":"wash-sw-4-w","f":4,"name":"西南 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A051","img":"facilities/051.jpg?v=f2aa7761ac8e4570"},{"id":"wc-sw-4","f":4,"name":"西南洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A052","img":"facilities/052.jpg?v=c7ec63ebd8443ace"},{"id":"wash-sw-4-a","f":4,"name":"西南 · 无障碍卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A053","img":"facilities/053.jpg?v=8596787f07f8ff99"},{"id":"wash-sw-4-m","f":4,"name":"西南 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A054","img":"facilities/054.jpg?v=6241881e087a4567"},{"id":"wash-ne-4-w","f":4,"name":"东北 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A055","img":"facilities/055.jpg?v=d5205f686129f1af"},{"id":"wc-ne-4","f":4,"name":"东北洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A056","img":"facilities/056.jpg?v=c3c7a69df5c00df3"},{"id":"wash-ne-4-a","f":4,"name":"东北 · 无障碍卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A057","img":"facilities/057.jpg?v=ac8a2b471e1ad9a9"},{"id":"wash-ne-4-m","f":4,"name":"东北 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A058","img":"facilities/058.jpg?v=ee2238d2ad9a0671"},{"id":"desk-5","f":5,"name":"北阅览区 · 学习桌","type":"座椅","note":"按 R 坐下，按 G 或点阅读灯调光，离座熄灯","cam":"A059","img":"facilities/059.jpg?v=53597725cd8aad12"},{"id":"lift-nw-5","f":5,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A060","img":"facilities/060.jpg?v=154cbb3b34b4d099"},{"id":"lift-sw-5","f":5,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A061","img":"facilities/061.jpg?v=aaf6595af95149ad"},{"id":"lift-ne-5","f":5,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A062","img":"facilities/062.jpg?v=fa43634a2ed294ba"},{"id":"cab-5","f":5,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A063","img":"facilities/063.jpg?v=3d0b9d7703f5dd42"},{"id":"lift-se-5","f":5,"name":"东南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A064","img":"facilities/064.jpg?v=ca32486c91f90f6d"},{"id":"wash-sw-5-w","f":5,"name":"西南 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A065","img":"facilities/065.jpg?v=7dfb1697e2d9bd97"},{"id":"wc-sw-5","f":5,"name":"西南洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A066","img":"facilities/066.jpg?v=3a3e98e9cff75d5f"},{"id":"wash-sw-5-a","f":5,"name":"西南 · 无障碍卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A067","img":"facilities/067.jpg?v=adb40f6bc69feda0"},{"id":"wash-sw-5-m","f":5,"name":"西南 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A068","img":"facilities/068.jpg?v=05e077f3aace0297"},{"id":"wash-ne-5-w","f":5,"name":"东北 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A069","img":"facilities/069.jpg?v=bafecd8e374aeb50"},{"id":"wc-ne-5","f":5,"name":"东北洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A070","img":"facilities/070.jpg?v=dff311b360459fda"},{"id":"wash-ne-5-a","f":5,"name":"东北 · 无障碍卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A071","img":"facilities/071.jpg?v=b37683348e2802b6"},{"id":"wash-ne-5-m","f":5,"name":"东北 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A072","img":"facilities/072.jpg?v=9c9befd22df93379"},{"id":"desk-6","f":6,"name":"南阅览区 · 浅木阅读椅","type":"座椅","note":"按 R 坐下，按 G 或点阅读灯调光，离座熄灯","cam":"A073","img":"facilities/073.jpg?v=bd4f31eadda5977d"},{"id":"lift-nw-6","f":6,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A074","img":"facilities/074.jpg?v=e58c0c0e245f2a36"},{"id":"lift-sw-6","f":6,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A075","img":"facilities/075.jpg?v=bbb4451e24d1c92a"},{"id":"lift-ne-6","f":6,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A076","img":"facilities/076.jpg?v=bde898819aaca568"},{"id":"cab-6","f":6,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A077","img":"facilities/077.jpg?v=bb98b2ebad10f232"},{"id":"lift-se-6","f":6,"name":"东南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A078","img":"facilities/078.jpg?v=9e2f8358cb392be4"},{"id":"wash-sw-6-w","f":6,"name":"西南 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A079","img":"facilities/079.jpg?v=cdb3a88f8b9bd526"},{"id":"wc-sw-6","f":6,"name":"西南洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A080","img":"facilities/080.jpg?v=798c1032bfbb0856"},{"id":"wash-sw-6-m","f":6,"name":"西南 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A081","img":"facilities/081.jpg?v=27a7334fd1713208"},{"id":"wash-ne-6-w","f":6,"name":"东北 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A082","img":"facilities/082.jpg?v=eaad1723c940f498"},{"id":"wc-ne-6","f":6,"name":"东北洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A083","img":"facilities/083.jpg?v=f5e2e6cdab203c4b"},{"id":"wash-ne-6-m","f":6,"name":"东北 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A084","img":"facilities/084.jpg?v=9bb96eec654add29"},{"id":"desk-7","f":7,"name":"阅览区 · 绿壳椅","type":"座椅","note":"按 R 坐下，按 G 或点阅读灯调光，离座熄灯","cam":"A085","img":"facilities/085.jpg?v=d37ecaece8257aeb"},{"id":"lift-nw-7","f":7,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A086","img":"facilities/086.jpg?v=f98a37dcb00d510f"},{"id":"lift-sw-7","f":7,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A087","img":"facilities/087.jpg?v=3af09de483fde57c"},{"id":"lift-ne-7","f":7,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A088","img":"facilities/088.jpg?v=5f90c7e6180957c4"},{"id":"cab-7","f":7,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A089","img":"facilities/089.jpg?v=34b5d00376b8e6a1"},{"id":"lift-se-7","f":7,"name":"东南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A090","img":"facilities/090.jpg?v=595a36fa5165e606"},{"id":"wash-sw-7-w","f":7,"name":"西南 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A091","img":"facilities/091.jpg?v=3e1add9b86966f1b"},{"id":"wc-sw-7","f":7,"name":"西南洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A092","img":"facilities/092.jpg?v=6148d1bcfd149ecb"},{"id":"wash-sw-7-m","f":7,"name":"西南 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A093","img":"facilities/093.jpg?v=4025cdff1d8139a8"},{"id":"wash-ne-7-w","f":7,"name":"东北 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A094","img":"facilities/094.jpg?v=72b253e76ea9e728"},{"id":"wc-ne-7","f":7,"name":"东北洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A095","img":"facilities/095.jpg?v=de48738c55c63e77"},{"id":"wash-ne-7-m","f":7,"name":"东北 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A096","img":"facilities/096.jpg?v=957b1dfa5cb687a7"},{"id":"crescent","f":8,"name":"冥想区 · 弧形沙发","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A097","img":"facilities/097.jpg?v=e2ffecc559bd8c9b"},{"id":"ottoman","f":8,"name":"冥想区 · 软包脚凳","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A098","img":"facilities/098.jpg?v=ae666d9a57d33601"},{"id":"pod","f":8,"name":"冥想区 · 隔音学习座","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A099","img":"facilities/099.jpg?v=38ec19ee536b7a27"},{"id":"blue","f":8,"name":"冥想区 · 蓝色沙发","type":"座椅","note":"按 R 或点坐下，起身后回到原位置","cam":"A100","img":"facilities/100.jpg?v=d3ebe76044aa7e17"},{"id":"desk-8","f":8,"name":"阅览区 · 绿色阅读椅","type":"座椅","note":"按 R 坐下，按 G 或点阅读灯调光，离座熄灯","cam":"A101","img":"facilities/101.jpg?v=617dd4aa2cefff0f"},{"id":"lift-nw-8","f":8,"name":"西北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A102","img":"facilities/102.jpg?v=b6f1906a1472fead"},{"id":"lift-sw-8","f":8,"name":"西南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A103","img":"facilities/103.jpg?v=ee5fd870f43942f2"},{"id":"lift-ne-8","f":8,"name":"东北电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A104","img":"facilities/104.jpg?v=701b3ce43c83dc66"},{"id":"cab-8","f":8,"name":"电梯轿厢","type":"电梯","note":"在轿厢内选择目的楼层","cam":"A105","img":"facilities/105.jpg?v=b60fc928b27825e5"},{"id":"lift-se-8","f":8,"name":"东南电梯厅","type":"电梯","note":"靠近开门，走入轿厢选择楼层","cam":"A106","img":"facilities/106.jpg?v=a8230a0d64abec95"},{"id":"wash-sw-8-w","f":8,"name":"西南 · 女卫生间","type":"卫生间","note":"部分分区标为其他，西南侧为估配","cam":"A107","img":"facilities/107.jpg?v=c34d90bc03626b21"},{"id":"wc-sw-8","f":8,"name":"西南洗手间入口","type":"卫生间","note":"部分分区标为其他，西南侧为估配","cam":"A108","img":"facilities/108.jpg?v=eaa98aef49ac39bc"},{"id":"wash-sw-8-a","f":8,"name":"西南 · 无障碍卫生间","type":"卫生间","note":"部分分区标为其他，西南侧为估配","cam":"A109","img":"facilities/109.jpg?v=99e4473b9e0b8a33"},{"id":"wash-sw-8-m","f":8,"name":"西南 · 男卫生间","type":"卫生间","note":"部分分区标为其他，西南侧为估配","cam":"A110","img":"facilities/110.jpg?v=31c048a372a710c1"},{"id":"wash-ne-8-w","f":8,"name":"东北 · 女卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A111","img":"facilities/111.jpg?v=324c6f80a645035d"},{"id":"wc-ne-8","f":8,"name":"东北洗手间入口","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A112","img":"facilities/112.jpg?v=80ede37205aca144"},{"id":"wash-ne-8-a","f":8,"name":"东北 · 无障碍卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A113","img":"facilities/113.jpg?v=01a6fa6af35f9210"},{"id":"wash-ne-8-m","f":8,"name":"东北 · 男卫生间","type":"卫生间","note":"楼层图可辨认分区，洁具及隔断为估配","cam":"A114","img":"facilities/114.jpg?v=9443e33a8de61d64"}];
+const $=id=>document.getElementById(id),pick=id=>items.find(q=>q.id===id),pad=i=>String(i).padStart(2,'0');
+const heroViews=[
+ ['crescent','冥想区','蓝色弧形沙发','坐进半弧形的蓝色沙发，转身看看身后的高背隔断和对面的中庭。按 R 坐下或起身，按 [ 和 ] 可以换座。','去试坐'],
+ ['cab-6','东北电梯厅','从六楼出发','走进不锈钢轿厢，点击实体楼层键或屏幕上的楼层。看门扇合拢、楼层变化，再走出电梯。','去乘梯'],
+ ['desk-7','阅览区','靠窗的阅读椅','坐上绿色弯背椅，按 G 或点阅读灯试试不同亮度。起身后灯光熄灭，换一个座位仍记得你上次的选择。','去阅览区'],
+ ['wash-sw-4-a','西南侧廊','无障碍卫生间','从走廊进入独立间，查看洗手台、扶手和呼叫绳。楼层图可见这处分区，室内设备的样式和间距为估算。','查看独立间'],
+ ['aud-seat','千人报告厅','阶梯上的一排红椅','从过道走进红色座席，观察木扶手和排与排之间的高度差。按 R 坐下，视角会转向舞台。','进入报告厅'],
+ ['kiosk-101','24 小时书屋','门边的自助设备','从回收箱一路看到蓝色读卡设备和白色终端，绕到侧面可以看见脚轮和台面的高度变化。屏幕内容为示意。','走到设备旁']
+];
+const featured=['crescent','desk-7','cab-6','wash-sw-4-a','aud-seat','cinema-seat','kiosk-101','lift-ne-6','desk-24','swivel','wash-sw-3-w','bench-west','timber','reading-302','pod','wash-ne-5-m','bench','blue','desk-5','wc-sw-4','desk-6','wash-ne-5-w','ottoman','waiting'].map(pick);
+const filters=[['推荐',''],['座椅','chair'],['电梯','lift'],['卫生间','basin'],['设备','terminal'],['全部','']];
+const href=q=>'index.html?facility='+encodeURIComponent(q.id);
+const icon=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>';
+const pagingLabel=q=>q.f+'F　'+q.name;
+let slide=0,chosen='推荐',level=0,options=[],display=[],at=0;
+function feature(i){
+ slide=(i+heroViews.length)%heroViews.length;
+ const [id,place,title,copy,cta]=heroViews[slide],q=pick(id);
+ $('where').textContent='图书馆　/　'+q.f+'F　'+place;
+ $('title').textContent=title;$('copy').textContent=copy;
+ $('hero').alt=pagingLabel(q);$('hero').src=q.img;
+ $('go').href=href(q);$('go').firstElementChild.textContent=cta;
+ $('bar').style.width=100*(slide+1)/heroViews.length+'%';
+ $('page').textContent=pad(slide+1);$('total').textContent=pad(heroViews.length)
+}
+$('back').onclick=()=>feature(slide-1);$('forward').onclick=()=>feature(slide+1);
+$('big').onclick=()=>{display=heroViews.map(v=>pick(v[0]));show(slide)};
+function show(i){
+ at=(i+display.length)%display.length;
+ const q=display[at];
+ $('photoName').textContent=pagingLabel(q);$('detail').src=q.img;$('detail').alt=pagingLabel(q);
+ $('note').textContent=q.cam+'　·　'+q.note;$('visit').href=href(q);
+ for(const k of ['left','right'])$(k).hidden=display.length===1;
+ if(!$('photo').open)$('photo').showModal()
+}
+$('close').onclick=()=>$('photo').close();
+$('left').onclick=()=>show(at-1);$('right').onclick=()=>show(at+1);
+$('photo').onkeydown=e=>{if(e.key==='ArrowRight')show(at+1);else if(e.key==='ArrowLeft')show(at-1)};
+$('photo').onclick=e=>{if(e.target===$('photo'))$('photo').close()};
+function filter(t){return t==='推荐'?featured:t==='全部'?items:items.filter(q=>q.type===t)}
+function render(){
+ const pool=filter(chosen);
+ if(level&&!pool.some(q=>q.f===level))level=0;
+ options=pool.filter(q=>!level||q.f===level);
+ for(const el of $('types').children)el.setAttribute('aria-pressed',String(el.dataset.type===chosen));
+ for(const el of $('floor').children){
+   const n=Number(el.dataset.n);
+   el.setAttribute('aria-pressed',String(n===level));
+   el.disabled=n!==0&&!pool.some(q=>q.f===n)
+ }
+ $('found').textContent=options.length+' 个视角';
+ const nodes=document.createDocumentFragment();
+ options.forEach((q,i)=>{
+  const article=document.createElement('article');
+  article.innerHTML='<button class="view" aria-label="放大 '+pagingLabel(q)+'"><img alt="" loading="lazy" decoding="async"><span class="tag">'+q.f+'F</span></button>'+
+    '<div class="cardFoot"><h3>'+q.name+'</h3><a href="'+href(q)+'" aria-label="进入 '+pagingLabel(q)+'">进入 '+icon('diag')+'</a></div>'+
+    '<div class="meta"><span>'+q.cam+'</span> '+(q.type==='座椅'?'可试坐':q.type==='电梯'?'可乘梯':q.type==='卫生间'?(q.note.includes('位置')?'位置待核':'内装估配'):'可近看')+'</div>';
+  article.querySelector('img').src=q.img;
+  article.querySelector('button').onclick=()=>{display=options;show(i)};
+  nodes.append(article)
+ });
+ $('grid').replaceChildren(nodes)
+}
+for(const [key,glyph] of filters){
+ const b=document.createElement('button');b.className='chip';b.dataset.type=key;
+ b.innerHTML=(glyph?icon(glyph):'')+key;
+ b.onclick=()=>{chosen=key;render()};$('types').append(b)
+}
+for(let n=0;n<=8;n++){
+ const b=document.createElement('button');b.dataset.n=n;
+ b.textContent=n?n+'F':'全馆';
+ b.onclick=()=>{level=n;render()};$('floor').append(b)
+}
+feature(0);render()
+</script>
+</body>
+</html>

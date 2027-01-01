@@ -142,19 +142,17 @@ export function flanks(f,s,refs){
   // the two large screened-off window piers and six short runs of desks.
   const study=topBays[s>0?'e8':'w8'];
   const tableX=is8?study.table:28.382;
-  const rows=[-9.69,-7.441,-2.972,-.807,1.36,5.496,7.864];
-  if(is8){
-    rows.shift();
-    rows[0]=study.edge;
-  }
+  // Leave a clear route to both sides of the short window desks.
+  const rows=is8?[study.edge,-3.344,-.873,1.598,5.171,7.823]:
+    [-9.69,-7.441,-2.972,-.807,1.36,5.496,7.864];
   for(const z of [-5.11,3.23])stackPier(s*(is8?27.132:28.512),z,h);
   const chairs=is8?'green':f===7?'green':'study';
   for(const z of rows)
-    table(s*tableX,z,0,chairs,4);
+    table(s*(is8&&z!==study.edge?26.04:tableX),z,0,chairs,4,is8&&z!==study.edge?.78:.832);
   if(is8){
     // Narrow study end of the bay behind each row of green chairs.
     for(const z of rows)
-      table(s*29.367,z,0,chairs,3);
+      table(s*29.463,z,0,chairs,3,.776);
     if(s<0)for(let k=0;k<5;k++){
       box(-26.237,.783+k*.024,study.edge-.4,.276,.022,.193,'#f1e4ca',flat,.063*k);
       box(-26.237,.795+k*.024,study.edge-.4,.283,.005,.196,['#9f4835','#4c63a6','#e1daaa','#bfb77c','#3b6e98'][k],flat,.063*k)

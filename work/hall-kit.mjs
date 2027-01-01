@@ -13,7 +13,8 @@ export const cream='#e6dfd1',milk='#f2f0ea',stone='#ded6c8',grey='#989ca0',black
 export const pane='清玻璃',lamp='照明',metal='拉丝钢',wood='木皮',tile='抛光砖',vinyl='地胶',textile='织物',flat='内装',windowMat='窗景',soffit='吊顶',marble='米黄石材',book='书脊',panel='导视',boards='木地板';
 export const round=n=>Math.round(n*1000)/1000;
 const sc=n=>Math.round(n*1e6)/1e6;
-export const plan={levels,floors:[null],ramps:[],spots:[],stats:{},fittings:[]};
+export const plan={levels,floors:[null],ramps:[],spots:[],stats:{},fittings:[],
+  lifts:[],washrooms:[],seats:[],amenities:[],mirrors:[],cubicles:[]};
 for(let i=1;i<=8;i++)plan.floors.push({rects:[],blocks:[],marks:[],zones:[]});
 export function tally(key,n=1){plan.stats[key]=(plan.stats[key]||0)+n}
 let floorID=0,yp=0,layer='初始',proto=null,turn=0,ox=0,oz=0,co=1,si=0,oy=0;
@@ -85,13 +86,34 @@ export function instance(name,x,y,z,a,build,s=1,sy=s){
     proto={name,id:serials.size,parts:new Map()};
     serials.set(name,proto);
     const keep=[turn,ox,oz,co,si,oy];turn=ox=oz=si=oy=0;co=1;
-    build();[turn,ox,oz,co,si,oy]=keep;proto=null;
+    build();
+    if(/^(seat|sofa|sanitary|lift:car|utility|soft:|reading:pod)/.test(name)){
+      for(const id of proto.parts.values())M.finishCasting(id)
+    }
+    [turn,ox,oz,co,si,oy]=keep;proto=null;
   }
   const point=vert([x,y,z]).map(round);
   for(const id of serials.get(name).parts.values()){
     const t=[id,...point,s,sc(a+turn),sy];
     M.instances.push(t);plan.fittings.push([floorID,...t])
   }
+}
+// Records use local library coordinates, facing the same way as a visitor.
+// A seat is independent from the collision rectangle of its table or row.
+export function seatPoint(title,x,z,a=0,eye=1.185,desk=null){
+  if(proto)throw Error('Record the seat at the placed instance');
+  const row=[floorID,...loc(x,z).map(round),sc(-turn-a),round(oy-yp+eye),title];
+  if(desk){row.push(desk);tally('独立阅读灯')}
+  plan.seats.push(row)
+}
+export function facility(id,name,x,z,yaw=0,pitch=-.09,fov=75,type='设施',note=''){
+  if(proto||plan.amenities.some(q=>q.id===id)||!id)throw Error('Facility '+id);
+  const [u,v]=loc(x,z);
+  plan.amenities.push({id,name,f:floorID,x:round(u),z:round(v),yaw:sc(yaw-turn),pitch,fov,type,note})
+}
+export function placement(x,z,a=0){
+  const [u,v]=loc(x,z);
+  return {f:floorID,x:round(u),z:round(v),a:sc(turn+a)}
 }
 const rec=(x,z,w,d,a=0)=>{
   const [u,v]=loc(x,z),r=turn+a,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r)),dx=(w*c+d*s)/2,dz=(w*s+d*c)/2;

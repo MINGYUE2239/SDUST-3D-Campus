@@ -1,3 +1,5 @@
+import {seatPoint} from './hall-kit.mjs';
+import {shellChair} from './hall-soft.mjs';
 // Third floor. Profile and chain alignment from FZuMdaADq. All artwork
 // in this model is illustrative. No photographed exhibits are embedded.
 import {H,PI,sides,room,frame,box,plane,quad,pipe,cylinder,instance,face,block,zone,mark,spot,solid,
@@ -310,14 +312,8 @@ export function lectureWall(){
       for(let j=0;j<5;j++){
         const v=z+(j-2)*.825;
         const px=x+.611+(j%3===1?.064:.012);
-        instance('seatRose',px,0,v,H,()=>{
-          for(let s of sides)for(let t of sides)pipe([s*.242,.018,t*.209],[s*.158,.435,t*.148],.022,'#986347',wood,7,.029);
-          box(0,.44,0,.457,.047,.418,'#ce805e');
-          for(let j=0;j<7;j++){
-            const p=(i,h)=>[(i-3.5)*.067,.449+h*.317,.172+.064*h+.05*cos((i-3.5)*.419)];
-            face([p(j,0),p(j+1,0),p(j+1,1),p(j,1)],'#d37f62')
-          }
-        });
+        instance('seatRose',px,0,v,H,()=>shellChair('#cf815e',false));
+        seatPoint('展区木腿座椅',px,v,H);
         block(px,v,.503,.486);
         box(x-.331,.773,v,.012,.046,.135,'#f7f5ef');
         box(x-.338,.772,v,.004,.021,.072,'#747984');

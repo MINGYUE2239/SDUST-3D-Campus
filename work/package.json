@@ -1,6 +1,6 @@
 {
   "name": "sdust-3d-campus",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -23,6 +23,9 @@
     "test:hall-web": "node check-hall.cjs",
     "hall:shots": "node capture-hall.mjs && node capture-hall.mjs --plate && node capture-hall.mjs --structure",
     "hall:plates": "node capture-hall.mjs --plate",
+    "hall:facilities": "node capture-hall.mjs --facilities && node hall-facilities.mjs",
+    "test:facilities": "node hall-facility-check.mjs && node hall-seat-sight.mjs && node check-facilities.mjs --full && node check-facilities.mjs --mobile",
+    "test:facility-page": "node check-facility-page.mjs",
     "hall:gallery": "node hall-gallery.mjs",
     "hall:walls": "node capture-hall.mjs --walls && node hall-slices.mjs",
     "hall:wallbook": "node hall-wallbook.mjs",

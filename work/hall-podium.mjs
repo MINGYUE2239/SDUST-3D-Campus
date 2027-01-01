@@ -81,7 +81,9 @@ function lowerCentre(){
   box(0,.058,2.744,34.764,.116,.058,grey,metal);
   solid(0,h/2,23.758,51.527,h,10.741,'#e3dfd9');
   for(const k of sides){
-    for(const x of [31.174])sofa(k*x,-12.35,0,'#587486',3);
+    // Both waiting benches are on the corridor side of the new returns.
+    // On the east leave clearance for the reception doorway at x=33.48.
+    sofa(k*31.003,k<0?-10.581:-10.486,0,'#587486',3);
     for(let i=0;i<2;i++)shrub(k*(26.205+1.061*i),-10.803,1.047)
   }
   lowerPassages(doorway);
@@ -208,7 +210,8 @@ function westLanding(){
   // opposite the steps free and keep the blue backs below the open gallery.
   for(let i=0;i<4;i++){
     sofa(-31.693,-10.965+2.669*i,H,['#546477','#385980','#944e63','#786378'][i],3);
-    sofa(-46.421-2.519*i,12.398,0,'#455a78',3)
+    // The 1.014 m pier projects beyond the rail. Its face is at 12.479.
+    sofa(-46.421-2.519*i,13.031,0,'#455a78',3)
   }
   for(let i=0;i<3;i++)sofa(-60.946-i*2.529,.985,PI,'#405779',3);
   for(let x of [-65.211,-58.822,-50.32,-42.018]){
@@ -597,13 +600,13 @@ function westernReading(){
     for(let j=0;j<7;j++){
       const z=5.452-j*2.513;
       stack(-30.28,z-(j===0?.427:0),3,0,11-j);
-      table(-34.918,z-1.544,0,'study',4)
+      table(-34.232,z-1.544,0,'study',4)
     }
     spot('westread','西借阅区',-32.485,6.73,-.025,-.067,'0xI75EKbG',83);
   });
   for(let i=0;i<8;i++){
     const x=-46.425-i*2.312;
-    table(x,13.424,H,'study',4);
+    table(x,13.949,H,'study',4);
     stack(x,18.565,3,H,i)
   }
   for(let i=0;i<7;i++){

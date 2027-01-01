@@ -268,7 +268,11 @@ function outer(n){
     }
   }
   for(const s of sides){
-    if(n>=4)bay(-s*30.905,-1.5,61.8,h,s*H,true,n===8);
+    if(n>=4){
+      // Omit roller shades behind tiled walls in the NE and SW washrooms.
+      const [a,b]=s<0?[-22.34,-13.25]:[11.2,20.53];
+      for(const [l,r] of [[-32.4,a],[b,29.4]])bay(-s*30.905,(l+r)/2,r-l,h,s*H,true,n===8)
+    }
     else{
       beam(31*s,-32.43,31*s,-29.59,h);beam(31*s,23.21,31*s,29.48,h);
       beam(31*s,-29.59,41*s,-29.59,h);beam(31*s,23.21,41*s,23.21,h);

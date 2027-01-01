@@ -1,3 +1,5 @@
+import {seatPoint} from './hall-kit.mjs';
+import {hem as softHem,rim as softRim} from './hall-soft.mjs';
 import {atrium,coffer} from './hall-atrium.mjs';
 import {northLid,southLid} from './hall-ceilings.mjs';
 import {X,N,S,PI,H,sides,levels,room,frame,box,solid,block,area,plane,quad,pipe,face,cylinder,instance,mark,zone,spot,ramp,
@@ -165,16 +167,16 @@ function crescent(s){
   for(let j=0;j<cuts.length-1;j++){
     let a=cuts[j]+.0013,b=cuts[j+1]-.0013,m=(a+b)/2;
     const point=(t,r,y)=>{
+      // Offset the end cushion, its piping, front feet and obstacles together.
+      const factor=j===0?.689+.157*Math.sin(t*PI*.5):j===1?1-.154*Math.pow(1-t,5):1;
       const a0=a+(b-a)*t;
+      r*=factor;
       return [s*(center+cos(a0)*(radius-r)),y,sin(a0)*(radius-r)]
     };
     const geometry=(path,c)=>{
       const sections=11;
       const row=t=>path.map(([d,y])=>{
-        let factor=1;
-        if(j===0)factor=.689+.157*Math.sin(t*PI*.5);
-        if(j===1)factor=1-.154*Math.pow(1-t,5);
-        return point(t,d*factor,y+.006*Math.sin(PI*t))
+        return point(t,d,y+.006*Math.sin(PI*t))
       });
       let prev=row(0);
       for(let i=1;i<=sections;i++){
@@ -189,6 +191,16 @@ function crescent(s){
     };
     geometry([[-.016,.136],[.783,.136],[.845,.153],[.861,.192],[.863,.381],[.85,.423],[.824,.446],[.282,.458],[.198,.448],[-.016,.424]],col);
     geometry([[-.004,.146],[.107,.149],[.227,.433],[.206,.774],[.194,.808],[.166,.837],[.136,.852],[.033,.85],[-.004,.831],[-.027,.786],[-.026,.356]],dark);
+    for(const [off,high] of [[.846,.415],[.17,.842],[.787,.453]]){
+      let start=point(0,off,high);
+      for(let i=1;i<=11;i++){
+        const end=point(i/11,off,high);
+        pipe(start,end,.0032,'#243d6a',textile,5);start=end
+      }
+    }
+    const [px,,pz]=point(.5,.477,0);
+    seatPoint('弧形沙发',px,pz,s*(H-m),1.158);
+    tally('沙发座位');
     for(let t of [.073,.927])for(let v of [.085,.719]){
       const [x,,z]=point(t,v,.07);
       box(x,.074,z,.069,.145,.063,'#f2f1ef',metal,s*(m+H));
@@ -227,11 +239,15 @@ function carrel(x,z,a,large){
       screen(0,-.459,w,0);
       for(let k of sides)screen(k*(w/2-.046),.078,.998,H);
       box(0,.754,-.055,w-.183,.063,.74,'#dec9ad',wood);
+      for(const s of sides)pipe([s*(w/2-.044),.047,.57],[s*(w/2-.044),h-.149,.57],.005,'#6b615c',textile,5);
+      box(0,1.265,-.399,w-.245,.034,.048,'#cfcac2',metal);
+      plane(0,1.246,-.393,w-.272,.042,'#fffdea',lamp,true);
       for(let k of sides){
         box(k*(w/2-.236),.379,-.062,.037,.699,.485,'#cfc7ba',metal);
         box(k*(w/2-.284),.788,-.286,.084,.014,.069,'#635b56',metal)
       }
     });
+    tally('隔音学习座');
     chair(0,.58,0,'#ae635f','sled')
   })
 }
@@ -248,6 +264,10 @@ function canopy(){
       cylinder(1.874*s,.235,0,.223,.372,'#4972a4',32,textile);
       cylinder(1.874*s,.433,0,.228,.045,'#5480b5',32,textile);
       cylinder(1.874*s,.044,0,.173,.071,'#565658',20,metal);
+      for(const y of [.415,.062])softHem(softRim(1.874*s,y,0,.452,.452,.224,8),.004,'#284574');
+      for(const a of sides)for(const b of sides)cylinder(1.874*s+.126*a,.025,.126*b,.025,.05,'#282633',9,metal);
+      seatPoint('独立脚凳',1.874*s,0,-s*H,1.145);
+      tally('独立脚凳');
       block(1.874*s,0,.431,.431);
       for(const v of [-3.292,-1.658,-.058,1.521,3.127])carrel(s*7.816,v,-s*H,false);
       for(let k of sides)sofa(7.718*s,k*5.807,-s*H,'#3b619b',3);
